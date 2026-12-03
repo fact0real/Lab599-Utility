@@ -79,6 +79,18 @@
     copy.txStateValid = self.txStateValid;
     copy.sMeterDots = self.sMeterDots;
     copy.sMeterValid = self.sMeterValid;
+    copy.txPowerDots = self.txPowerDots;
+    copy.txPowerDotsValid = self.txPowerDotsValid;
+    copy.estimatedTxWatts = self.estimatedTxWatts;
+    copy.micDriveDots = self.micDriveDots;
+    copy.micDriveValid = self.micDriveValid;
+    copy.micDrivePercent = self.micDrivePercent;
+    copy.alcDots = self.alcDots;
+    copy.alcValid = self.alcValid;
+    copy.activeFilterIndex = self.activeFilterIndex;
+    copy.activeFilterValid = self.activeFilterValid;
+    copy.activeFilterLabel = [self.activeFilterLabel copy];
+    copy.activeFilterBandwidthHz = self.activeFilterBandwidthHz;
     copy.batteryPercent = self.batteryPercent;
     copy.overvoltageAlert = self.overvoltageAlert;
     copy.lowVoltageAlert = self.lowVoltageAlert;
@@ -170,6 +182,9 @@ static const NSInteger kMaxTelemetryHistory = 3600;
 @property (nonatomic, assign) NSTimeInterval lastTXStateTime;
 @property (nonatomic, assign) NSTimeInterval lastSMeterTime;
 @property (nonatomic, assign) NSTimeInterval lastSWRMeterTime;
+@property (nonatomic, assign) NSTimeInterval lastMicDriveTime;
+@property (nonatomic, assign) NSTimeInterval lastALCTime;
+@property (nonatomic, assign) NSTimeInterval lastFilterTime;
 @property (nonatomic, assign) NSTimeInterval lastVoltageTime;
 @property (nonatomic, assign) NSTimeInterval lastPowerTime;
 @property (nonatomic, assign) NSTimeInterval lastSlowPollTime;
@@ -367,16 +382,30 @@ static void TXApplyRollingAverages(TXRollingAverages *avg, const double sums[4],
             self.lastSMeterTime = now; receivedThisCycle = YES;
         }
 
-        // The protocol exposes SWR only as raw 0-30 meter dots. RM1 selects
-        // that meter and RM; reads it. No undocumented dots-to-ratio conversion
-        // is applied.
+        // During TX, poll SWR (RM1), MIC/DIG audio drive (RM2), and ALC (RM3).
         if (liveData.txStateValid && liveData.isTransmitting) {
-            NSString *rmReply = [self sendCommand:@"RM1;RM;" timeout:0.30];
-            if ([TX500TelemetryEngine parseRMReply:rmReply intoData:liveData]) {
+            if (liveData.sMeterValid) {
+                liveData.txPowerDots = liveData.sMeterDots;
+                liveData.txPowerDotsValid = YES;
+                liveData.estimatedTxWatts = [TX500TelemetryEngine estimatedWattsFromPowerDots:liveData.sMeterDots pwrScale:1000];
+            }
+            NSString *rm1Reply = [self sendCommand:@"RM1;RM;" timeout:0.30];
+            if ([TX500TelemetryEngine parseRMReply:rm1Reply intoData:liveData]) {
                 self.lastSWRMeterTime = now; receivedThisCycle = YES;
+            }
+            NSString *rm2Reply = [self sendCommand:@"RM2;RM;" timeout:0.30];
+            if ([TX500TelemetryEngine parseRMReply:rm2Reply intoData:liveData]) {
+                self.lastMicDriveTime = now; receivedThisCycle = YES;
+            }
+            NSString *rm3Reply = [self sendCommand:@"RM3;RM;" timeout:0.30];
+            if ([TX500TelemetryEngine parseRMReply:rm3Reply intoData:liveData]) {
+                self.lastALCTime = now; receivedThisCycle = YES;
             }
         } else {
             liveData.swrMeterValid = NO;
+            liveData.txPowerDotsValid = NO;
+            liveData.micDriveValid = NO;
+            liveData.alcValid = NO;
         }
 
         // Slow-changing values do not need to consume serial bandwidth on
@@ -386,6 +415,10 @@ static void TXApplyRollingAverages(TXRollingAverages *avg, const double sums[4],
             NSString *pcReply = [self sendCommand:@"PC;" timeout:0.30];
             if ([TX500TelemetryEngine parsePCReply:pcReply intoData:liveData]) {
                 self.lastPowerTime = now; receivedThisCycle = YES;
+            }
+            NSString *flReply = [self sendCommand:@"FL;" timeout:0.30];
+            if ([TX500TelemetryEngine parseFLReply:flReply intoData:liveData]) {
+                self.lastFilterTime = now; receivedThisCycle = YES;
             }
             NSString *voltageReply = [self sendCommand:@"VL;" timeout:0.45];
             if ([TX500TelemetryEngine parseVLReply:voltageReply intoData:liveData]) {
@@ -398,7 +431,11 @@ static void TXApplyRollingAverages(TXRollingAverages *avg, const double sums[4],
         liveData.modeValid = self.lastModeTime > 0 && now - self.lastModeTime <= 2.0;
         liveData.txStateValid = self.lastTXStateTime > 0 && now - self.lastTXStateTime <= 2.0;
         liveData.sMeterValid = self.lastSMeterTime > 0 && now - self.lastSMeterTime <= 2.0;
+        liveData.txPowerDotsValid = liveData.isTransmitting && liveData.sMeterValid;
         liveData.swrMeterValid = liveData.isTransmitting && self.lastSWRMeterTime > 0 && now - self.lastSWRMeterTime <= 2.0;
+        liveData.micDriveValid = liveData.isTransmitting && self.lastMicDriveTime > 0 && now - self.lastMicDriveTime <= 2.0;
+        liveData.alcValid = liveData.isTransmitting && self.lastALCTime > 0 && now - self.lastALCTime <= 2.0;
+        liveData.activeFilterValid = self.lastFilterTime > 0 && now - self.lastFilterTime <= 3.0;
         liveData.configuredPowerValid = self.lastPowerTime > 0 && now - self.lastPowerTime <= 3.0;
         liveData.rfPowerValid = NO;
         liveData.voltageValid = self.lastVoltageTime > 0 && now - self.lastVoltageTime <= 3.0;
@@ -627,9 +664,12 @@ static NSString *TXModeName(unichar mode) {
     if (val < 0 || val > 30) return NO;
 
     switch (type) {
-        case '0': // Raw TX power meter, explicitly documented as dots.
+        case '0': // Raw TX power meter (0.5 W/dot at nominal PWR_scale = 1000).
             data.sMeterDots = val;
             data.sMeterValid = YES;
+            data.txPowerDots = val;
+            data.txPowerDotsValid = YES;
+            data.estimatedTxWatts = [TX500TelemetryEngine estimatedWattsFromPowerDots:val pwrScale:1000];
             return YES;
         case '1': // Raw SWR meter; calibrated to engineering ratio (e.g. 2 dots = 1.6:1).
             data.swrMeterDots = val;
@@ -637,9 +677,56 @@ static NSString *TXModeName(unichar mode) {
             data.swr = [TX500TelemetryEngine swrRatioFromMeterDots:val];
             data.swrValid = YES;
             return YES;
+        case '2': // MIC / DIG audio input drive meter (20 dots = 100% at nominal MIC_scale = 1000).
+            data.micDriveDots = val;
+            data.micDriveValid = YES;
+            data.micDrivePercent = [TX500TelemetryEngine micDrivePercentFromMeterDots:val];
+            return YES;
+        case '3': // ALC meter (0-30 dots; note v1.29/v1.31 CAT firmware clamps sign-inverted ALC to 0).
+            data.alcDots = val;
+            data.alcValid = YES;
+            return YES;
         default:
             return NO;
     }
+}
+
++ (BOOL)parseFLReply:(NSString *)reply intoData:(TXTelemetryData *)data {
+    NSString *frame = TXCompactCATFrame(reply, @"FL");
+    if (!frame || frame.length != 5) return NO; // FL<rx><tx>;
+    unichar rxChar = [frame characterAtIndex:2];
+    unichar txChar = [frame characterAtIndex:3];
+    if (rxChar < '0' || rxChar > '3' || txChar < '0' || txChar > '3') return NO;
+    NSInteger idx = rxChar - '0';
+    data.activeFilterIndex = idx;
+    data.activeFilterValid = YES;
+    data.activeFilterLabel = [NSString stringWithFormat:@"FIL-%ld", (long)(idx + 1)];
+    if ([data.operatingMode isEqualToString:@"DIG"]) {
+        static const NSInteger digWidths[4] = { 500, 1000, 1700, 3100 };
+        data.activeFilterBandwidthHz = digWidths[idx];
+    } else {
+        data.activeFilterBandwidthHz = 0;
+    }
+    return YES;
+}
+
++ (double)micDrivePercentFromMeterDots:(NSInteger)dots {
+    // At nominal factory MIC_scale = 1000: 20 dots = 100% audio drive.
+    NSInteger clamped = MAX(0, MIN(30, dots));
+    return ((double)clamped / 20.0) * 100.0;
+}
+
++ (double)estimatedWattsFromPowerDots:(NSInteger)dots pwrScale:(NSInteger)pwrScale {
+    NSInteger clamped = MAX(0, MIN(30, dots));
+    NSInteger scale = pwrScale > 0 ? pwrScale : 1000;
+    return (double)clamped * (10.0 / (0.02 * (double)scale));
+}
+
++ (double)swrFoldbackFactorForSWR:(double)swr {
+    // Firmware RE: for SWR > 3.0, ALC factor = clamp(1.0 - 0.0625 * (SWR - 2.0), 0.1, 1.0).
+    if (swr <= 3.0) return 1.0;
+    double factor = 1.0 - 0.0625 * (swr - 2.0);
+    return fmax(0.1, fmin(1.0, factor));
 }
 
 + (double)swrRatioFromMeterDots:(NSInteger)dots {

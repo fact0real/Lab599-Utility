@@ -168,22 +168,24 @@ static NSArray<NSString *> *kBandNames(void) {
                 off + 5, 1, 1000 + off + 5, TXSettingsTypeUInt8, 0, 3, @"FL1..FL4 (0..3)", @"Active DSP filter preset");
     }
 
-    // 2. DSP Filter Bandwidths (off 552..607)
+    // 2. DSP Filter Bandwidths / Cutoffs (off 552..607 in locked 0x20019ad8 settings)
+    // RE-verified: 552..559 = SSB RX .LF (FIL-1..4), 560..567 = SSB RX .HF (FIL-1..4).
+    // DIG RX filter widths (500/1000/1700/3100 Hz) are firmware-fixed in flash.
     struct { NSString *name; NSUInteger off; } filters[] = {
-        {@"DIG RX FL1 Bandwidth", 552}, {@"DIG RX FL2 Bandwidth", 554},
-        {@"DIG RX FL3 Bandwidth", 556}, {@"DIG RX FL4 Bandwidth", 558},
-        {@"SSB RX FL4 Bandwidth", 560}, {@"SSB RX FL3 Bandwidth", 562},
-        {@"SSB RX FL2 Bandwidth", 564}, {@"SSB RX FL1 Bandwidth", 566},
-        {@"CW RX FL4 Bandwidth",  568}, {@"CW RX FL3 Bandwidth",  570},
-        {@"CW RX FL2 Bandwidth",  572}, {@"CW RX FL1 Bandwidth",  574},
-        {@"AM RX FL4 Bandwidth",  576}, {@"AM RX FL3 Bandwidth",  578},
-        {@"AM RX FL2 Bandwidth",  580}, {@"AM RX FL1 Bandwidth",  582},
-        {@"FM RX FL4 Bandwidth",  584}, {@"FM RX FL3 Bandwidth",  586},
-        {@"FM RX FL2 Bandwidth",  588}, {@"FM RX FL1 Bandwidth",  590},
-        {@"CW TX FL1 Bandwidth",  592}, {@"CW TX FL2 Bandwidth",  594},
-        {@"SSB TX FL1 Bandwidth", 596}, {@"SSB TX FL2 Bandwidth", 598},
-        {@"AM TX FL1 Bandwidth",  600}, {@"AM TX FL2 Bandwidth",  602},
-        {@"FM TX FL1 Bandwidth",  604}, {@"FM TX FL2 Bandwidth",  606}
+        {@"SSB RX LF FIL-1 Cut", 552}, {@"SSB RX LF FIL-2 Cut", 554},
+        {@"SSB RX LF FIL-3 Cut", 556}, {@"SSB RX LF FIL-4 Cut", 558},
+        {@"SSB RX HF FIL-1 Cut", 560}, {@"SSB RX HF FIL-2 Cut", 562},
+        {@"SSB RX HF FIL-3 Cut", 564}, {@"SSB RX HF FIL-4 Cut", 566},
+        {@"CW RX FIL-1 Bandwidth",  568}, {@"CW RX FIL-2 Bandwidth",  570},
+        {@"CW RX FIL-3 Bandwidth",  572}, {@"CW RX FIL-4 Bandwidth",  574},
+        {@"AM RX FIL-1 Bandwidth",  576}, {@"AM RX FIL-2 Bandwidth",  578},
+        {@"AM RX FIL-3 Bandwidth",  580}, {@"AM RX FIL-4 Bandwidth",  582},
+        {@"FM RX FIL-1 Bandwidth",  584}, {@"FM RX FIL-2 Bandwidth",  586},
+        {@"FM RX FIL-3 Bandwidth",  588}, {@"FM RX FIL-4 Bandwidth",  590},
+        {@"CW TX FIL-1 Bandwidth",  592}, {@"CW TX FIL-2 Bandwidth",  594},
+        {@"SSB TX FIL-1 Bandwidth", 596}, {@"SSB TX FIL-2 Bandwidth", 598},
+        {@"AM TX FIL-1 Bandwidth",  600}, {@"AM TX FIL-2 Bandwidth",  602},
+        {@"FM TX FIL-1 Bandwidth",  604}, {@"FM TX FIL-2 Bandwidth",  606}
     };
     for (size_t i = 0; i < sizeof(filters)/sizeof(filters[0]); i++) {
         addItem(@"DSP Filters", filters[i].name, filters[i].off, 2, 1000 + filters[i].off,

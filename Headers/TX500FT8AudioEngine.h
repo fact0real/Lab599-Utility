@@ -94,10 +94,13 @@ typedef NS_ENUM(NSInteger, TX500FT8SlotParity) {
 @property (nonatomic, copy, nullable) void (^onSpectrumUpdated)(const float *magnitudes, NSInteger count);
 @property (nonatomic, copy, nullable) void (^onAudioDevicesChanged)(void);
 
-// Live Audio Input VU Meter (dB)
+// Live Audio Input VU Meter (dB) & TX Auto-Level Gain
 @property (nonatomic, assign, readonly) float audioInputLevelDb; // -60.0 to 0.0 dB
 @property (nonatomic, assign) float audioInputGain; // Multiplier, default 1.0 (0.1 to 5.0)
+@property (nonatomic, assign) float txOutputGain; // Multiplier, default 1.0 (0.10 to 1.85), regulated by Auto ALC
+@property (nonatomic, assign) BOOL autoAudioLevelEnabled; // Closed-loop RM2/RM3 leveler targeting 16-20 dots
 @property (nonatomic, copy, nullable) void (^onAudioLevelUpdated)(float levelDb);
+@property (nonatomic, copy, nullable) void (^onTxOutputGainAdjusted)(float newGain, NSInteger micDriveDots, NSInteger alcDots, NSString *statusText);
 
 // Split / Fake It Passband Optimization
 @property (nonatomic, assign) BOOL splitFakeItEnabled;
@@ -106,6 +109,7 @@ typedef NS_ENUM(NSInteger, TX500FT8SlotParity) {
 // Live SWR Monitoring (polled from radio via CAT during TX)
 @property (nonatomic, copy, nullable) void (^onSWRUpdated)(double swrValue); // called when SWR read from radio
 @property (nonatomic, copy, nullable) void (^onSWRMeterUpdated)(NSInteger rawDots, BOOL valid); // documented RM1 meter, 0...30 dots
+@property (nonatomic, copy, nullable) void (^onMicDriveMeterUpdated)(NSInteger rawDots, BOOL valid); // RM2 MIC/DIG drive, 20 dots = 100%
 @property (nonatomic, copy, nullable) void (^onALCMeterUpdated)(NSInteger rawDots, BOOL valid); // documented RM3 meter, 0...30 dots
 @property (nonatomic, copy, nullable) void (^onPowerMeterUpdated)(NSInteger rawDots, BOOL valid); // documented SM0 TX power meter, 0...30 dots
 @property (nonatomic, assign) double maxSWRThreshold; // 0 = disabled, >0 = abort TX if exceeded
@@ -113,6 +117,8 @@ typedef NS_ENUM(NSInteger, TX500FT8SlotParity) {
 @property (nonatomic, assign, readonly) NSInteger lastSWRMeterDots;
 @property (nonatomic, assign, readonly) BOOL swrMeterValid;
 @property (nonatomic, strong, readonly, nullable) NSDate *lastSWRMeterSampleDate;
+@property (nonatomic, assign, readonly) NSInteger lastMicDriveMeterDots;
+@property (nonatomic, assign, readonly) BOOL micDriveMeterValid;
 @property (nonatomic, assign, readonly) NSInteger lastALCMeterDots;
 @property (nonatomic, assign, readonly) BOOL alcMeterValid;
 @property (nonatomic, assign, readonly) NSUInteger alcMeterSampleCount;
@@ -125,6 +131,9 @@ typedef NS_ENUM(NSInteger, TX500FT8SlotParity) {
 + (BOOL)parseMeterReply:(nullable NSString *)reply meter:(NSInteger)meter rawDots:(NSInteger *)rawDots;
 + (BOOL)parsePowerMeterReply:(nullable NSString *)reply rawDots:(NSInteger *)rawDots;
 + (double)swrRatioFromMeterDots:(NSInteger)dots;
++ (float)adjustedTxGainFromCurrentGain:(float)currentGain
+                          micDriveDots:(NSInteger)micDots
+                               alcDots:(NSInteger)alcDots;
 
 // Control Methods
 - (void)refreshAudioDevices;

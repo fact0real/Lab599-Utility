@@ -51,13 +51,3 @@ cloud credentials are sent. Sparkle system profiling is disabled. Download and
 installation are user-controlled; feeds and archives must be signed.
 
 FT8 and Live Audio require an explicitly selected receive input. A disconnected UID is preserved and fails closed; the system default and heuristic USB suggestions no longer open an unselected input. Starting a built-in input requires a separate confirmation because it hears the room. Test mode refuses that input without opening it.
-
-### Diagnostic privacy (2.289.3)
-Activity/diagnostic log entries remove credential-shaped fields, URL queries/fragments, URL user information, authentication/cookie headers and control characters. Oversized messages are omitted. QRZ/HamQTH credential checks no longer reveal partial session identifiers; cloud upload failures and TQSL failures withhold raw output. This cannot identify every secret in arbitrary prose. Review diagnostics before sharing; historical logs are not rewritten.
-
-TQSL certificate passwords supplied to the existing automated signing workflow are passed using its command-line password option and can be visible to local process inspection while TQSL runs. Diagnostic redaction does not remove this local process exposure. Use an interactive TQSL workflow when this exposure is unacceptable; no alternative password transport is claimed here.
-
-
-## Radio Utility Family
-
-New console/digital-session diagnostics are stored locally under Radio-Utility-Family/Logs with original app/version/build/run provenance. The Radio Family menu explicitly exports this log folder. Existing diagnostic and contact files are preserved. Station sharing/import is off by default. A separate default-off credential control transfers compatible accounts only on explicit publish/import actions using macOS Keychain; credentials are excluded from diagnostics/settings JSON/export. No radio or cloud-upload permission is shared. See docs/RADIO-FAMILY-STORAGE.md.

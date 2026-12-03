@@ -1,6 +1,3 @@
-#import "RadioFamilySupport.h"
-#import "Lab599FamilyFleet.h"
-#import "TX500DiagnosticPrivacy.h"
 #import "TX500TransmitSafetyBanner.h"
 #import "Lab599AppUpdater.h"
 #import "TX500CWAudioDecoder.h"
@@ -30,6 +27,9 @@
 #import "TX500LogbookController.h"
 #import "TX500LogbookManager.h"
 #import "TX500CloudSettingsController.h"
+#import "Lab599FamilyFleet.h"
+#import "TX500ModController.h"
+#import "TX500CATTest.h"
 
 static NSString *Lab599ReadCATFrame(Lab599SerialPort *port, NSString *command,
                                     NSTimeInterval timeout, NSError **error) {
@@ -282,6 +282,7 @@ static void dumpViewTree(NSView *v, int depth, NSMutableString *outStr) {
 @property(nonatomic, strong) TX500StationController *stationController;
 @property(nonatomic, strong) TX500DXClusterController *clusterController;
 @property(nonatomic, strong) TX500SSTVStationController *sstvController;
+@property(nonatomic, strong) TX500ModController *modController;
 @property(nonatomic) BOOL preparingClusterDraft;
 @property(nonatomic, strong) id stationKeyMonitor;
 @property(nonatomic, copy) NSString *stationPort;
@@ -309,6 +310,7 @@ static void dumpViewTree(NSView *v, int depth, NSMutableString *outStr) {
 @property(nonatomic, strong) NSBox *portCapsuleBox;
 @property(nonatomic, strong) NSBox *logCardBox;
 @property(nonatomic, strong) NSLayoutConstraint *logCardHeightConstraint;
+@property(nonatomic, strong) NSLayoutConstraint *ft8FillHeightConstraint;
 @property(nonatomic, strong) NSButton *consoleToggleButton;
 @property(nonatomic, assign) BOOL logCollapsed;
 @property(nonatomic, assign) BOOL catConsoleDefaultApplied;
@@ -429,6 +431,7 @@ static NSInteger CWReceiveMode(NSString *command) {
 - (BOOL)applicationUpdateIsSafe {
     return NSApp.modalWindow == nil && self.window.attachedSheet == nil &&
         [self stationCanEdit] && !self.tools.operationInProgress && !self.tools.hasUnsavedChanges &&
+        !self.modController.busy &&
         !self.ft8StationController.audioEngine.isMonitoring &&
         !self.ft8StationController.audioEngine.isTuning &&
         !self.ft8StationController.audioEngine.isReceiveRecoveryPending &&
@@ -531,9 +534,7 @@ static NSInteger CWReceiveMode(NSString *command) {
 }
 
 - (void)appendLog:(NSString *)message {
-    message = TX500PrivateDiagnostic(message);
     if(!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(), ^{ [self appendLog:message]; }); return; }
-    [RadioFamilySupport recordEvent:@"console" details:@{@"message":message ?: @""}];
     NSDateFormatter *df = [NSDateFormatter new];
     df.dateFormat = @"HH:mm:ss";
     NSString *entry = [NSString stringWithFormat:@"[%@] %@\n", [df stringFromDate:[NSDate date]], message];
@@ -542,26 +543,52 @@ static NSInteger CWReceiveMode(NSString *command) {
         NSForegroundColorAttributeName: NSColor.labelColor
     };
     [self.logView.textStorage appendAttributedString:[[NSAttributedString alloc] initWithString:entry attributes:attributes]];
+    if (self.digitalSessionLogHandle) {
+        NSData *lineData = [entry dataUsingEncoding:NSUTF8StringEncoding];
+        @try { [self.digitalSessionLogHandle writeData:lineData]; }
+        @catch (__unused NSException *exception) { [self stopDigitalDiagnosticSessionLog]; }
+    }
     if (self.logView.textStorage.length > 200000) [self.logView.textStorage deleteCharactersInRange:NSMakeRange(0, self.logView.textStorage.length - 150000)];
     [self.logView scrollRangeToVisible:NSMakeRange(self.logView.string.length, 0)];
 }
 
 - (void)startDigitalDiagnosticSessionLog {
-    if(self.digitalSessionStartedAt) return;
-    self.digitalSessionStartedAt=NSDate.date;
-    [RadioFamilySupport recordEvent:@"digital-session-start" details:@{@"mode":self.ft8StationController.protocol==TX500_FT8_PROTOCOL_FT4?@"FT4":@"FT8"}];
-    [self appendLog:@"[Diagnostic] New session diagnostics are saved in Radio-Utility-Family/Logs."];
+    if (self.digitalSessionLogHandle) return;
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *directory = [support stringByAppendingPathComponent:@"Lab599 Utility/Diagnostic Logs"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:nil];
+    NSDateFormatter *nameFormatter = [NSDateFormatter new];
+    nameFormatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    nameFormatter.timeZone = [NSTimeZone timeZoneWithAbbreviation:@"UTC"];
+    nameFormatter.dateFormat = @"yyyy-MM-dd_HH-mm-ss'Z'";
+    NSString *mode = self.ft8StationController.protocol == TX500_FT8_PROTOCOL_FT4 ? @"FT4" : @"FT8";
+    NSString *filename = [NSString stringWithFormat:@"%@-Diagnostic-%@.log", mode, [nameFormatter stringFromDate:NSDate.date]];
+    self.digitalSessionLogURL = [NSURL fileURLWithPath:[directory stringByAppendingPathComponent:filename]];
+    [[NSFileManager defaultManager] createFileAtPath:self.digitalSessionLogURL.path contents:nil attributes:nil];
+    self.digitalSessionLogHandle = [NSFileHandle fileHandleForWritingToURL:self.digitalSessionLogURL error:nil];
+    self.digitalSessionStartedAt = NSDate.date;
+    NSString *header = [NSString stringWithFormat:@"Lab599 Utility Digital Diagnostic Session\nMode: %@\nStarted: %@\nPort: %@\n%@\n",
+                        mode, self.digitalSessionStartedAt, [self currentStationPort] ?: @"Unavailable",
+                        @"────────────────────────────────────────────────────────"];
+    [self.digitalSessionLogHandle writeData:[header dataUsingEncoding:NSUTF8StringEncoding]];
+    [self appendLog:[NSString stringWithFormat:@"[Diagnostic] Digital session log: %@", self.digitalSessionLogURL.path]];
 }
+
 - (void)stopDigitalDiagnosticSessionLog {
-    if(!self.digitalSessionStartedAt) return;
-    [RadioFamilySupport recordEvent:@"digital-session-stop" details:@{@"durationSeconds":@([NSDate.date timeIntervalSinceDate:self.digitalSessionStartedAt])}];
-    self.digitalSessionStartedAt=nil;
+    NSFileHandle *handle = self.digitalSessionLogHandle;
+    if (!handle) return;
+    NSTimeInterval elapsed = self.digitalSessionStartedAt ? [NSDate.date timeIntervalSinceDate:self.digitalSessionStartedAt] : 0;
+    NSString *footer = [NSString stringWithFormat:@"────────────────────────────────────────────────────────\nEnded: %@\nDuration: %.0f seconds\n", NSDate.date, elapsed];
+    @try {
+        [handle writeData:[footer dataUsingEncoding:NSUTF8StringEncoding]];
+        [handle synchronizeFile];
+        [handle closeFile];
+    } @catch (__unused NSException *exception) {}
+    self.digitalSessionLogHandle = nil;
+    self.digitalSessionStartedAt = nil;
 }
-- (void)showRadioFamilySettings:(id)sender { [RadioFamilySupport showSettings]; }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
-    [RadioFamilySupport recordEvent:@"application-start" details:@{}];
-    [[Lab599FamilyFleet sharedFleet] refreshFromPreferences];
     (void)notification;
 
     // Reset simulation mode preference on launch so real transceivers always operate in live mode
@@ -602,6 +629,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     }
 
     self.appUpdater = [Lab599AppUpdater new];
+    [[Lab599FamilyFleet sharedFleet] refreshFromPreferences];
     __weak typeof(self) updateHost = self;
     self.appUpdater.canInstallUpdate = ^BOOL {
         typeof(self) host = updateHost;
@@ -618,8 +646,6 @@ static NSInteger CWReceiveMode(NSString *command) {
     [appMenu addItem:[NSMenuItem separatorItem]];
     NSMenuItem *prefsItem = [appMenu addItemWithTitle:@"Preferences…" action:@selector(showPreferencesWindow:) keyEquivalent:@","];
     prefsItem.target = self;
-    NSMenuItem *familyItem=[appMenu addItemWithTitle:@"Radio Family…" action:@selector(showRadioFamilySettings:) keyEquivalent:@""];
-    familyItem.target=self;
     [appMenu addItem:[NSMenuItem separatorItem]];
     [appMenu addItemWithTitle:@"Hide Lab599 Utility" action:@selector(hide:) keyEquivalent:@"h"];
     NSMenuItem *hideOthers = [appMenu addItemWithTitle:@"Hide Others" action:@selector(hideOtherApplications:) keyEquivalent:@"h"];
@@ -708,7 +734,7 @@ static NSInteger CWReceiveMode(NSString *command) {
 
     // Setup legacy operation picker for CLI arguments and underlying state
     self.operationPicker = [NSSegmentedControl segmentedControlWithLabels:@[
-        @"Firmware Update", @"Time Sync", @"Telemetry", @"Radio Screen", @"CAT Studio", @"Settings", @"Memory", @"CAT Connection", @"Documentation", @"Feedback & Suggestion", @"CW Station", @"Live Audio", @"FT8 / FT4 Digital", @"Logbook & Cloud", @"Voice Keyer", @"Station", @"DX Cluster", @"Help", @"SSTV"
+        @"Firmware Update", @"Time Sync", @"Telemetry", @"Radio Screen", @"CAT Studio", @"Settings", @"Memory", @"CAT Connection", @"Documentation", @"Feedback & Suggestion", @"CW Station", @"Live Audio", @"FT8 / FT4 Digital", @"Logbook & Cloud", @"Voice Keyer", @"Station", @"DX Cluster", @"Help", @"SSTV", @"Radio Mod"
     ] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(operationChanged:)];
     self.operationPicker.selectedSegment = 0;
     self.operationPicker.hidden = YES;
@@ -805,6 +831,8 @@ static NSInteger CWReceiveMode(NSString *command) {
     TX500SidebarButton *btnCat = [[TX500SidebarButton alloc] initWithTitle:@"CAT Studio" iconName:@"antenna.radiowaves.left.and.right" tag:4 target:self action:@selector(sidebarItemClicked:)];
     TX500SidebarButton *btnSettings = [[TX500SidebarButton alloc] initWithTitle:@"Settings" iconName:@"slider.horizontal.3" tag:5 target:self action:@selector(sidebarItemClicked:)];
     TX500SidebarButton *btnMemory = [[TX500SidebarButton alloc] initWithTitle:@"Memory" iconName:@"memorychip" tag:6 target:self action:@selector(sidebarItemClicked:)];
+    // Radio Mod Studio is reserved for a future release.
+    // TX500SidebarButton *btnMod = [[TX500SidebarButton alloc] initWithTitle:@"Radio Mod Studio" iconName:@"waveform.path.ecg" tag:19 target:self action:@selector(sidebarItemClicked:)];
     TX500SidebarButton *btnDriver = [[TX500SidebarButton alloc] initWithTitle:@"CAT Connection" iconName:@"cable.connector" tag:7 target:self action:@selector(sidebarItemClicked:)];
     TX500SidebarButton *btnDocs = [[TX500SidebarButton alloc] initWithTitle:@"Documentation" iconName:@"doc.text" tag:8 target:self action:@selector(sidebarItemClicked:)];
     TX500SidebarButton *btnHelp = [[TX500SidebarButton alloc] initWithTitle:@"Help" iconName:@"questionmark.circle" tag:17 target:self action:@selector(sidebarItemClicked:)];
@@ -1453,6 +1481,17 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.sstvController.logHandler = ^(NSString *message) { [weakSelf appendLog:message]; };
     self.sstvController.view.hidden = YES;
 
+    self.modController = [TX500ModController new];
+    self.modController.selectedPortProvider = ^NSString * {
+        return weakSelf.hasPorts ? weakSelf.portMenu.selectedItem.title : nil;
+    };
+    self.modController.logHandler = ^(NSString *message) { [weakSelf appendLog:message]; };
+    self.modController.busyStateChangedHandler = ^(BOOL modBusy) {
+        weakSelf.busy = modBusy;
+        weakSelf.operationPicker.enabled = weakSelf.refreshButton.enabled = !modBusy;
+    };
+    self.modController.view.hidden = YES;
+
     // Comprehensive Logbook & Cloud Ecosystem Controller
     self.logbookController = [TX500LogbookController new];
     self.logbookController.selectedPortProvider = ^NSString * { return weakSelf.hasPorts ? weakSelf.portMenu.selectedItem.title : nil; };
@@ -1517,7 +1556,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     NSStackView *featureStack = [NSStackView stackViewWithViews:@[
         fileRow, self.radioPreviewBox, self.powerSafetyBox, timeRow,
         self.audioMonitorController.view, self.cwStationController.view, self.ft8StationController.view, self.sstvController.view, self.voiceKeyerController.view, self.stationController.view, self.clusterController.view, self.logbookController.view, self.telemetryController.view, self.screenController.view,
-        self.tools.view,
+        self.tools.view, self.modController.view,
         self.driverController.view, self.docsController.view, self.helpController.view, self.feedbackController.view,
         self.progressBar, self.statusLabel,
         self.actionRow,
@@ -1550,7 +1589,7 @@ static NSInteger CWReceiveMode(NSString *command) {
         self.logbookController.view,
         self.telemetryController.view,
         self.screenController.view,
-        self.tools.view,
+        self.tools.view, self.modController.view,
         self.driverController.view,
         self.docsController.view,
         self.helpController.view,
@@ -1738,6 +1777,10 @@ static NSInteger CWReceiveMode(NSString *command) {
     NSLayoutConstraint *cLogW = [self.logCardBox.widthAnchor constraintEqualToAnchor:scrollStack.widthAnchor];
     cLogW.priority = 999;
     cLogW.active = YES;
+
+    self.ft8FillHeightConstraint = [self.ft8StationController.view.heightAnchor constraintEqualToAnchor:self.mainScrollView.contentView.heightAnchor constant:-68.0];
+    self.ft8FillHeightConstraint.priority = NSLayoutPriorityDefaultHigh;
+    self.ft8FillHeightConstraint.active = NO;
     [self appendLog:[NSString stringWithFormat:@"Lab599 Utility %@ (Build %@) initialized.", appVer, appBuild]];
     [self appendLog:@"BL20 protocol engine ready: 57600 baud, 8N1, two-ACK header+payload cycle."];
     [self appendLog:@"TimeSync ready: 9600 baud, TM set/query with clock read-back verification."];
@@ -1847,6 +1890,7 @@ static NSInteger CWReceiveMode(NSString *command) {
         self.operationPicker.selectedSegment = 13;
         [self operationChanged:self.operationPicker];
     }
+    // Radio Mod Studio (--radio-mod) is disabled in this release.
     if ([[NSProcessInfo processInfo].arguments containsObject:@"--field-mode"]) {
         [self toggleOutdoorMode:nil];
     }
@@ -1993,6 +2037,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.updateButton.enabled = self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed] && [self firmwareCATVerificationIsCurrentForPort:self.portMenu.selectedItem.title hash:self.firmwareLoadedSHA256];
     self.syncButton.enabled = self.hasPorts;
     [self.tools portsAvailable:self.hasPorts];
+    [self.modController setPortsAvailable:self.hasPorts];
     if (sender) {
         self.statusLabel.stringValue = self.hasPorts ?
             @"Select the serial port connected to your Lab599 transceiver." :
@@ -2179,6 +2224,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.logCollapsed = !self.logCollapsed;
     self.logCardBox.hidden = self.logCollapsed;
     self.logCardHeightConstraint.active = !self.logCollapsed;
+    self.ft8FillHeightConstraint.constant = self.logCollapsed ? -68.0 : -218.0;
     [self updateConsoleToggleButton];
     [self.window layoutIfNeeded];
     [self.helpController setViewportHeight:MAX(420.0, self.mainScrollView.contentView.bounds.size.height - 95.0)];
@@ -2283,6 +2329,11 @@ static NSInteger CWReceiveMode(NSString *command) {
     if(self.stationController.busy) { self.operationPicker.selectedSegment=15; return; }
     if (self.busy) return;
     NSInteger operation = self.operationPicker.selectedSegment;
+    if (operation == 19) {
+        operation = [self operationOnScreen];
+        if (operation == 19) operation = 0;
+        self.operationPicker.selectedSegment = operation;
+    }
     BOOL isFW = (operation == 0);
     BOOL isSync = (operation == 1);
     if (isSync) [[TX500DisciplinedClock sharedClock] startAutomaticNetworkSynchronization];
@@ -2301,8 +2352,9 @@ static NSInteger CWReceiveMode(NSString *command) {
     BOOL isCluster=(operation==16);
     BOOL isHelp=(operation==17);
     BOOL isSSTV=(operation==18);
+    BOOL isMod=(operation==19);
     BOOL leavingVoice=!isVoice && self.voiceOwnsRadio;
-    BOOL exclusive=isFW || isSync || isScreen || isTools;
+    BOOL exclusive=isFW || isSync || isScreen || isTools || isMod;
     NSString *desired=isVoice?@"Voice":isCWStation?@"CW":isFT8?@"Digital":isAudio?@"Audio":@"Station";
     // Station / logbook / telemetry may inspect a running digital station, but
     // cannot retune it. Switching operating modes explicitly stops the old one.
@@ -2366,7 +2418,8 @@ static NSInteger CWReceiveMode(NSString *command) {
             @15: @"Station · Frequencies, Profiles & Controls",
             @16: @"DX Cluster · Discovery & Contact History",
             @17: @"Help · Using Lab599 Utility",
-            @18: @"SSTV · Receive Pictures (off by default)"
+            @18: @"SSTV · Receive Pictures (off by default)",
+            @19: @"Radio Mod Studio · Guided Coverage Setup"
         };
     });
     self.sectionTitleLabel.stringValue = titles[@(operation)] ?: @"Lab599 Utility";
@@ -2389,7 +2442,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     (void)ft8Active;
     [self updateConnectionStatusBar];
 
-    self.cardSpacer.hidden = isCluster || isStation || isVoice || isFT8 || isSSTV || isCWStation || isAudio || isLogbook || isTelemetry || isScreen || isHelp;
+    self.cardSpacer.hidden = isCluster || isStation || isVoice || isFT8 || isSSTV || isMod || isCWStation || isAudio || isLogbook || isTelemetry || isScreen || isHelp;
 
     self.telemetryController.view.hidden = !isTelemetry;
     self.screenController.view.hidden = !isScreen;
@@ -2439,10 +2492,12 @@ static NSInteger CWReceiveMode(NSString *command) {
     }
 
     self.ft8StationController.view.hidden = !isFT8;
+    self.ft8FillHeightConstraint.active = isFT8;
     if (isFT8) {
         if (!self.logCollapsed) {
             [self toggleLogConsole:nil];
         }
+        self.ft8FillHeightConstraint.constant = self.logCollapsed ? -68.0 : -218.0;
         [self.ft8StationController refreshAudioTab];
         // Prepare only the operating mode and passband. The operator keeps
         // full control of the dial frequency until choosing a band explicitly.
@@ -2488,6 +2543,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     }
 
     self.tools.view.hidden = !isTools;
+    self.modController.view.hidden = !isMod;
     if (isTools) {
         if (operation == 4 && !self.catConsoleDefaultApplied) {
             self.catConsoleDefaultApplied = YES;
@@ -2527,13 +2583,16 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.updateButton.keyEquivalent = isFW ? @"\r" : @"";
     self.syncButton.keyEquivalent = isSync ? @"\r" : @"";
     self.progressBar.doubleValue = 0;
-    self.progressBar.hidden = (isCluster || isStation || isVoice || isTelemetry || isScreen || isFeedback || isDriver || isCWStation || isAudio || isFT8 || isLogbook || isHelp);
-    self.statusLabel.hidden = (isCluster || isStation || isVoice || isTelemetry || isScreen || isFeedback || isDriver || isCWStation || isAudio || isFT8 || isLogbook || isHelp);
+    self.progressBar.hidden = (isCluster || isStation || isVoice || isMod || isTelemetry || isScreen || isFeedback || isDriver || isCWStation || isAudio || isFT8 || isLogbook || isHelp);
+    self.statusLabel.hidden = (isCluster || isStation || isVoice || isMod || isTelemetry || isScreen || isFeedback || isDriver || isCWStation || isAudio || isFT8 || isLogbook || isHelp);
 
     CGFloat availW = self.mainScrollView.contentView.bounds.size.width;
     self.instructions.preferredMaxLayoutWidth = (availW > 300.0) ? (availW - 4.0) : 720.0;
 
-    if (isFW) {
+    if (isMod) {
+        self.instructions.stringValue = @"Follow each step to review transmit coverage, save a backup, and apply changes only after you confirm them. Radio calibration and power settings are protected.";
+        self.statusLabel.stringValue = @"Step 1 of 5 · Connect the radio, then read its current settings and create a backup.";
+    } else if (isFW) {
         self.instructions.stringValue = @"Select reviewed firmware and confirm the pictured target matches your radio's printed model. With the radio on normally and CAT set to LAB599 at 9600 baud, click Verify Radio (CAT). Then enter the loader using your model's manual and click Update Firmware. Keep stable power and the cable connected.";
         self.statusLabel.stringValue = @"Select the transceiver's serial port and choose or download the firmware file.";
     } else if (isSync) {
@@ -2915,42 +2974,46 @@ static NSInteger CWReceiveMode(NSString *command) {
         return;
     }
 
-    NSString *model = [Lab599FirmwareCatalog reviewedModelForFirmwareData:data];
+    TXFirmwareInspection *inspection = [Lab599FirmwareCatalog inspectFirmwareData:data];
+    NSString *model = inspection.reviewedModel;
     BOOL isDiscovery = [model isEqualToString:@"TX-500 Discovery"];
     BOOL isMP = [model isEqualToString:@"TX-500MP"];
     BOOL isPro = [model isEqualToString:@"TX-500PRO"];
     BOOL isAltai = [model isEqualToString:@"TX-500PRO ALTAI"];
+    NSString *verBadge = inspection.reviewedVersion.length ? [NSString stringWithFormat:@"v%@ • ", inspection.reviewedVersion] : @"";
 
     if (isDiscovery) {
         self.radioImageView.image = [self loadRadioImageNamed:@"tx500_radio"];
-        self.radioModelLabel.stringValue = @"Target Radio: Lab599 Discovery TX-500";
-        self.radioSpecsLabel.stringValue = @"256×128 Monochrome LCD • 32-bit Floating-Point DSP • All-Aluminum CNC Waterproof Chassis";
-        self.radioCompatibilityBadge.stringValue = @"Firmware target: TX-500 Discovery (BL20 ID 0xc61ab4aa). Connected radio model not verified.";
+        self.radioModelLabel.stringValue = [NSString stringWithFormat:@"Auto-Detected Target: Lab599 Discovery TX-500 (%@ID500)", verBadge];
+        self.radioSpecsLabel.stringValue = @"256×128 Monochrome LCD • BL20 ID 0xc61ab4aa • Requires CAT ID500;";
+        self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"Auto-detected: %@. Verify Radio (CAT) to confirm ID500; before flashing.", inspection.summary];
         self.radioCompatibilityBadge.textColor = NSColor.systemOrangeColor;
     } else if (isAltai) {
         self.radioImageView.image = [self loadRadioImageNamed:@"tx500_pro_altai"];
-        self.radioModelLabel.stringValue = @"Target Radio: Lab599 TX-500PRO ALTAI";
-        self.radioSpecsLabel.stringValue = @"Keypad Arrow Navigation • Channelized ALTAI OS • Commercial / Tactical Waterproof Transceiver";
-        self.radioCompatibilityBadge.stringValue = @"Reviewed firmware target: TX-500PRO ALTAI. Connected radio model not verified.";
+        self.radioModelLabel.stringValue = [NSString stringWithFormat:@"Auto-Detected Target: Lab599 TX-500PRO ALTAI (%@ID502)", verBadge];
+        self.radioSpecsLabel.stringValue = @"Keypad Arrow Navigation • BL20 ID 0xc61ab4aa • Requires CAT ID502;";
+        self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"Auto-detected: %@. Verify Radio (CAT) to confirm ID502; before flashing.", inspection.summary];
         self.radioCompatibilityBadge.textColor = NSColor.systemOrangeColor;
     } else if (isPro) {
         self.radioImageView.image = [self loadRadioImageNamed:@"tx500_pro"];
-        self.radioModelLabel.stringValue = @"Target Radio: Lab599 TX-500PRO (Tactical)";
-        self.radioSpecsLabel.stringValue = @"Rotary Volume & Squelch Knobs • TUNE/MULTI Dial • Tactical Audio DSP & Extended Filters";
-        self.radioCompatibilityBadge.stringValue = @"Reviewed firmware target: TX-500PRO. Connected radio model not verified.";
+        self.radioModelLabel.stringValue = [NSString stringWithFormat:@"Auto-Detected Target: Lab599 TX-500PRO (%@ID501)", verBadge];
+        self.radioSpecsLabel.stringValue = @"Rotary Volume/Squelch • BL20 ID 0xc61ab4aa • Requires CAT ID501;";
+        self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"Auto-detected: %@. Verify Radio (CAT) to confirm ID501; before flashing.", inspection.summary];
         self.radioCompatibilityBadge.textColor = NSColor.systemOrangeColor;
     } else if (isMP) {
         self.radioImageView.image = [self loadRadioImageNamed:@"tx500_mp"];
-        self.radioModelLabel.stringValue = @"Target Radio: Lab599 TX-500MP (Manpack)";
-        self.radioSpecsLabel.stringValue = @"192×96 Monochrome LCD • Integrated Battery System • Rugged Manpack Transceiver";
-        self.radioCompatibilityBadge.stringValue = @"Firmware target: TX-500MP (BL20 ID 0x963bcdf4). Connected radio model not verified.";
+        self.radioModelLabel.stringValue = [NSString stringWithFormat:@"Auto-Detected Target: Lab599 TX-500MP (%@ID505)", verBadge];
+        self.radioSpecsLabel.stringValue = @"192×96 LCD • Rugged Manpack • BL20 ID 0x963bcdf4 • Requires CAT ID505;";
+        self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"Auto-detected: %@. Verify Radio (CAT) to confirm ID505; before flashing.", inspection.summary];
         self.radioCompatibilityBadge.textColor = [NSColor colorWithSRGBRed:0.85 green:0.45 blue:0.0 alpha:1.0];
     } else {
         self.radioImageView.image = nil;
-        self.radioModelLabel.stringValue = @"Target Radio: Custom / Unknown Lab599 Hardware";
-        self.radioSpecsLabel.stringValue = @"Target Specs: Lab599 Transceiver Hardware Platform";
+        self.radioModelLabel.stringValue = inspection.bl20ContainerValid
+            ? [NSString stringWithFormat:@"Unreviewed Target: %@ (BL20 0x%08x)", inspection.hardwareFamily, inspection.bl20HardwareID]
+            : @"Target Radio: Invalid or Unrecognized Firmware";
+        self.radioSpecsLabel.stringValue = inspection.summary ?: @"Target Specs: Lab599 Transceiver Hardware Platform";
         self.radioCompatibilityBadge.stringValue = @"Unreviewed or unrecognized firmware: flashing is blocked.";
-        self.radioCompatibilityBadge.textColor = NSColor.systemOrangeColor;
+        self.radioCompatibilityBadge.textColor = NSColor.systemRedColor;
     }
     self.radioPictureConfirmation.enabled = model.length > 0 && self.radioImageView.image != nil;
     if (!self.radioImageView.image && model.length) {
@@ -2995,9 +3058,11 @@ static NSInteger CWReceiveMode(NSString *command) {
         if (result != NSModalResponseOK || !panel.URL) return;
         NSError *readError = nil;
         NSData *data = [NSData dataWithContentsOfURL:panel.URL options:0 error:&readError];
+        TXFirmwareInspection *inspection = data ? [Lab599FirmwareCatalog inspectFirmwareData:data] : nil;
         NSString *problem = data ? TXFirmwareValidationError(data) : readError.localizedDescription;
-        if (!problem && ![Lab599FirmwareCatalog reviewedModelForFirmwareData:data])
-            problem = @"This file does not match a reviewed official Lab599 firmware release. Flashing is blocked.";
+        if (!problem && !inspection.reviewedModel)
+            problem = [NSString stringWithFormat:@"This file (%@) does not match a reviewed official Lab599 firmware release. Flashing is blocked.",
+                       inspection.summary ?: @"Unknown format"];
         if (problem) {
             [self clearLoadedFirmwareSelection];
             [self showAlert:@"Firmware could not be loaded" message:problem warning:YES];
@@ -3726,7 +3791,8 @@ static NSInteger CWReceiveMode(NSString *command) {
         autoLogDesc.textColor = NSColor.tertiaryLabelColor;
         autoLogDesc.translatesAutoresizingMaskIntoConstraints = NO;
 
-        self.prefFamilyFleetCheckbox = [NSButton checkboxWithTitle:@"Share this app's online status with my other Radio Utility apps" target:nil action:nil];
+        self.prefFamilyFleetCheckbox = [NSButton checkboxWithTitle:@"Share this app's online status with my other Radio Utility apps"
+                                                              target:nil action:nil];
         self.prefFamilyFleetCheckbox.font = [NSFont systemFontOfSize:12];
         self.prefFamilyFleetCheckbox.translatesAutoresizingMaskIntoConstraints = NO;
         NSTextField *familyFleetDesc = [NSTextField wrappingLabelWithString:@"Opt-in heartbeat every 15 seconds in iCloud Drive. Other family apps can see that Lab599 Utility is open; CAT and radio state remain unverified. This app does not accept remote radio commands."];
@@ -3736,6 +3802,7 @@ static NSInteger CWReceiveMode(NSString *command) {
         NSButton *familyFleetStatusButton = [NSButton buttonWithTitle:@"Show online family apps…" target:self action:@selector(showFamilyFleetStatus:)];
         familyFleetStatusButton.bezelStyle = NSBezelStyleInline;
         familyFleetStatusButton.translatesAutoresizingMaskIntoConstraints = NO;
+
         NSStackView *logStack = [NSStackView stackViewWithViews:@[logTitle, self.prefLogQsoCheckbox, autoLogDesc, self.prefLogDecodesCheckbox, openLogsBtn, self.prefFamilyFleetCheckbox, familyFleetDesc, familyFleetStatusButton]];
         logStack.orientation = NSUserInterfaceLayoutOrientationVertical;
         logStack.alignment = NSLayoutAttributeLeading;
@@ -4004,7 +4071,6 @@ static NSInteger CWReceiveMode(NSString *command) {
 
     id autoLogDecodesVal = [[NSUserDefaults standardUserDefaults] objectForKey:@"TX500_AutoLogDecodes"];
     self.prefLogDecodesCheckbox.state = (autoLogDecodesVal == nil || [autoLogDecodesVal boolValue]) ? NSControlStateValueOn : NSControlStateValueOff;
-
     self.prefFamilyFleetCheckbox.state = [[NSUserDefaults standardUserDefaults] boolForKey:@"TX500_FamilyFleetPresenceEnabled"] ? NSControlStateValueOn : NSControlStateValueOff;
 
     // Theme
@@ -4108,11 +4174,11 @@ static NSInteger CWReceiveMode(NSString *command) {
     [[NSUserDefaults standardUserDefaults] setBool:autoLogQSO forKey:@"TX500_AutoLogQSO"];
     [[NSUserDefaults standardUserDefaults] setBool:autoLogDecodes forKey:@"TX500_AutoLogDecodes"];
     [[NSUserDefaults standardUserDefaults] setBool:shareFamilyPresence forKey:@"TX500_FamilyFleetPresenceEnabled"];
-    [Lab599FamilyFleet.sharedFleet refreshFromPreferences];
     [[NSUserDefaults standardUserDefaults] setInteger:themeIdx forKey:@"TX500_AppTheme"];
     [[NSUserDefaults standardUserDefaults] setDouble:swrThreshold forKey:@"TX500_SWRThreshold"];
     [[NSUserDefaults standardUserDefaults] setInteger:maxAttempts forKey:@"TX500_MaxReplyAttempts"];
     [[NSUserDefaults standardUserDefaults] synchronize];
+    [Lab599FamilyFleet.sharedFleet refreshFromPreferences];
 
     // Propagate maxReplyAttempts to running FT8 engine immediately (no restart needed)
     if (self.ft8StationController) {
@@ -4234,9 +4300,14 @@ static NSInteger CWReceiveMode(NSString *command) {
                 self.verifiedCATPort = portPath;
                 self.verifiedCATFirmwareSHA256 = hash;
                 self.verifiedCATAt = Lab599MonotonicTime();
-                [self appendLog:[NSString stringWithFormat:@"Normal-mode CAT identity %@ verified on %@ for %@ firmware.", reply, portPath, model]];
+                NSString *catModel = TXModelNameForIDReply(reply) ?: reply;
+                self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"CAT Match Verified: %@ ↔ %@ ✓", catModel, model];
+                self.radioCompatibilityBadge.textColor = NSColor.systemGreenColor;
+                [self appendLog:[NSString stringWithFormat:@"Normal-mode CAT identity %@ (%@) verified on %@ for %@ firmware.", reply, catModel, portPath, model]];
                 self.statusLabel.stringValue = [NSString stringWithFormat:@"CAT %@ verified. Power off, enter loader mode, then click Update Firmware within 10 minutes.", reply];
             } else {
+                self.radioCompatibilityBadge.stringValue = [NSString stringWithFormat:@"CAT MISMATCH: %@", problem];
+                self.radioCompatibilityBadge.textColor = NSColor.systemRedColor;
                 [self appendLog:[NSString stringWithFormat:@"Firmware CAT precheck failed: %@", problem]];
                 self.statusLabel.stringValue = @"CAT identity check failed. No firmware was sent.";
                 [self showAlert:@"Radio identity not verified" message:[NSString stringWithFormat:@"%@\n\nTurn the radio on normally, set CAT protocol to LAB599 at 9600 baud, and retry. No firmware was sent.", problem] warning:YES];
@@ -4601,9 +4672,9 @@ static NSInteger CWReceiveMode(NSString *command) {
 }
 
 - (void)applicationWillTerminate:(NSNotification *)notification {
+    [Lab599FamilyFleet.sharedFleet stop];
     (void)notification;
     [self stopDigitalDiagnosticSessionLog];
-    [Lab599FamilyFleet.sharedFleet stop];
 }
 
 @end

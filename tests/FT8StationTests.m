@@ -1312,6 +1312,18 @@ int main(int argc, const char * argv[]) {
         AssertTrue(WaitUntil(^BOOL { return !busyTune.isTuning && !busyTune.isReceiveRecoveryPending; }, 1),
                    @"Watchdog cleanup completes confirmed RX recovery");
         NSLog(@"PASS: FT8 carrier watchdog releases independently of the main thread.");
+
+        // Verify closed-loop Auto-ALC audio gain convergence based on RM2 (MIC/DIG) + RM3 (ALC)
+        float highTrim = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:1.0f micDriveDots:26 alcDots:0];
+        AssertTrue(highTrim < 1.0f && highTrim >= 0.65f, @"Auto-ALC reduces gain when RM2 overdrive (26/30) detected");
+        float lowBoost = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:0.80f micDriveDots:8 alcDots:0];
+        AssertTrue(lowBoost > 0.80f && lowBoost <= 0.96f, @"Auto-ALC gently boosts gain when RM2 under-driven (8/30)");
+        float holdSteady = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:1.12f micDriveDots:18 alcDots:0];
+        AssertTrue(fabsf(holdSteady - 1.12f) < 0.0001f, @"Auto-ALC holds gain steady in 16-20 dot optimal window");
+        float alcBackoff = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:1.0f micDriveDots:19 alcDots:6];
+        AssertTrue(fabsf(alcBackoff - 0.84f) < 0.001f, @"Auto-ALC immediately backs off when RM3 ALC > 2");
+        NSLog(@"PASS: FT8/FT4 closed-loop RM2/RM3 Auto-ALC audio leveling verified.");
+
         NSLog(@"ALL FT8 & FT4 DIGITAL SUITE TESTS PASSED SUCCESSFULLY! (100%%)");
         [[NSFileManager defaultManager] removeItemAtPath:[NSString stringWithUTF8String:testRoot] error:nil];
     }

@@ -99,6 +99,8 @@ static dispatch_queue_t TX500FT8DecodeQueue(void) {
     NSInteger _lastSWRMeterDots;
     BOOL _swrMeterValid;
     NSDate *_lastSWRMeterSampleDate;
+    NSInteger _lastMicDriveMeterDots;
+    BOOL _micDriveMeterValid;
     NSInteger _lastALCMeterDots;
     BOOL _alcMeterValid;
     NSUInteger _alcMeterSampleCount;
@@ -332,6 +334,9 @@ static void FT8AudioQueueOutputCallback(void *inUserData,
         _txBufferReadIndex = 0;
         _txBufferLock = [[NSLock alloc] init];
 
+        _audioInputGain = 1.0f;
+        _txOutputGain = 1.0f;
+        _autoAudioLevelEnabled = YES;
         _waterfallMag = (float *)calloc(FT8_WATERFALL_BINS, sizeof(float));
         _lastWaterfallUpdateMonotonic = -DBL_MAX;
         memset(_liveWaterBuffer, 0, sizeof(_liveWaterBuffer));
@@ -1149,6 +1154,8 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     _lastSWRMeterDots = 0;
     _swrMeterValid = NO;
     _lastSWRMeterSampleDate = nil;
+    _lastMicDriveMeterDots = 0;
+    _micDriveMeterValid = NO;
     _lastALCMeterDots = 0;
     _alcMeterValid = NO;
     _alcMeterSampleCount = 0;
@@ -1156,6 +1163,7 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     _lastPowerMeterDots = 0;
     _powerMeterValid = NO;
     if (self.onSWRMeterUpdated) self.onSWRMeterUpdated(0, NO);
+    if (self.onMicDriveMeterUpdated) self.onMicDriveMeterUpdated(0, NO);
     if (self.onALCMeterUpdated) self.onALCMeterUpdated(0, NO);
     if (self.onPowerMeterUpdated) self.onPowerMeterUpdated(0, NO);
 }
@@ -1452,6 +1460,8 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
 }
 
 - (NSDate *)lastSWRMeterSampleDate { return _lastSWRMeterSampleDate; }
+- (NSInteger)lastMicDriveMeterDots { return _lastMicDriveMeterDots; }
+- (BOOL)micDriveMeterValid { return _micDriveMeterValid; }
 - (NSInteger)lastALCMeterDots { return _lastALCMeterDots; }
 - (BOOL)alcMeterValid { return _alcMeterValid; }
 - (NSUInteger)alcMeterSampleCount { return _alcMeterSampleCount; }
@@ -1550,6 +1560,30 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     // command and made the digital station appear frozen.
 }
 
++ (float)adjustedTxGainFromCurrentGain:(float)currentGain
+                          micDriveDots:(NSInteger)micDots
+                               alcDots:(NSInteger)alcDots {
+    float g = (currentGain > 0.05f && isfinite(currentGain)) ? currentGain : 1.0f;
+    // ALC foldback / hard clipping guard (>2 RM3 dots drops drive immediately)
+    if (alcDots > 2) {
+        g *= (alcDots >= 10) ? 0.72f : 0.84f;
+        return fmaxf(0.10f, fminf(1.85f, g));
+    }
+    if (micDots <= 0) return fmaxf(0.10f, fminf(1.85f, g));
+
+    // Nominal RE formula: RM2 = clamp(MIC_scale * 0.02 * audio, 0, 30) -> 20 dots = 100%.
+    // Optimal linear digital window is 16..20 dots (80%..100%) targeting 18 dots.
+    if (micDots >= 16 && micDots <= 20) {
+        return fmaxf(0.10f, fminf(1.85f, g));
+    }
+    float targetRatio = 18.0f / (float)micDots;
+    float damping = (micDots >= 25) ? 0.72f : ((micDots > 20) ? 0.55f : 0.45f);
+    float desired = g * (1.0f + damping * (targetRatio - 1.0f));
+    if (desired > g * 1.18f) desired = g * 1.18f;
+    if (desired < g * 0.65f) desired = g * 0.65f;
+    return fmaxf(0.10f, fminf(1.85f, desired));
+}
+
 - (void)pollSWRMeter {
     if ((!_isTransmitting && !_isTuning) || _swrQueryInFlight) return;
     if (self.isSimulationMode) {
@@ -1558,7 +1592,9 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
         _lastSWRMeterDots = 1;
         _swrMeterValid = YES;
         _lastSWRMeterSampleDate = [NSDate date];
-        _lastALCMeterDots = 3;
+        _lastMicDriveMeterDots = 18;
+        _micDriveMeterValid = YES;
+        _lastALCMeterDots = 0;
         _alcMeterValid = YES;
         _alcMeterSampleCount++;
         _lastALCMeterSampleDate = [NSDate date];
@@ -1566,7 +1602,8 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
         _powerMeterValid = YES;
         if (self.onSWRUpdated) self.onSWRUpdated(simSWR);
         if (self.onSWRMeterUpdated) self.onSWRMeterUpdated(1, YES);
-        if (self.onALCMeterUpdated) self.onALCMeterUpdated(3, YES);
+        if (self.onMicDriveMeterUpdated) self.onMicDriveMeterUpdated(18, YES);
+        if (self.onALCMeterUpdated) self.onALCMeterUpdated(0, YES);
         if (self.onPowerMeterUpdated) self.onPowerMeterUpdated(15, YES);
         return;
     }
@@ -1579,38 +1616,34 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         typeof(self) strongSelf = weakSelf;
         if (!strongSelf) return;
-        NSString *command = phase == 0 ? @"RM1;RM;" : (phase == 1 ? @"RM3;RM;" : @"SM0;");
+        NSString *command = (phase == 0) ? @"RM1;RM;"
+                          : (phase == 1) ? @"RM2;RM;"
+                          : (phase == 2) ? @"RM3;RM;"
+                                         : @"SM0;";
         NSString *reply = strongSelf.catQueryHandler(command, 0.35);
         NSInteger dots = 0;
-        BOOL valid = phase == 0 ? [TX500FT8AudioEngine parseSWRMeterReply:reply rawDots:&dots] :
-                     (phase == 1 ? [TX500FT8AudioEngine parseMeterReply:reply meter:3 rawDots:&dots] :
-                                   [TX500FT8AudioEngine parsePowerMeterReply:reply rawDots:&dots]);
+        BOOL valid = NO;
+        if (phase == 0) valid = [TX500FT8AudioEngine parseSWRMeterReply:reply rawDots:&dots];
+        else if (phase == 1) valid = [TX500FT8AudioEngine parseMeterReply:reply meter:2 rawDots:&dots];
+        else if (phase == 2) valid = [TX500FT8AudioEngine parseMeterReply:reply meter:3 rawDots:&dots];
+        else valid = [TX500FT8AudioEngine parsePowerMeterReply:reply rawDots:&dots];
         dispatch_async(dispatch_get_main_queue(), ^{
             typeof(self) mainSelf = weakSelf;
             if (!mainSelf) return;
-            // There is at most one meter transaction across polling sessions.
-            // Release the gate even when this reply belongs to an older TX;
-            // only the UI/result application is generation-dependent.
             mainSelf->_swrQueryInFlight = NO;
-            // A reply can arrive after RX was restored or even after a new TX
-            // began.  Never apply a result from an earlier polling session.
             if (queryGeneration != mainSelf->_swrPollingGeneration) return;
             if (!mainSelf->_isTransmitting && !mainSelf->_isTuning) return;
-            mainSelf->_meterPollPhase = (phase + 1) % 3;
+            mainSelf->_meterPollPhase = (phase + 1) % 4;
             if (!valid) {
                 mainSelf->_meterPollFailureCount++;
                 if (mainSelf->_meterPollFailureCount == 3 && mainSelf.logHandler) {
-                    mainSelf.logHandler(@"[TX Meter] Waiting for valid SWR/ALC replies from the radio.");
+                    mainSelf.logHandler(@"[TX Meter] Waiting for valid SWR/Drive/ALC replies from the radio.");
                 }
                 return;
             }
             mainSelf->_meterPollFailureCount = 0;
             if (phase == 0) {
                 mainSelf->_swrMeterValid = YES;
-                // Preserve the highest confirmed antenna reading from this RF
-                // burst. Early RM1 replies can legitimately be zero while the
-                // PA/relay is still settling; replacing a later 1.9 reading
-                // with that 1.0 sample made RX history misleading.
                 mainSelf->_lastSWRMeterDots = MAX(mainSelf->_lastSWRMeterDots, dots);
                 mainSelf->_lastSWRMeterSampleDate = [NSDate date];
                 double swrRatio = [TX500FT8AudioEngine swrRatioFromMeterDots:mainSelf->_lastSWRMeterDots];
@@ -1618,11 +1651,40 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
                 if (mainSelf.onSWRUpdated) mainSelf.onSWRUpdated(swrRatio);
                 if (mainSelf.onSWRMeterUpdated) mainSelf.onSWRMeterUpdated(mainSelf->_lastSWRMeterDots, YES);
             } else if (phase == 1) {
+                mainSelf->_micDriveMeterValid = YES;
+                mainSelf->_lastMicDriveMeterDots = dots;
+                if (mainSelf.onMicDriveMeterUpdated) mainSelf.onMicDriveMeterUpdated(dots, YES);
+                if (mainSelf.autoAudioLevelEnabled) {
+                    float nextGain = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:mainSelf.txOutputGain
+                                                                             micDriveDots:dots
+                                                                                  alcDots:(mainSelf->_alcMeterValid ? mainSelf->_lastALCMeterDots : 0)];
+                    BOOL changed = fabsf(nextGain - mainSelf.txOutputGain) >= 0.015f;
+                    mainSelf.txOutputGain = nextGain;
+                    NSString *stateStr = (dots >= 16 && dots <= 20) ? @"Optimal 80–100%"
+                                       : (dots > 20 ? @"Trimming Down" : (dots > 0 ? @"Boosting" : @"Silent"));
+                    if (changed && mainSelf.logHandler) {
+                        mainSelf.logHandler([NSString stringWithFormat:@"[Auto-ALC] RM2 %ld/30 (%.0f%%) → TX Gain %.2f× (%@)",
+                                             (long)dots, (dots / 20.0) * 100.0, nextGain, stateStr]);
+                    }
+                    if (mainSelf.onTxOutputGainAdjusted) {
+                        mainSelf.onTxOutputGainAdjusted(nextGain, dots, mainSelf->_lastALCMeterDots, stateStr);
+                    }
+                }
+            } else if (phase == 2) {
                 mainSelf->_alcMeterValid = YES;
                 mainSelf->_lastALCMeterDots = dots;
                 mainSelf->_alcMeterSampleCount++;
                 mainSelf->_lastALCMeterSampleDate = [NSDate date];
                 if (mainSelf.onALCMeterUpdated) mainSelf.onALCMeterUpdated(dots, YES);
+                if (mainSelf.autoAudioLevelEnabled && dots > 2) {
+                    float nextGain = [TX500FT8AudioEngine adjustedTxGainFromCurrentGain:mainSelf.txOutputGain
+                                                                             micDriveDots:(mainSelf->_micDriveMeterValid ? mainSelf->_lastMicDriveMeterDots : 20)
+                                                                                  alcDots:dots];
+                    mainSelf.txOutputGain = nextGain;
+                    if (mainSelf.onTxOutputGainAdjusted) {
+                        mainSelf.onTxOutputGainAdjusted(nextGain, mainSelf->_lastMicDriveMeterDots, dots, @"ALC Foldback Guard");
+                    }
+                }
             } else {
                 mainSelf->_powerMeterValid = YES;
                 mainSelf->_lastPowerMeterDots = dots;
@@ -1784,11 +1846,13 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
         [_txBufferLock unlock];
         return;
     }
+    float txGain = (self.txOutputGain > 0.05f && isfinite(self.txOutputGain)) ? self.txOutputGain : 1.0f;
     if (_isTuning) {
         double freq = self.txAudioFrequencyHz;
         double phaseInc = 2.0 * M_PI * freq / (double)FT8_SAMPLE_RATE;
         for (UInt32 i = 0; i < count; i++) {
-            samples[i] = 0.85f * (float)sin(_carrierPhase);
+            float sample = 0.85f * txGain * (float)sin(_carrierPhase);
+            samples[i] = fmaxf(-0.98f, fminf(0.98f, sample));
             _carrierPhase += phaseInc;
             if (_carrierPhase > 2.0 * M_PI) _carrierPhase -= 2.0 * M_PI;
         }
@@ -1804,7 +1868,14 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
 
     int remaining = _txBufferTotalSamples - _txBufferReadIndex;
     int toCopy = MIN((int)count, remaining);
-    memcpy(samples, _txBuffer + _txBufferReadIndex, toCopy * sizeof(float));
+    if (fabsf(txGain - 1.0f) < 0.001f) {
+        memcpy(samples, _txBuffer + _txBufferReadIndex, toCopy * sizeof(float));
+    } else {
+        for (int i = 0; i < toCopy; i++) {
+            float s = _txBuffer[_txBufferReadIndex + i] * txGain;
+            samples[i] = fmaxf(-0.98f, fminf(0.98f, s));
+        }
+    }
     _txBufferReadIndex += toCopy;
 
     if (toCopy < (int)count) {

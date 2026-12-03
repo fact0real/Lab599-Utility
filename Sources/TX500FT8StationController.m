@@ -531,8 +531,10 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
 // TX Slot Parity Selector & SWR Indicator
 @property (nonatomic, strong) NSSegmentedControl *txParitySegment;
 @property (nonatomic, strong) NSTextField *swrLabel;
+@property (nonatomic, strong) NSTextField *micDriveLabel;
 @property (nonatomic, strong) NSTextField *alcLabel;
 @property (nonatomic, strong) NSTextField *powerMeterLabel;
+@property (nonatomic, strong) NSButton *autoLevelCheckbox;
 @property (nonatomic, assign) NSUInteger consecutiveHighSWRReadings;
 @property (nonatomic, strong) NSTextField *snrMinField;
 @property (nonatomic, strong) NSTextField *snrMaxField;
@@ -803,6 +805,11 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
                 strongSelf.swrLabel.stringValue = [NSString stringWithFormat:@"Last SWR: %.1f:1 (%ld/30)",
                                                    lastSWR, (long)strongSelf.audioEngine.lastSWRMeterDots];
                 strongSelf.swrLabel.toolTip = @"Last CAT-confirmed RM1 antenna reading from the preceding transmission. It remains visible while receiving.";
+            }
+            if (strongSelf.audioEngine.micDriveMeterValid) {
+                NSInteger mdots = strongSelf.audioEngine.lastMicDriveMeterDots;
+                strongSelf.micDriveLabel.stringValue = [NSString stringWithFormat:@"Last DRV: %ld/30 (%.0f%%) · %.2f×",
+                                                        (long)mdots, (mdots / 20.0) * 100.0, strongSelf.audioEngine.txOutputGain];
             }
             if (strongSelf.audioEngine.alcMeterValid) {
                 strongSelf.alcLabel.stringValue = [NSString stringWithFormat:@"Last ALC: %ld/30 · CAT ✓",
@@ -1087,6 +1094,32 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
         strongSelf.swrLabel.stringValue = swrStr;
         strongSelf.swrLabel.textColor = swrColor;
     };
+    self.audioEngine.onMicDriveMeterUpdated = ^(NSInteger rawDots, BOOL valid) {
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        if (!valid) {
+            strongSelf.micDriveLabel.stringValue = @"DRV: —";
+            strongSelf.micDriveLabel.textColor = [NSColor secondaryLabelColor];
+            return;
+        }
+        double pct = (rawDots / 20.0) * 100.0;
+        strongSelf.micDriveLabel.stringValue = [NSString stringWithFormat:@"DRV: %ld/30 (%.0f%%) · %.2f×",
+                                                (long)rawDots, pct, strongSelf.audioEngine.txOutputGain];
+        if (rawDots >= 16 && rawDots <= 20) {
+            strongSelf.micDriveLabel.textColor = [NSColor colorWithCalibratedRed:0.2 green:0.8 blue:0.3 alpha:1.0];
+        } else if (rawDots <= 24) {
+            strongSelf.micDriveLabel.textColor = [NSColor colorWithCalibratedRed:1.0 green:0.75 blue:0.1 alpha:1.0];
+        } else {
+            strongSelf.micDriveLabel.textColor = [NSColor colorWithCalibratedRed:1.0 green:0.2 blue:0.2 alpha:1.0];
+        }
+    };
+    self.audioEngine.onTxOutputGainAdjusted = ^(float newGain, NSInteger micDriveDots, NSInteger alcDots, NSString *statusText) {
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        (void)alcDots;
+        strongSelf.micDriveLabel.stringValue = [NSString stringWithFormat:@"DRV: %ld/30 · %.2f× (%@)",
+                                                (long)micDriveDots, newGain, statusText];
+    };
     self.audioEngine.onALCMeterUpdated = ^(NSInteger rawDots, BOOL valid) {
         typeof(self) strongSelf = weakSelf;
         if (!strongSelf) return;
@@ -1112,7 +1145,7 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
         typeof(self) strongSelf = weakSelf;
         if (!strongSelf) return;
         strongSelf.powerMeterLabel.stringValue = valid ?
-            [NSString stringWithFormat:@"OUT: %ld/30", (long)rawDots] : @"OUT: —";
+            [NSString stringWithFormat:@"OUT: %ld/30 (≈%.1fW)", (long)rawDots, rawDots * 0.5] : @"OUT: —";
         strongSelf.powerMeterLabel.textColor = valid ? [NSColor labelColor] : [NSColor secondaryLabelColor];
     };
 
@@ -1840,6 +1873,14 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
 
 #pragma mark - User Interface Construction
 
+static NSView *MakeFT8FlexSpacer(void) {
+    NSView *spacer = [NSView new];
+    spacer.translatesAutoresizingMaskIntoConstraints = NO;
+    [spacer setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [spacer setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return spacer;
+}
+
 - (void)buildUserInterface {
     self.view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 1000, 626)];
     self.view.translatesAutoresizingMaskIntoConstraints = NO;
@@ -1876,6 +1917,7 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     self.dialFreqLabel = [NSTextField labelWithString:@"Reading radio…"];
     self.dialFreqLabel.font = [NSFont monospacedSystemFontOfSize:12.0 weight:NSFontWeightBold];
     self.dialFreqLabel.textColor = [NSColor colorWithCalibratedRed:0.80 green:0.48 blue:0.0 alpha:1.0];
+    [self.dialFreqLabel setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.customFrequencyButton = [NSButton buttonWithTitle:@"Set MHz…" target:self action:@selector(showCustomFrequencyEditor:)];
     self.customFrequencyButton.bezelStyle = NSBezelStyleRounded;
     self.customFrequencyButton.controlSize = NSControlSizeSmall;
@@ -1891,7 +1933,11 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     [self updateAudioDeviceMenus];
     self.audioInPopup.target = self;
     self.audioInPopup.action = @selector(audioDeviceSelected:);
-    [self.audioInPopup.widthAnchor constraintGreaterThanOrEqualToConstant:120].active = YES;
+    [self.audioInPopup.widthAnchor constraintGreaterThanOrEqualToConstant:105].active = YES;
+    NSLayoutConstraint *audioPrefW = [self.audioInPopup.widthAnchor constraintLessThanOrEqualToConstant:195];
+    audioPrefW.priority = NSLayoutPriorityDefaultHigh;
+    audioPrefW.active = YES;
+    [self.audioInPopup setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     self.simCheckbox = [NSButton checkboxWithTitle:@"Simulation Mode (No RF TX)" target:self action:@selector(toggleSimulation:)];
     self.simCheckbox.toolTip = @"Inhibits physical RF transmission on the connected radio for safe offline bench testing.";
@@ -1977,84 +2023,87 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     self.swrLabel = [NSTextField labelWithString:@"SWR: —"];
     self.swrLabel.font = [NSFont monospacedSystemFontOfSize:11.5 weight:NSFontWeightBold];
     self.swrLabel.textColor = [NSColor secondaryLabelColor];
+    self.micDriveLabel = [NSTextField labelWithString:@"DRV: —"];
+    self.micDriveLabel.font = [NSFont monospacedSystemFontOfSize:11.5 weight:NSFontWeightBold];
+    self.micDriveLabel.textColor = [NSColor secondaryLabelColor];
+    self.micDriveLabel.toolTip = @"Live TX-500 RM2 (MIC/DIG input drive) meter. Target 16–20/30 dots (80–100% linear drive) before clipping.";
+
+    self.autoLevelCheckbox = [NSButton checkboxWithTitle:@"Auto-ALC" target:self action:@selector(toggleAutoAudioLevel:)];
+    self.autoLevelCheckbox.controlSize = NSControlSizeSmall;
+    self.autoLevelCheckbox.state = self.audioEngine.autoAudioLevelEnabled ? NSControlStateValueOn : NSControlStateValueOff;
+    self.autoLevelCheckbox.toolTip = @"Automatically regulates TX audio drive gain using live RM2/RM3 CAT feedback (target 16–20/30 dots, 80–100%).";
+
     self.alcLabel = [NSTextField labelWithString:@"ALC: —"];
     self.alcLabel.font = [NSFont monospacedSystemFontOfSize:11.5 weight:NSFontWeightBold];
     self.alcLabel.textColor = [NSColor secondaryLabelColor];
-    self.alcLabel.toolTip = @"Live CAT-confirmed TX-500 RM3 reading. 0/30 is valid and means ALC is not reducing drive; a dash means no valid reply.";
+    self.alcLabel.toolTip = @"Live CAT-confirmed TX-500 RM3 reading. 0/30 is valid and means ALC is not reducing drive; RM2 (DRV) indicates audio level.";
     self.powerMeterLabel = [NSTextField labelWithString:@"OUT: —"];
     self.powerMeterLabel.font = [NSFont monospacedSystemFontOfSize:11.5 weight:NSFontWeightSemibold];
     self.powerMeterLabel.textColor = [NSColor secondaryLabelColor];
-    self.powerMeterLabel.toolTip = @"TX-500 live output meter in 0–30 radio display dots (SM0), not calibrated watts.";
+    self.powerMeterLabel.toolTip = @"TX-500 live output meter in 0–30 dots (SM0; ~0.5 W/dot at factory PWR scale 1000).";
 
-    // Row 1: Session Control, Mode, Band, Dial VFO, Audio Interface & Audio Input VU Meter
-    self.audioLevelMeter = [[TX500AudioLevelMeterView alloc] initWithFrame:NSMakeRect(0, 0, 74, 20)];
-    [self.audioLevelMeter.widthAnchor constraintEqualToConstant:74].active = YES;
-    [self.audioLevelMeter.heightAnchor constraintEqualToConstant:20].active = YES;
-
-    NSStackView *row1Stack = [NSStackView stackViewWithViews:@[
-        self.startStopButton, self.modeSegment, self.bandPopup, self.simCheckbox
-    ]];
-    row1Stack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    row1Stack.alignment = NSLayoutAttributeCenterY;
-    row1Stack.spacing = 8;
-
-    NSStackView *dialRow = [NSStackView stackViewWithViews:@[
-        self.dialFreqLabel, self.customFrequencyButton, self.audioInPopup, self.audioLevelMeter
-    ]];
-    dialRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    dialRow.alignment = NSLayoutAttributeCenterY;
-    dialRow.spacing = 8;
-
-    // Keep each control row usable at the minimum document width.
+    // Row 1: Session Control, Mode, Band, Dial VFO <--spacer--> Audio Interface, VU Meter, Simulation
+    self.audioLevelMeter = [[TX500AudioLevelMeterView alloc] initWithFrame:NSMakeRect(0, 0, 70, 18)];
+    [self.audioLevelMeter.widthAnchor constraintEqualToConstant:70].active = YES;
+    [self.audioLevelMeter.heightAnchor constraintEqualToConstant:18].active = YES;
 
     self.fakeItCheckbox = [NSButton checkboxWithTitle:@"Fake It" target:self action:@selector(toggleFakeIt:)];
     self.fakeItCheckbox.state = self.audioEngine.splitFakeItEnabled ? NSControlStateValueOn : NSControlStateValueOff;
 
+    NSStackView *row1Stack = [NSStackView stackViewWithViews:@[
+        self.startStopButton, self.modeSegment, self.bandPopup, self.dialFreqLabel, self.customFrequencyButton,
+        MakeFT8FlexSpacer(),
+        self.audioInPopup, self.audioLevelMeter, self.simCheckbox
+    ]];
+    row1Stack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    row1Stack.alignment = NSLayoutAttributeCenterY;
+    row1Stack.spacing = 6;
+
+    // Row 2: Audio Offsets, Lock, Radio Power/DIG, Parity, Fake It <--spacer--> Tune, Enable/Halt TX
     NSStackView *row2Stack = [NSStackView stackViewWithViews:@[
-        rxLbl, self.rxFreqField, txLbl, self.txFreqField,
-        self.lockFreqsButton, self.tuneButton, self.armTxButton
+        rxLbl, self.rxFreqField, txLbl, self.txFreqField, self.lockFreqsButton,
+        rfPowerLabel, self.rfPowerPopup, digGainLabel, digGainControls,
+        self.txParitySegment, self.fakeItCheckbox,
+        MakeFT8FlexSpacer(),
+        self.tuneButton, self.armTxButton
     ]];
     row2Stack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     row2Stack.alignment = NSLayoutAttributeCenterY;
-    row2Stack.spacing = 8;
+    row2Stack.spacing = 6;
 
-    NSStackView *radioSettingsRow = [NSStackView stackViewWithViews:@[
-        rfPowerLabel, self.rfPowerPopup, digGainLabel, digGainControls,
-        self.txParitySegment, self.fakeItCheckbox
-    ]];
-    radioSettingsRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    radioSettingsRow.alignment = NSLayoutAttributeCenterY;
-    radioSettingsRow.spacing = 8;
-
-    NSStackView *metersRow = [NSStackView stackViewWithViews:@[self.powerMeterLabel, self.alcLabel, self.swrLabel]];
-    metersRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    metersRow.alignment = NSLayoutAttributeCenterY;
-    metersRow.spacing = 12;
-
+    // Row 3: Live Radio Meters & Auto-ALC <--spacer--> Operating State
     self.operatingStateLabel = [NSTextField wrappingLabelWithString:@"Stopped · TX disabled"];
     self.operatingStateLabel.font = [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold];
-    NSTextField *controlHelp = [NSTextField wrappingLabelWithString:@"Stop FT8/FT4: stop all · Halt TX: keep listening · Tune: test carrier, max 15 s"];
-    controlHelp.font = [NSFont systemFontOfSize:10];
-    controlHelp.textColor = NSColor.secondaryLabelColor;
-    [controlHelp.widthAnchor constraintLessThanOrEqualToConstant:540].active = YES;
-    [self.operatingStateLabel.widthAnchor constraintLessThanOrEqualToConstant:540].active = YES;
-    NSStackView *ribbonVStack = [NSStackView stackViewWithViews:@[row1Stack, dialRow, row2Stack, radioSettingsRow, metersRow, self.operatingStateLabel, controlHelp]];
+    self.operatingStateLabel.alignment = NSTextAlignmentRight;
+    self.operatingStateLabel.preferredMaxLayoutWidth = 340.0;
+    [self.operatingStateLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow
+                                                       forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.armTxButton.toolTip = @"Arm or Halt FT8/FT4 transmission. Halt TX cancels transmit while keeping digital monitoring active.";
+
+    NSStackView *metersRow = [NSStackView stackViewWithViews:@[
+        self.powerMeterLabel, self.micDriveLabel, self.alcLabel, self.swrLabel, self.autoLevelCheckbox,
+        MakeFT8FlexSpacer(),
+        self.operatingStateLabel
+    ]];
+    metersRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    metersRow.alignment = NSLayoutAttributeCenterY;
+    metersRow.spacing = 10;
+
+    NSStackView *ribbonVStack = [NSStackView stackViewWithViews:@[row1Stack, row2Stack, metersRow]];
     ribbonVStack.orientation = NSUserInterfaceLayoutOrientationVertical;
     ribbonVStack.alignment = NSLayoutAttributeLeading;
-    ribbonVStack.spacing = 5;
+    ribbonVStack.spacing = 4;
     ribbonVStack.translatesAutoresizingMaskIntoConstraints = NO;
     [topRibbon.contentView addSubview:ribbonVStack];
 
     [NSLayoutConstraint activateConstraints:@[
-        [ribbonVStack.topAnchor constraintEqualToAnchor:topRibbon.contentView.topAnchor constant:7],
+        [ribbonVStack.topAnchor constraintEqualToAnchor:topRibbon.contentView.topAnchor constant:6],
         [ribbonVStack.leadingAnchor constraintEqualToAnchor:topRibbon.contentView.leadingAnchor constant:10],
         [ribbonVStack.trailingAnchor constraintEqualToAnchor:topRibbon.contentView.trailingAnchor constant:-10],
-        [ribbonVStack.bottomAnchor constraintEqualToAnchor:topRibbon.contentView.bottomAnchor constant:-7],
-        [row1Stack.trailingAnchor constraintLessThanOrEqualToAnchor:ribbonVStack.trailingAnchor],
-        [dialRow.trailingAnchor constraintLessThanOrEqualToAnchor:ribbonVStack.trailingAnchor],
-        [row2Stack.trailingAnchor constraintLessThanOrEqualToAnchor:ribbonVStack.trailingAnchor],
-        [radioSettingsRow.trailingAnchor constraintLessThanOrEqualToAnchor:ribbonVStack.trailingAnchor],
-        [metersRow.trailingAnchor constraintLessThanOrEqualToAnchor:ribbonVStack.trailingAnchor]
+        [ribbonVStack.bottomAnchor constraintEqualToAnchor:topRibbon.contentView.bottomAnchor constant:-6],
+        [row1Stack.widthAnchor constraintEqualToAnchor:ribbonVStack.widthAnchor],
+        [row2Stack.widthAnchor constraintEqualToAnchor:ribbonVStack.widthAnchor],
+        [metersRow.widthAnchor constraintEqualToAnchor:ribbonVStack.widthAnchor]
     ]];
 
     // --- 2. Lab599 Precision Panadapter & Spectrogram Chassis ---
@@ -2073,9 +2122,10 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     panTitleBadge.font = [NSFont systemFontOfSize:10.0 weight:NSFontWeightHeavy];
     panTitleBadge.textColor = [NSColor colorWithCalibratedRed:0.80 green:0.48 blue:0.0 alpha:1.0]; // Lab599 Signature Amber Gold
 
-    NSTextField *panSubBadge = [NSTextField labelWithString:@"PANADAPTER · 0 — 3000 Hz AF SPECTRUM"];
+    NSTextField *panSubBadge = [NSTextField labelWithString:@"PANADAPTER · 0–3000 Hz AF"];
     panSubBadge.font = [NSFont monospacedSystemFontOfSize:9.0 weight:NSFontWeightMedium];
     panSubBadge.textColor = [NSColor secondaryLabelColor];
+    [panSubBadge setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSStackView *panHeaderLeft = [NSStackView stackViewWithViews:@[panTitleBadge, panSubBadge]];
     panHeaderLeft.orientation = NSUserInterfaceLayoutOrientationHorizontal;
@@ -2139,10 +2189,12 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     panOptions.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     panOptions.alignment = NSLayoutAttributeCenterY;
     panOptions.spacing = 8;
-    NSStackView *panHeader = [NSStackView stackViewWithViews:@[panHeaderLeft, dspStack, panOptions]];
-    panHeader.orientation = NSUserInterfaceLayoutOrientationVertical;
-    panHeader.alignment = NSLayoutAttributeLeading;
-    panHeader.spacing = 3;
+    NSStackView *panHeader = [NSStackView stackViewWithViews:@[
+        panHeaderLeft, MakeFT8FlexSpacer(), dspStack, MakeFT8FlexSpacer(), panOptions
+    ]];
+    panHeader.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    panHeader.alignment = NSLayoutAttributeCenterY;
+    panHeader.spacing = 8;
     panHeader.translatesAutoresizingMaskIntoConstraints = NO;
     [panadapterBox.contentView addSubview:panHeader];
 
@@ -2157,29 +2209,29 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     [panadapterBox.contentView addSubview:self.waterfallView];
     [self attachWaterfallCallbacks];
 
-    NSLayoutConstraint *wfHeight = [self.waterfallView.heightAnchor constraintEqualToConstant:110];
+    NSLayoutConstraint *wfHeight = [self.waterfallView.heightAnchor constraintEqualToConstant:80];
     wfHeight.priority = NSLayoutPriorityDefaultHigh;
 
-    self.panadapterExpandedBottomConstraint = [self.waterfallView.bottomAnchor constraintEqualToAnchor:panadapterBox.contentView.bottomAnchor constant:-7];
+    self.panadapterExpandedBottomConstraint = [self.waterfallView.bottomAnchor constraintEqualToAnchor:panadapterBox.contentView.bottomAnchor constant:-5];
     self.panadapterCollapsedBottomConstraint = [panHeader.bottomAnchor constraintEqualToAnchor:panadapterBox.contentView.bottomAnchor constant:-5];
 
     [NSLayoutConstraint activateConstraints:@[
         [panHeader.topAnchor constraintEqualToAnchor:panadapterBox.contentView.topAnchor constant:5],
         [panHeader.leadingAnchor constraintEqualToAnchor:panadapterBox.contentView.leadingAnchor constant:10],
         [panHeader.trailingAnchor constraintEqualToAnchor:panadapterBox.contentView.trailingAnchor constant:-10],
-        [panHeader.heightAnchor constraintGreaterThanOrEqualToConstant:56],
+        [panHeader.heightAnchor constraintGreaterThanOrEqualToConstant:22],
 
-        [self.slotProgressView.topAnchor constraintEqualToAnchor:panHeader.bottomAnchor constant:4],
+        [self.slotProgressView.topAnchor constraintEqualToAnchor:panHeader.bottomAnchor constant:3],
         [self.slotProgressView.leadingAnchor constraintEqualToAnchor:panadapterBox.contentView.leadingAnchor constant:8],
         [self.slotProgressView.trailingAnchor constraintEqualToAnchor:panadapterBox.contentView.trailingAnchor constant:-8],
-        [self.slotProgressView.heightAnchor constraintEqualToConstant:18],
+        [self.slotProgressView.heightAnchor constraintEqualToConstant:16],
 
-        [self.waterfallView.topAnchor constraintEqualToAnchor:self.slotProgressView.bottomAnchor constant:4],
+        [self.waterfallView.topAnchor constraintEqualToAnchor:self.slotProgressView.bottomAnchor constant:3],
         [self.waterfallView.leadingAnchor constraintEqualToAnchor:panadapterBox.contentView.leadingAnchor constant:8],
         [self.waterfallView.trailingAnchor constraintEqualToAnchor:panadapterBox.contentView.trailingAnchor constant:-8],
         self.panadapterExpandedBottomConstraint,
         wfHeight,
-        [self.waterfallView.heightAnchor constraintGreaterThanOrEqualToConstant:70]
+        [self.waterfallView.heightAnchor constraintGreaterThanOrEqualToConstant:58]
     ]];
 
     // --- 4. Autonomous Algorithms HUD Box ---
@@ -2208,10 +2260,12 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     self.autoCQStatusLabel = [NSTextField labelWithString:@"📡 Auto-CQ: Idle"];
     self.autoCQStatusLabel.font = [NSFont systemFontOfSize:10.5 weight:NSFontWeightMedium];
     self.autoCQStatusLabel.textColor = [NSColor colorWithCalibratedRed:0.08 green:0.55 blue:0.20 alpha:1.0];
+    self.autoCQStatusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [self.autoCQStatusLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     self.autoHunterButton = [NSButton buttonWithTitle:@"Auto-Hunter" target:self action:@selector(toggleAutoHunter:)];
     self.autoHunterButton.bezelStyle = NSBezelStyleRounded;
-    [self.autoHunterButton.widthAnchor constraintEqualToConstant:95].active = YES;
+    [self.autoHunterButton.widthAnchor constraintEqualToConstant:92].active = YES;
 
     self.hunterCriteriaPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     [self.hunterCriteriaPopup addItemWithTitle:@"Max Distance"];
@@ -2221,43 +2275,43 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     [self.hunterCriteriaPopup addItemWithTitle:@"First in Slot"];
     self.hunterCriteriaPopup.target = self;
     self.hunterCriteriaPopup.action = @selector(hunterCriteriaChanged:);
-    [self.hunterCriteriaPopup.widthAnchor constraintEqualToConstant:120].active = YES;
+    [self.hunterCriteriaPopup.widthAnchor constraintEqualToConstant:116].active = YES;
 
     self.autoHunterStatusLabel = [NSTextField labelWithString:@"🎯 Auto-Hunter: Monitoring band"];
     self.autoHunterStatusLabel.font = [NSFont systemFontOfSize:10.5 weight:NSFontWeightMedium];
     self.autoHunterStatusLabel.textColor = [NSColor colorWithCalibratedRed:0.05 green:0.40 blue:0.75 alpha:1.0];
+    self.autoHunterStatusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [self.autoHunterStatusLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     self.soundAlertsButton = [NSButton buttonWithTitle:@"🔔 Alerts" target:self action:@selector(showSoundAlerts:)];
     self.soundAlertsButton.bezelStyle = NSBezelStyleRounded;
     self.soundAlertsButton.toolTip = @"Choose and preview Digital contact sounds and a safe listening output.";
-    [self.soundAlertsButton.widthAnchor constraintEqualToConstant:92].active = YES;
+    [self.soundAlertsButton.widthAnchor constraintEqualToConstant:88].active = YES;
 
     NSStackView *cqRow = [NSStackView stackViewWithViews:@[
         self.autoCQButton, self.autoCQStepper, self.autoCQCountLabel, self.autoCQStatusLabel
     ]];
     cqRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     cqRow.alignment = NSLayoutAttributeCenterY;
-    cqRow.spacing = 8;
+    cqRow.spacing = 6;
     NSStackView *hunterRow = [NSStackView stackViewWithViews:@[
         self.autoHunterButton, self.hunterCriteriaPopup, self.autoHunterStatusLabel, self.soundAlertsButton
     ]];
     hunterRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     hunterRow.alignment = NSLayoutAttributeCenterY;
-    hunterRow.spacing = 8;
-    NSStackView *algoStack = [NSStackView stackViewWithViews:@[cqRow, hunterRow]];
-    algoStack.orientation = NSUserInterfaceLayoutOrientationVertical;
-    algoStack.alignment = NSLayoutAttributeLeading;
-    algoStack.spacing = 4;
+    hunterRow.spacing = 6;
+    NSStackView *algoStack = [NSStackView stackViewWithViews:@[cqRow, MakeFT8FlexSpacer(), hunterRow]];
+    algoStack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    algoStack.alignment = NSLayoutAttributeCenterY;
+    algoStack.spacing = 8;
     algoStack.translatesAutoresizingMaskIntoConstraints = NO;
     [algoBox.contentView addSubview:algoStack];
 
     [NSLayoutConstraint activateConstraints:@[
         [algoStack.leadingAnchor constraintEqualToAnchor:algoBox.contentView.leadingAnchor constant:8],
-        [algoStack.trailingAnchor constraintLessThanOrEqualToAnchor:algoBox.contentView.trailingAnchor constant:-8],
-        [algoStack.topAnchor constraintEqualToAnchor:algoBox.contentView.topAnchor constant:6],
-        [algoStack.bottomAnchor constraintEqualToAnchor:algoBox.contentView.bottomAnchor constant:-6],
-        [cqRow.trailingAnchor constraintLessThanOrEqualToAnchor:algoBox.contentView.trailingAnchor constant:-8],
-        [hunterRow.trailingAnchor constraintLessThanOrEqualToAnchor:algoBox.contentView.trailingAnchor constant:-8]
+        [algoStack.trailingAnchor constraintEqualToAnchor:algoBox.contentView.trailingAnchor constant:-8],
+        [algoStack.topAnchor constraintEqualToAnchor:algoBox.contentView.topAnchor constant:5],
+        [algoStack.bottomAnchor constraintEqualToAnchor:algoBox.contentView.bottomAnchor constant:-5]
     ]];
 
     // --- 5. Main Workstation Container (Split Left / Right) ---
@@ -2275,35 +2329,45 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
 
     // Left Filter Bar
     self.tableFilterSegment = [NSSegmentedControl segmentedControlWithLabels:@[@"All", @"CQ Only", @"To Me"] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(filterChanged:)];
+    self.tableFilterSegment.controlSize = NSControlSizeSmall;
     self.tableFilterSegment.selectedSegment = 0;
     self.tableFilterSegment.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.tableFilterSegment.widthAnchor constraintEqualToConstant:148].active = YES;
+    [self.tableFilterSegment.widthAnchor constraintEqualToConstant:138].active = YES;
 
     self.searchField = [[NSSearchField alloc] initWithFrame:NSZeroRect];
+    self.searchField.controlSize = NSControlSizeSmall;
     self.searchField.translatesAutoresizingMaskIntoConstraints = NO;
     self.searchField.target = self;
     self.searchField.action = @selector(searchChanged:);
-    [self.searchField.widthAnchor constraintEqualToConstant:110].active = YES;
+    [self.searchField.widthAnchor constraintGreaterThanOrEqualToConstant:74].active = YES;
+    NSLayoutConstraint *searchPrefW = [self.searchField.widthAnchor constraintEqualToConstant:105];
+    searchPrefW.priority = NSLayoutPriorityDefaultLow;
+    searchPrefW.active = YES;
+    [self.searchField setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSButton *clearDecodesBtn = [NSButton buttonWithTitle:@"Clear" target:self action:@selector(clearDecodesClicked:)];
+    clearDecodesBtn.controlSize = NSControlSizeSmall;
     clearDecodesBtn.translatesAutoresizingMaskIntoConstraints = NO;
     clearDecodesBtn.bezelStyle = NSBezelStyleInline;
-    [clearDecodesBtn.widthAnchor constraintEqualToConstant:50].active = YES;
+    [clearDecodesBtn.widthAnchor constraintEqualToConstant:44].active = YES;
 
     self.pskReporterCheckbox = [NSButton checkboxWithTitle:@"PSKReporter" target:self action:@selector(togglePSKReporter:)];
-    self.pskReporterCheckbox.font = [NSFont systemFontOfSize:11.0 weight:NSFontWeightMedium];
+    self.pskReporterCheckbox.controlSize = NSControlSizeSmall;
+    self.pskReporterCheckbox.font = [NSFont systemFontOfSize:10.5 weight:NSFontWeightMedium];
     self.pskReporterCheckbox.state = self.pskReporterEnabled ? NSControlStateValueOn : NSControlStateValueOff;
     self.pskReporterCheckbox.translatesAutoresizingMaskIntoConstraints = NO;
 
     self.wideTablesBtn = [NSButton buttonWithTitle:@"⤢ Wide View" target:self action:@selector(toggleWideTables:)];
+    self.wideTablesBtn.controlSize = NSControlSizeSmall;
     self.wideTablesBtn.bezelStyle = NSBezelStyleInline;
     self.wideTablesBtn.toolTip = @"Toggle Wide Tables (Expand decode tables across full width, hiding TX Matrix)";
-    [self.wideTablesBtn.widthAnchor constraintEqualToConstant:78].active = YES;
+    [self.wideTablesBtn.widthAnchor constraintEqualToConstant:74].active = YES;
 
     self.fullHeightBtn = [NSButton buttonWithTitle:@"⛶ Full Height" target:self action:@selector(toggleFullHeight:)];
+    self.fullHeightBtn.controlSize = NSControlSizeSmall;
     self.fullHeightBtn.bezelStyle = NSBezelStyleInline;
     self.fullHeightBtn.toolTip = @"Toggle Full Height (Maximize decode tables vertically by collapsing panadapter)";
-    [self.fullHeightBtn.widthAnchor constraintEqualToConstant:86].active = YES;
+    [self.fullHeightBtn.widthAnchor constraintEqualToConstant:80].active = YES;
 
     // SNR Range Filter fields
     NSTextField *snrMinLbl = [NSTextField labelWithString:@"SNR≥"];
@@ -2345,7 +2409,6 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     alertFilterRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     alertFilterRow.alignment = NSLayoutAttributeCenterY;
     alertFilterRow.spacing = 5;
-    NSStackView *advFilterBar = [NSStackView stackViewWithViews:@[snrFilterRow, alertFilterRow]];
     // Live Cycle Status & Transmission Banner
     self.cycleBannerBox = [NSBox new];
     self.cycleBannerBox.translatesAutoresizingMaskIntoConstraints = NO;
@@ -2389,25 +2452,25 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
         [self.cycleClockLabel.widthAnchor constraintEqualToConstant:90]
     ]];
 
-    advFilterBar.orientation = NSUserInterfaceLayoutOrientationVertical;
-    advFilterBar.alignment = NSLayoutAttributeLeading;
-    advFilterBar.spacing = 4;
-    advFilterBar.translatesAutoresizingMaskIntoConstraints = NO;
-    [leftArea addSubview:advFilterBar];
-
-    NSStackView *searchFilterRow = [NSStackView stackViewWithViews:@[
-        self.tableFilterSegment, self.searchField, clearDecodesBtn
-    ]];
-    searchFilterRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    searchFilterRow.alignment = NSLayoutAttributeCenterY;
-    searchFilterRow.spacing = 8;
-    NSStackView *viewFilterRow = [NSStackView stackViewWithViews:@[
+    NSStackView *filterRow1 = [NSStackView stackViewWithViews:@[
+        self.tableFilterSegment, self.searchField, clearDecodesBtn,
+        MakeFT8FlexSpacer(),
         self.pskReporterCheckbox, self.wideTablesBtn, self.fullHeightBtn
     ]];
-    viewFilterRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    viewFilterRow.alignment = NSLayoutAttributeCenterY;
-    viewFilterRow.spacing = 8;
-    NSStackView *filterBar = [NSStackView stackViewWithViews:@[searchFilterRow, viewFilterRow]];
+    filterRow1.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    filterRow1.alignment = NSLayoutAttributeCenterY;
+    filterRow1.spacing = 6;
+
+    NSStackView *filterRow2 = [NSStackView stackViewWithViews:@[
+        snrFilterRow,
+        MakeFT8FlexSpacer(),
+        alertFilterRow
+    ]];
+    filterRow2.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    filterRow2.alignment = NSLayoutAttributeCenterY;
+    filterRow2.spacing = 8;
+
+    NSStackView *filterBar = [NSStackView stackViewWithViews:@[filterRow1, filterRow2]];
     filterBar.orientation = NSUserInterfaceLayoutOrientationVertical;
     filterBar.alignment = NSLayoutAttributeLeading;
     filterBar.spacing = 4;
@@ -2540,17 +2603,15 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
         [self.cycleBannerBox.topAnchor constraintEqualToAnchor:leftArea.topAnchor],
         [self.cycleBannerBox.leadingAnchor constraintEqualToAnchor:leftArea.leadingAnchor],
         [self.cycleBannerBox.trailingAnchor constraintEqualToAnchor:leftArea.trailingAnchor],
-        [self.cycleBannerBox.heightAnchor constraintEqualToConstant:24],
+        [self.cycleBannerBox.heightAnchor constraintEqualToConstant:22],
 
         [filterBar.topAnchor constraintEqualToAnchor:self.cycleBannerBox.bottomAnchor constant:4],
         [filterBar.leadingAnchor constraintEqualToAnchor:leftArea.leadingAnchor],
-        [filterBar.trailingAnchor constraintLessThanOrEqualToAnchor:leftArea.trailingAnchor],
+        [filterBar.trailingAnchor constraintEqualToAnchor:leftArea.trailingAnchor],
+        [filterRow1.widthAnchor constraintEqualToAnchor:filterBar.widthAnchor],
+        [filterRow2.widthAnchor constraintEqualToAnchor:filterBar.widthAnchor],
 
-        [advFilterBar.topAnchor constraintEqualToAnchor:filterBar.bottomAnchor constant:4],
-        [advFilterBar.leadingAnchor constraintEqualToAnchor:leftArea.leadingAnchor],
-        [advFilterBar.trailingAnchor constraintLessThanOrEqualToAnchor:leftArea.trailingAnchor],
-
-        [self.tablesSplitView.topAnchor constraintEqualToAnchor:advFilterBar.bottomAnchor constant:4],
+        [self.tablesSplitView.topAnchor constraintEqualToAnchor:filterBar.bottomAnchor constant:4],
         [self.tablesSplitView.leadingAnchor constraintEqualToAnchor:leftArea.leadingAnchor],
         [self.tablesSplitView.trailingAnchor constraintEqualToAnchor:leftArea.trailingAnchor],
         [self.tablesSplitView.bottomAnchor constraintEqualToAnchor:leftArea.bottomAnchor],
@@ -2624,14 +2685,15 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     NSStackView *txMatrixStack = [NSStackView new];
     txMatrixStack.orientation = NSUserInterfaceLayoutOrientationVertical;
     txMatrixStack.alignment = NSLayoutAttributeLeading;
-    txMatrixStack.spacing = 4;
+    txMatrixStack.spacing = 3;
     txMatrixStack.translatesAutoresizingMaskIntoConstraints = NO;
 
     for (int i = 1; i <= 6; i++) {
         NSButton *btn = [NSButton buttonWithTitle:[NSString stringWithFormat:@"Tx %d", i] target:self action:@selector(txMatrixButtonClicked:)];
         btn.bezelStyle = NSBezelStyleInline;
         btn.tag = i;
-        [btn.widthAnchor constraintEqualToConstant:46].active = YES;
+        [btn.widthAnchor constraintEqualToConstant:44].active = YES;
+        [btn.heightAnchor constraintEqualToConstant:19].active = YES;
         [self.txMessageButtons addObject:btn];
 
         NSTextField *lbl = [NSTextField labelWithString:@"-"];
@@ -2687,35 +2749,36 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     [rightBox.contentView addSubview:consoleScroll];
 
     [NSLayoutConstraint activateConstraints:@[
-        [myCallStack.topAnchor constraintEqualToAnchor:rightBox.contentView.topAnchor constant:8],
+        [myCallStack.topAnchor constraintEqualToAnchor:rightBox.contentView.topAnchor constant:6],
         [myCallStack.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
 
-        [dxCallStack.topAnchor constraintEqualToAnchor:myCallStack.bottomAnchor constant:6],
+        [dxCallStack.topAnchor constraintEqualToAnchor:myCallStack.bottomAnchor constant:4],
         [dxCallStack.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
 
-        [self.dxInfoLabel.topAnchor constraintEqualToAnchor:dxCallStack.bottomAnchor constant:4],
+        [self.dxInfoLabel.topAnchor constraintEqualToAnchor:dxCallStack.bottomAnchor constant:3],
         [self.dxInfoLabel.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
         [self.dxInfoLabel.trailingAnchor constraintEqualToAnchor:rightBox.contentView.trailingAnchor constant:-10],
 
-        [rSep1.topAnchor constraintEqualToAnchor:self.dxInfoLabel.bottomAnchor constant:6],
+        [rSep1.topAnchor constraintEqualToAnchor:self.dxInfoLabel.bottomAnchor constant:4],
         [rSep1.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
         [rSep1.trailingAnchor constraintEqualToAnchor:rightBox.contentView.trailingAnchor constant:-10],
 
-        [txMatrixStack.topAnchor constraintEqualToAnchor:rSep1.bottomAnchor constant:6],
+        [txMatrixStack.topAnchor constraintEqualToAnchor:rSep1.bottomAnchor constant:4],
         [txMatrixStack.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
         [txMatrixStack.trailingAnchor constraintEqualToAnchor:rightBox.contentView.trailingAnchor constant:-10],
 
-        [rSep2.topAnchor constraintEqualToAnchor:txMatrixStack.bottomAnchor constant:6],
+        [rSep2.topAnchor constraintEqualToAnchor:txMatrixStack.bottomAnchor constant:4],
         [rSep2.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
         [rSep2.trailingAnchor constraintEqualToAnchor:rightBox.contentView.trailingAnchor constant:-10],
 
-        [copilotStack.topAnchor constraintEqualToAnchor:rSep2.bottomAnchor constant:6],
+        [copilotStack.topAnchor constraintEqualToAnchor:rSep2.bottomAnchor constant:4],
         [copilotStack.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
 
-        [consoleScroll.topAnchor constraintEqualToAnchor:copilotStack.bottomAnchor constant:6],
+        [consoleScroll.topAnchor constraintEqualToAnchor:copilotStack.bottomAnchor constant:4],
         [consoleScroll.leadingAnchor constraintEqualToAnchor:rightBox.contentView.leadingAnchor constant:10],
         [consoleScroll.trailingAnchor constraintEqualToAnchor:rightBox.contentView.trailingAnchor constant:-10],
-        [consoleScroll.bottomAnchor constraintEqualToAnchor:rightBox.contentView.bottomAnchor constant:-8],
+        [consoleScroll.bottomAnchor constraintEqualToAnchor:rightBox.contentView.bottomAnchor constant:-6],
+        [consoleScroll.heightAnchor constraintGreaterThanOrEqualToConstant:44],
     ]];
 
     // Workstation Split View Constraints
@@ -2765,8 +2828,9 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     bottomStack.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:bottomStack];
 
-    NSLayoutConstraint *wsHeight = [self.workstationSplitView.heightAnchor constraintGreaterThanOrEqualToConstant:460];
-    wsHeight.priority = 850;
+    NSLayoutConstraint *wsHeight = [self.workstationSplitView.heightAnchor constraintGreaterThanOrEqualToConstant:290];
+    wsHeight.priority = NSLayoutPriorityDefaultHigh;
+    [self.workstationSplitView setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationVertical];
 
 
     self.panadapterTopConstraint = [self.panadapterBox.topAnchor constraintEqualToAnchor:topRibbon.bottomAnchor constant:6];
@@ -3503,6 +3567,19 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
     [[NSUserDefaults standardUserDefaults] synchronize];
     [self appendToQSOConsole:[NSString stringWithFormat:@"[Split / Fake It] %@ (Tone centered at 1500 Hz, VFO shifted via CAT)",
                               self.audioEngine.splitFakeItEnabled ? @"ENABLED" : @"DISABLED"]];
+}
+
+- (void)toggleAutoAudioLevel:(id)sender {
+    (void)sender;
+    self.audioEngine.autoAudioLevelEnabled = (self.autoLevelCheckbox.state == NSControlStateValueOn);
+    [[NSUserDefaults standardUserDefaults] setBool:self.audioEngine.autoAudioLevelEnabled forKey:@"TX500_FT8_AutoALCEnabled"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    if (!self.audioEngine.autoAudioLevelEnabled) {
+        self.audioEngine.txOutputGain = 1.0f;
+    }
+    [self appendToQSOConsole:[NSString stringWithFormat:@"[Auto-ALC] %@ (Target RM2 MIC/DIG 16–20/30 dots; current gain %.2f×)",
+                              self.audioEngine.autoAudioLevelEnabled ? @"ENABLED" : @"DISABLED (1.00×)",
+                              self.audioEngine.txOutputGain]];
 }
 
 #pragma mark - Waterfall DSP & Palette Controls

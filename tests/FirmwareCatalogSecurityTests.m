@@ -65,12 +65,16 @@ int main(int argc, const char *argv[]) {
               @"Normal-mode MP CAT identity permits MP firmware");
         Check([Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500MP" reply:@"ID500;"] != nil,
               @"TX-500 radio blocks MP firmware before loader entry");
-        Check([Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO" reply:@"ID500;"] == nil &&
-              [Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO ALTAI" reply:@"ID500;"] == nil,
-              @"PRO and ALTAI use only the documented TX-500 family check");
+        Check([Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO" reply:@"ID501;"] == nil &&
+              [Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO ALTAI" reply:@"ID502;"] == nil,
+              @"PRO and ALTAI enforce exact firmware-verified ID501 and ID502 identities");
+        Check([Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO" reply:@"ID500;"] != nil &&
+              [Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO ALTAI" reply:@"ID500;"] != nil &&
+              [Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500PRO ALTAI" reply:@"ID501;"] != nil,
+              @"Discovery ID500 cannot cross-flash PRO or ALTAI firmware");
         for (NSString *reply in @[@"ID019;", @"ID501;", @"ID502;", @"ID500;extra", @"id500;", @"", @"ID;", @"ID505;\n"])
             Check([Lab599FirmwareCatalog CATIdentityErrorForFirmwareModel:@"TX-500 Discovery" reply:reply] != nil,
-                  @"Generic, undocumented, or malformed CAT reply fails closed");
+                  @"Generic, cross-variant, or malformed CAT reply fails closed");
         NSMutableData *tampered = [discovery mutableCopy];
         ((uint8_t *)tampered.mutableBytes)[32] ^= 1;
         Check([Lab599FirmwareCatalog reviewedModelForFirmwareData:tampered] == nil,

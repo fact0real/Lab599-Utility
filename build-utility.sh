@@ -9,9 +9,6 @@ mkdir -p build "$APP_NAME/Contents/MacOS" "$APP_NAME/Contents/Resources"
 test -s Resources/AppIcon.icns || test -s assets/AppIcon.icns || { echo "Missing app icon. Run sh build-icon.sh first." >&2; exit 1; }
 
 if [ "${1:-}" = "--test" ] || [ "${1:-}" = "--test-only" ]; then
-    sh tests/run-radio-family-tests.sh
-    clang -O1 -Wall -Wextra -Werror -fobjc-arc -framework Foundation -IHeaders tests/DiagnosticPrivacyTests.m -o build/DiagnosticPrivacyTests
-    ./build/DiagnosticPrivacyTests
     sh tests/run-power-calibration-tests.sh
     sh tests/run-digital-controls-tests.sh
     sh tests/run-app-updater-tests.sh
@@ -59,6 +56,11 @@ if [ "${1:-}" = "--test" ] || [ "${1:-}" = "--test-only" ]; then
         tests/DriverAndDocsTests.m Sources/Lab599DriverController.m Sources/Lab599DocsController.m Sources/Lab599FirmwareCatalog.m Sources/TX500Transfer.m -o build/DriverAndDocsTests
     ./build/DriverAndDocsTests
     sh tests/run-firmware-catalog-security-tests.sh
+    clang -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc \
+        -mmacosx-version-min=12.0 -framework Cocoa -framework UniformTypeIdentifiers -framework Security \
+        -IHeaders -ISources \
+        tests/ModAndDetectionTests.m Sources/Lab599FirmwareCatalog.m Sources/TX500Transfer.m Sources/TX500ModEngine.m Sources/TX500ModController.m Sources/Lab599SerialPort.m Sources/TX500CATTest.m Sources/TX500SettingsModel.m -o build/ModAndDetectionTests
+    ./build/ModAndDetectionTests
     clang -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc \
         -mmacosx-version-min=12.0 -framework Cocoa \
         -IHeaders -ISources \
@@ -148,13 +150,14 @@ clang -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc \
     -framework Cocoa -framework Network -framework UniformTypeIdentifiers -framework AVFoundation -framework CoreAudio -framework AudioToolbox -framework WebKit -framework Security -lsqlite3 \
     -IHeaders -ISources -IHeaders/cft8 -ISources/cft8 \
     -FVendor/Sparkle -framework Sparkle -Wl,-rpath,@executable_path/../Frameworks \
-    Sources/RadioFamilySupport.m Sources/Lab599FamilyFleet.m Sources/Lab599AppUpdater.m Sources/Lab599Utility.m Sources/Lab599FirmwareCatalog.m Sources/TX500Transfer.m Sources/TX500TimeSync.m Sources/TX500TimeDiscipline.m Sources/Lab599SerialPort.m Sources/TX500CATTest.m Sources/TX500Configuration.m Sources/TX500ProfilesAndBackup.m Sources/TX500SettingsModel.m Sources/TX500ScreenModel.m Sources/TX500ScreenRenderer.m Sources/TX500ScreenCaptureController.m Sources/Lab599ToolsController.m Sources/Lab599DriverController.m Sources/Lab599DocsController.m Sources/Lab599HelpController.m Sources/TXGaugeView.m Sources/TX500TelemetryEngine.m Sources/Lab599TelemetryController.m Sources/TX500PowerCalibration.m Sources/TX500PowerCalibrationController.m Sources/Lab599FeedbackController.m Sources/TX500CWAudioDecoder.m Sources/TX500CWKeyer.m Sources/TX500CWQSOAssistant.m Sources/TX500CWSpectrumView.m Sources/TX500CWStationController.m Sources/TX500AudioEngine.m Sources/TX500AudioVisualizerView.m Sources/TX500AudioMonitorController.m \
+    Sources/Lab599AppUpdater.m Sources/Lab599Utility.m Sources/Lab599FirmwareCatalog.m Sources/TX500Transfer.m Sources/TX500TimeSync.m Sources/TX500TimeDiscipline.m Sources/Lab599SerialPort.m Sources/TX500CATTest.m Sources/TX500Configuration.m Sources/TX500ProfilesAndBackup.m Sources/TX500SettingsModel.m Sources/TX500ScreenModel.m Sources/TX500ScreenRenderer.m Sources/TX500ScreenCaptureController.m Sources/Lab599ToolsController.m Sources/Lab599DriverController.m Sources/Lab599DocsController.m Sources/Lab599HelpController.m Sources/TXGaugeView.m Sources/TX500TelemetryEngine.m Sources/Lab599TelemetryController.m Sources/TX500PowerCalibration.m Sources/TX500PowerCalibrationController.m Sources/Lab599FeedbackController.m Sources/TX500CWAudioDecoder.m Sources/TX500CWKeyer.m Sources/TX500CWQSOAssistant.m Sources/TX500CWSpectrumView.m Sources/TX500CWStationController.m Sources/TX500AudioEngine.m Sources/TX500AudioVisualizerView.m Sources/TX500AudioMonitorController.m \
     Sources/TX500FT8Message.m Sources/TX500FT8AudioEngine.m Sources/TX500FT8AutoEngine.m Sources/TX500FT8WaterfallView.m Sources/TX500FT8StationController.m \
     Sources/TX500LogbookManager.m Sources/TX500CallsignLookupService.m Sources/TX500CloudSyncEngine.m Sources/TX500WebAuthenticatorController.m Sources/TX500CloudSettingsController.m Sources/TX500LogbookController.m \
     Sources/TX500DXCluster.m Sources/TX500DXClusterController.m \
     Sources/TX500StationCore.m Sources/TX500StationStore.m Sources/TX500PSKReporter.m Sources/TX500StationController.m \
     Sources/TX500VoiceCATRadio.m Sources/TX500VoiceAudio.m Sources/TX500VoiceLibrary.m Sources/TX500VoiceKeyer.m Sources/TX500VoiceKeyerController.m \
     Sources/TX500SSTVEngine.m Sources/TX500SSTVStationController.m Sources/TX500SSTVOptionNotes.m Sources/TX500SSTVLogDraft.m Sources/TX500SSTVRecordingStore.m Sources/TX500FaxEngine.m Sources/TX500FaxStationController.m \
+    Sources/TX500ModEngine.m Sources/TX500ModController.m Sources/Lab599FamilyFleet.m \
     Sources/sstv1/sstv_rx.c Sources/sstv1/wefax_rx.c Sources/sstv1/demod.c Sources/sstv1/modes.c Sources/sstv1/wav.c \
     Sources/cft8/ft8/constants.c Sources/cft8/ft8/crc.c Sources/cft8/ft8/encode.c Sources/cft8/ft8/decode.c Sources/cft8/ft8/ldpc.c Sources/cft8/ft8/message.c Sources/cft8/ft8/text.c Sources/cft8/fft/kiss_fft.c Sources/cft8/fft/kiss_fftr.c Sources/cft8/common/wave.c Sources/cft8/common/monitor.c Sources/cft8/shim/tx500_ft8_shim.c \
     -o "build/$BIN_NAME"

@@ -97,6 +97,22 @@ int main(void) {
         Check(rm0Ok && rmData.sMeterValid, @"RM0 raw power-meter frame parsed");
         Check(rmData.sMeterDots == 30 && !rmData.rfPowerValid,
               @"RM0 retains 30 raw dots and does not fabricate watts");
+        Check(rmData.txPowerDotsValid && rmData.txPowerDots == 30 && fabs(rmData.estimatedTxWatts - 15.0) < 0.01,
+              @"RM0 exposes nominal 0.5 W/dot estimate without claiming certified watts");
+        Check([TX500TelemetryEngine parseRMReply:@"RM20020;" intoData:rmData] &&
+              rmData.micDriveValid && rmData.micDriveDots == 20 && fabs(rmData.micDrivePercent - 100.0) < 0.01,
+              @"RM2 20 dots maps to 100% MIC/DIG audio drive");
+        Check([TX500TelemetryEngine parseRMReply:@"RM30004;" intoData:rmData] &&
+              rmData.alcValid && rmData.alcDots == 4,
+              @"RM3 ALC frame parsed into alcDots");
+        rmData.operatingMode = @"DIG";
+        Check([TX500TelemetryEngine parseFLReply:@"FL22;" intoData:rmData] &&
+              rmData.activeFilterValid && [rmData.activeFilterLabel isEqualToString:@"FIL-3"] &&
+              rmData.activeFilterBandwidthHz == 1700,
+              @"FL22 in DIG resolves to FIL-3 (1700 Hz)");
+        Check(fabs([TX500TelemetryEngine swrFoldbackFactorForSWR:2.0] - 1.0) < 0.001 &&
+              fabs([TX500TelemetryEngine swrFoldbackFactorForSWR:4.0] - 0.875) < 0.001,
+              @"SWR > 3.0 foldback matches firmware slope");
 
         BOOL rm1Ok = [TX500TelemetryEngine parseRMReply:@"RM10002;" intoData:rmData];
         Check(rm1Ok && rmData.swrMeterValid, @"RM1 raw SWR-meter frame parsed");

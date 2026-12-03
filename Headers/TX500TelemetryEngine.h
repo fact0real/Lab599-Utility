@@ -35,6 +35,18 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL txStateValid;
 @property (nonatomic, assign) NSInteger sMeterDots;       // 0 to 30 dots
 @property (nonatomic, assign) BOOL sMeterValid;            // SM0 is S-meter in RX, power meter in TX
+@property (nonatomic, assign) NSInteger txPowerDots;       // 0 to 30 dots (RM0 / TX SM0)
+@property (nonatomic, assign) BOOL txPowerDotsValid;
+@property (nonatomic, assign) double estimatedTxWatts;     // Nominal 0.5 W/dot at factory PWR scale=1000
+@property (nonatomic, assign) NSInteger micDriveDots;      // 0 to 30 dots (RM2 MIC/DIG drive; 20 dots = 100%)
+@property (nonatomic, assign) BOOL micDriveValid;
+@property (nonatomic, assign) double micDrivePercent;      // 0..150% relative to 20-dot 100% full drive
+@property (nonatomic, assign) NSInteger alcDots;           // 0 to 30 dots (RM3 ALC)
+@property (nonatomic, assign) BOOL alcValid;
+@property (nonatomic, assign) NSInteger activeFilterIndex; // 0..3 -> FIL-1..FIL-4
+@property (nonatomic, assign) BOOL activeFilterValid;
+@property (nonatomic, copy) NSString *activeFilterLabel;   // e.g. @"FIL-4"
+@property (nonatomic, assign) NSInteger activeFilterBandwidthHz; // Known bandwidth (e.g. DIG 500/1000/1700/3100 Hz)
 @property (nonatomic, assign) NSInteger batteryPercent;   // Estimated 0 - 100% for 3S Li-ion
 @property (nonatomic, assign, readonly) BOOL isBatteryPackPowered; // YES if voltage <= 12.8V and > 7.0V (BP-500 / BP-550)
 @property (nonatomic, assign, readonly) BOOL isExternalDCPowered;  // YES if voltage > 13.0V (13.8V External DC)
@@ -84,8 +96,12 @@ typedef void (^TXTelemetryStatusHandler)(NSString *status, BOOL isConnected);
 + (BOOL)parsePCReply:(NSString *)reply intoData:(TXTelemetryData *)data;
 + (BOOL)parseRMReply:(NSString *)reply intoData:(TXTelemetryData *)data;
 + (BOOL)parseSMReply:(NSString *)reply intoData:(TXTelemetryData *)data;
++ (BOOL)parseFLReply:(NSString *)reply intoData:(TXTelemetryData *)data;
 + (BOOL)parseVLReply:(NSString *)reply intoData:(TXTelemetryData *)data;
 + (double)swrRatioFromMeterDots:(NSInteger)dots;
++ (double)micDrivePercentFromMeterDots:(NSInteger)dots;
++ (double)estimatedWattsFromPowerDots:(NSInteger)dots pwrScale:(NSInteger)pwrScale;
++ (double)swrFoldbackFactorForSWR:(double)swr;
 
 @end
 

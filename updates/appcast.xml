@@ -9,36 +9,38 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>Reviewed macOS application releases. No firmware updates are delivered through this feed.</description>
         <language>en</language>
         <item>
-            <title>2.294</title>
-            <pubDate>Mon, 09 Nov 2026 16:16:57 +0330</pubDate>
-            <sparkle:version>300</sparkle:version>
-            <sparkle:shortVersionString>2.294</sparkle:shortVersionString>
+            <title>2.301</title>
+            <pubDate>Thu, 03 Dec 2026 10:43:32 +0330</pubDate>
+            <sparkle:version>307</sparkle:version>
+            <sparkle:shortVersionString>2.301</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.294 — Build 300
+            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.301 (Build 307)
 
-- Adds opt-in Radio Utility Family presence so another computer can see that Lab599 Utility is open.
-- Publishes app identity, version/build, selected model and heartbeat timestamp every 15 seconds to the shared iCloud Drive family folder.
-- Adds a Preferences control and live peer status view. Presence is off by default.
-- Reports radio/CAT state as unverified and does not accept remote radio-control commands.
+This pre-release updates Lab599 Utility with expanded radio-family support, refined digital and telemetry workflows, and signed in-app updates. It is ad-hoc signed, not Apple notarized.
+
+## Highlights
+
+- **Lab599 Radio Family**: Added model-aware support for TX-500, TX-500MP, TX-500 PRO, and TX-500 PRO ALTAI across firmware catalog verification, CAT connection guidance, and documentation.
+- **FT8 / FT4 & Audio**: Improved digital audio engine stability, receive recovery, and station layout controls.
+- **Telemetry & CAT**: Refined real-time telemetry parsing, rolling averages, and CAT diagnostics.
+- **Application Updates**: Signed Ed25519 updates remain available in **Settings → Station → Application Updates** (`https://lab599-utility.asis.sh/updates/appcast.xml`).
+
+Validation uses simulated serial devices, isolated data stores, and disposable local app copies. No RF transmission is part of release testing. Physical radio, firmware, audio-interface, and cloud-provider behavior retain their documented limits.
 ]]></description>
-            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.294.zip" length="9184648" type="application/octet-stream" sparkle:edSignature="aZck1QATjzBFaLwN1kD4IgP/S5KAo8Z6Oem4gHXkBRpmOXjBLqxOMixCkVwjiBE0Xgw6agg+MD2+nKRsliRVDQ=="/>
+            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.301.zip" length="9278068" type="application/octet-stream" sparkle:edSignature="d2ju+qvZrLmvWhQb6FEGLt0V675odJ/Ae3kox7MNsa6wkYw7j6wdNgyvlartXBTli0bE6KXoWYJ8ETM8XnyHBw=="/>
         </item>
         <item>
-            <title>2.293</title>
-            <pubDate>Sun, 08 Nov 2026 19:52:24 +0330</pubDate>
-            <sparkle:version>299</sparkle:version>
-            <sparkle:shortVersionString>2.293</sparkle:shortVersionString>
+            <title>2.292</title>
+            <pubDate>Thu, 05 Nov 2026 17:20:54 +0330</pubDate>
+            <sparkle:version>298</sparkle:version>
+            <sparkle:shortVersionString>2.292</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.293 — Build 299
+            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.292
 
-- Add a Radio Family menu for one diagnostics folder/export, default-off station identity sharing/import and explicit supported Keychain account transfer. Preserve historical diagnostic/contact files and current radio/cloud consent.
-- Validate CAT snapshot reply prefixes, ignore unrelated/late frames and reject results from a previously selected port. Extend fake-radio coverage without physical PTT or RF.
-- Include the owner's reviewed offline power-calibration analysis, telemetry labeling and signed application-update settings. Calibration remains a measurement/analysis workflow; it is not a hardware calibration or RF verification claim.
-- Retain the upstream diagnostic/cloud-failure privacy protection and the pinned signed update feed/archive checks.
-
-Shared settings never import CAT/audio routing, power, transmit permission or contact history. Archive/feed signatures are verified before publication. Existing logs and contacts are not repaired or migrated by this version.
+- Moved application update controls out of the main application menu into Settings → Station → Application Updates.
+- The update panel retains manual checks, automatic check scheduling, last-check status and pending installation. Update preferences apply immediately.
 ]]></description>
-            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.293.zip" length="9176159" type="application/octet-stream" sparkle:edSignature="zjIxkSgqNIy61TMKaIjXSfMy06ES5ZC6zTpQmPv3tHT0mhnZTtQNTB3o+K7MQ5NEpx7EscKLE9iQu+oXJEXdDw=="/>
+            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.292.zip" length="9143433" type="application/octet-stream" sparkle:edSignature="dwRyq9Yqwa0SCGJ6CRQ5K/yAhcTUDwuLpxtc21LSx37G3pYSwYOo4xKQ94cYAPpRCnXeCe+B83jFsW2ixwRyDA=="/>
         </item>
         <item>
             <title>2.291</title>
@@ -81,6 +83,6 @@ firmware, audio-interface and cloud-provider behavior retain their documented li
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: F/KfFIDvA+rrCu6Y+aTm0ag1ghL+mXgk54xgRLmG5c6Y73RrJI8RgTDPJC4W2iG55rvY9yG6D9JxV5dVk1WCAA==
-length: 6273
+edSignature: pvqaiKMdOjrwLSb1Lv1AAYhSU3TSbIl+z/cR75EFq7uOHbGd8l4UZAAsC7mS/4m1ImwixpQvwZhz4AwVKMmzCw==
+length: 6152
 -->

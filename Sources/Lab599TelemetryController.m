@@ -27,10 +27,15 @@
 @property (nonatomic, strong) NSButton *demoCheckbox;
 @property (nonatomic, strong) NSPopUpButton *ratePopup;
 
-// Guard status pills
+// Guard status pills & Digital Drive / ALC strip
 @property (nonatomic, strong) NSTextField *voltGuard;
 @property (nonatomic, strong) NSTextField *swrGuard;
 @property (nonatomic, strong) NSTextField *tempGuard;
+@property (nonatomic, strong) NSTextField *filterBadge;
+@property (nonatomic, strong) NSLevelIndicator *micDriveBar;
+@property (nonatomic, strong) NSTextField *micDriveLabel;
+@property (nonatomic, strong) NSLevelIndicator *alcBar;
+@property (nonatomic, strong) NSTextField *alcLabel;
 @property (nonatomic, strong) NSSegmentedControl *avgSegment;
 
 @end
@@ -191,6 +196,36 @@
     [self.currentGauge.heightAnchor constraintEqualToConstant:172].active = YES;
     [self.tempGauge.heightAnchor constraintEqualToConstant:172].active = YES;
 
+    // Digital Drive (RM2), ALC (RM3), & Filter (FL) Strip
+    self.micDriveLabel = [NSTextField labelWithString:@"MIC/DIG (RM2): —"];
+    self.micDriveLabel.font = [NSFont monospacedDigitSystemFontOfSize:10.5 weight:NSFontWeightSemibold];
+    self.micDriveLabel.textColor = [NSColor secondaryLabelColor];
+    self.micDriveBar = [[NSLevelIndicator alloc] initWithFrame:NSZeroRect];
+    self.micDriveBar.levelIndicatorStyle = NSLevelIndicatorStyleContinuousCapacity;
+    self.micDriveBar.minValue = 0; self.micDriveBar.maxValue = 30;
+    self.micDriveBar.warningValue = 21; self.micDriveBar.criticalValue = 26;
+    [self.micDriveBar.widthAnchor constraintEqualToConstant:110].active = YES;
+
+    self.alcLabel = [NSTextField labelWithString:@"ALC (RM3): —"];
+    self.alcLabel.font = [NSFont monospacedDigitSystemFontOfSize:10.5 weight:NSFontWeightSemibold];
+    self.alcLabel.textColor = [NSColor secondaryLabelColor];
+    self.alcBar = [[NSLevelIndicator alloc] initWithFrame:NSZeroRect];
+    self.alcBar.levelIndicatorStyle = NSLevelIndicatorStyleContinuousCapacity;
+    self.alcBar.minValue = 0; self.alcBar.maxValue = 30;
+    self.alcBar.warningValue = 5; self.alcBar.criticalValue = 12;
+    [self.alcBar.widthAnchor constraintEqualToConstant:90].active = YES;
+
+    self.filterBadge = [NSTextField labelWithString:@"Filter: —"];
+    self.filterBadge.font = [NSFont monospacedDigitSystemFontOfSize:10.5 weight:NSFontWeightBold];
+    self.filterBadge.textColor = [NSColor systemTealColor];
+
+    NSStackView *digitalStrip = [NSStackView stackViewWithViews:@[
+        self.micDriveLabel, self.micDriveBar, self.alcLabel, self.alcBar, self.filterBadge
+    ]];
+    digitalStrip.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    digitalStrip.spacing = 10;
+    digitalStrip.alignment = NSLayoutAttributeCenterY;
+
     // 3. Safety Guard Banner & Multi-Interval Controls (Bottom)
     self.voltGuard = [NSTextField labelWithString:@"⚡ Voltage: waiting for VL reply"];
     self.voltGuard.font = [NSFont systemFontOfSize:11 weight:NSFontWeightMedium];
@@ -243,7 +278,7 @@
     self.connStatusLabel.textColor = [NSColor secondaryLabelColor];
 
     // Master Vertical Stack
-    NSStackView *master = [NSStackView stackViewWithViews:@[statusCard, topGauges, bottomGauges, guardsStack, calibrationButton, self.connStatusLabel]];
+    NSStackView *master = [NSStackView stackViewWithViews:@[statusCard, topGauges, bottomGauges, digitalStrip, guardsStack, calibrationButton, self.connStatusLabel]];
     master.translatesAutoresizingMaskIntoConstraints = NO;
     master.orientation = NSUserInterfaceLayoutOrientationVertical;
     master.spacing = 10;
@@ -401,6 +436,51 @@
     // Update Gauges
     if (d.configuredPowerValid) [self.powerGauge setValue:d.configuredPowerPC animated:YES];
     else [self.powerGauge setUnavailable:@"N/A"];
+    if (d.isTransmitting && d.txPowerDotsValid) {
+        self.powerGauge.subBadge = [NSString stringWithFormat:@"PC%ld%% • %ld/30 dots (≈%.1fW @ scale 1000)",
+                                    (long)d.configuredPowerPC, (long)d.txPowerDots, d.estimatedTxWatts];
+    } else {
+        self.powerGauge.subBadge = @"Raw PC; value (10–100%) • TX dots shown on air";
+    }
+
+    if (d.micDriveValid) {
+        self.micDriveBar.doubleValue = d.micDriveDots;
+        NSString *zone = (d.micDriveDots >= 16 && d.micDriveDots <= 20) ? @"Optimal"
+                        : (d.micDriveDots > 24 ? @"Overdrive" : (d.micDriveDots > 20 ? @"Hot" : @"Low"));
+        self.micDriveLabel.stringValue = [NSString stringWithFormat:@"MIC/DIG: %ld/30 (%.0f%% %@)",
+                                          (long)d.micDriveDots, d.micDrivePercent, zone];
+        self.micDriveLabel.textColor = (d.micDriveDots > 24) ? [NSColor systemRedColor]
+                                     : ((d.micDriveDots >= 16 && d.micDriveDots <= 20) ? [NSColor systemGreenColor] : [NSColor systemOrangeColor]);
+    } else {
+        self.micDriveBar.doubleValue = 0;
+        self.micDriveLabel.stringValue = @"MIC/DIG (RM2): RX";
+        self.micDriveLabel.textColor = [NSColor secondaryLabelColor];
+    }
+
+    if (d.alcValid) {
+        self.alcBar.doubleValue = d.alcDots;
+        BOOL foldback = d.swrValid && d.swr > 3.0;
+        if (foldback) {
+            double foldPct = (1.0 - [TX500TelemetryEngine swrFoldbackFactorForSWR:d.swr]) * 100.0;
+            self.alcLabel.stringValue = [NSString stringWithFormat:@"ALC: %ld/30 (SWR fold −%.0f%%)", (long)d.alcDots, foldPct];
+            self.alcLabel.textColor = [NSColor systemOrangeColor];
+        } else {
+            self.alcLabel.stringValue = [NSString stringWithFormat:@"ALC (RM3): %ld/30", (long)d.alcDots];
+            self.alcLabel.textColor = (d.alcDots > 5) ? [NSColor systemOrangeColor] : [NSColor systemGreenColor];
+        }
+    } else {
+        self.alcBar.doubleValue = 0;
+        self.alcLabel.stringValue = @"ALC (RM3): RX";
+        self.alcLabel.textColor = [NSColor secondaryLabelColor];
+    }
+
+    if (d.activeFilterValid && d.activeFilterLabel.length) {
+        self.filterBadge.stringValue = d.activeFilterBandwidthHz > 0
+            ? [NSString stringWithFormat:@"Filter: %@ (%ld Hz)", d.activeFilterLabel, (long)d.activeFilterBandwidthHz]
+            : [NSString stringWithFormat:@"Filter: %@", d.activeFilterLabel];
+    } else {
+        self.filterBadge.stringValue = @"Filter: —";
+    }
 
     if (d.swrValid && d.swr >= 1.0) {
         [self.swrGauge setValue:d.swr animated:YES];

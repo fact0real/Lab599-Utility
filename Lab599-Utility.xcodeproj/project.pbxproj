@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-        FA196001FA196001FA196001 /* RadioFamilySupport.m in Sources */ = {isa = PBXBuildFile; fileRef = FA196002FA196002FA196002 /* RadioFamilySupport.m */; };
         10000603 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20000603; };
         10000600 /* Lab599AppUpdater.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000600; };
         10000601 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20000601; };
@@ -105,10 +104,11 @@
         10000710 /* TX500PowerCalibration.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000710; };
         10000711 /* TX500PowerCalibrationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000711; };
         10000720 /* Lab599FamilyFleet.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000720; };
+        10000730 /* TX500ModEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000730; };
+        10000731 /* TX500ModController.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000731; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-        FA196002FA196002FA196002 /* RadioFamilySupport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RadioFamilySupport.m; sourceTree = "<group>"; };
         20000603 /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
         20000600 /* Lab599AppUpdater.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Lab599AppUpdater.m; sourceTree = "<group>"; };
         20000601 /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Vendor/Sparkle/Sparkle.framework; sourceTree = SOURCE_ROOT; };
@@ -265,11 +265,15 @@
 		200004C3 /* TX500SSTVLogDraft.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TX500SSTVLogDraft.h; sourceTree = "<group>"; };
 		200001E2 /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
         20000710 /* TX500PowerCalibration.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TX500PowerCalibration.m; sourceTree = "<group>"; };
+        20000720 /* Lab599FamilyFleet.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Lab599FamilyFleet.m; sourceTree = "<group>"; };
+        20000721 /* Lab599FamilyFleet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Lab599FamilyFleet.h; sourceTree = "<group>"; };
         20000711 /* TX500PowerCalibrationController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TX500PowerCalibrationController.m; sourceTree = "<group>"; };
         20000712 /* TX500PowerCalibration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TX500PowerCalibration.h; sourceTree = "<group>"; };
         20000713 /* TX500PowerCalibrationController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TX500PowerCalibrationController.h; sourceTree = "<group>"; };
-        20000720 /* Lab599FamilyFleet.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Lab599FamilyFleet.m; sourceTree = "<group>"; };
-        20000721 /* Lab599FamilyFleet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Lab599FamilyFleet.h; sourceTree = "<group>"; };
+        20000730 /* TX500ModEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TX500ModEngine.m; sourceTree = "<group>"; };
+        20000731 /* TX500ModController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TX500ModController.m; sourceTree = "<group>"; };
+        20000732 /* TX500ModEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TX500ModEngine.h; sourceTree = "<group>"; };
+        20000733 /* TX500ModController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TX500ModController.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -337,9 +341,7 @@
 				200000E1 /* TX500VoiceAudio.m */,
 				200000E0 /* TX500VoiceCATRadio.m */,
 				20000600 /* Lab599AppUpdater.m */,
-                FA196002FA196002FA196002 /* RadioFamilySupport.m */,
                 20000001 /* Lab599Utility.m */,
-                20000720 /* Lab599FamilyFleet.m */,
 				20000002 /* Lab599FirmwareCatalog.m */,
 				20000003 /* TX500Transfer.m */,
 				20000007 /* TX500TimeSync.m */,
@@ -355,6 +357,9 @@
 				20000038 /* TX500TelemetryEngine.m */,
                 20000711 /* TX500PowerCalibrationController.m */,
                 20000710 /* TX500PowerCalibration.m */,
+                20000720 /* Lab599FamilyFleet.m */,
+                20000730 /* TX500ModEngine.m */,
+                20000731 /* TX500ModController.m */,
 				20000039 /* Lab599TelemetryController.m */,
 				2000003A /* Lab599FeedbackController.m */,
 				2000003B /* TX500ScreenModel.m */,
@@ -431,8 +436,11 @@
 				20000047 /* TXGaugeView.h */,
 				20000048 /* TX500TelemetryEngine.h */,
                 20000713 /* TX500PowerCalibrationController.h */,
+                20000732 /* TX500ModEngine.h */,
+                20000733 /* TX500ModController.h */,
                 20000712 /* TX500PowerCalibration.h */,
 				20000049 /* Lab599TelemetryController.h */,
+                20000721 /* Lab599FamilyFleet.h */,
 				2000004A /* Lab599FeedbackController.h */,
 				2000004B /* TX500ScreenModel.h */,
 				2000004C /* TX500ScreenRenderer.h */,
@@ -602,9 +610,7 @@
 				100000E1 /* TX500VoiceAudio.m in Sources */,
 				100000E0 /* TX500VoiceCATRadio.m in Sources */,
 				10000600 /* Lab599AppUpdater.m in Sources */,
-                FA196001FA196001FA196001 /* RadioFamilySupport.m in Sources */,
                 10000001 /* Lab599Utility.m in Sources */,
-                10000720 /* Lab599FamilyFleet.m in Sources */,
 				10000002 /* Lab599FirmwareCatalog.m in Sources */,
 				10000003 /* TX500Transfer.m in Sources */,
 				10000007 /* TX500TimeSync.m in Sources */,
@@ -619,6 +625,9 @@
 				10000037 /* TXGaugeView.m in Sources */,
                 10000710 /* TX500PowerCalibration.m in Sources */,
                 10000711 /* TX500PowerCalibrationController.m in Sources */,
+                10000720 /* Lab599FamilyFleet.m in Sources */,
+                10000730 /* TX500ModEngine.m in Sources */,
+                10000731 /* TX500ModController.m in Sources */,
 				10000038 /* TX500TelemetryEngine.m in Sources */,
 				10000039 /* Lab599TelemetryController.m in Sources */,
 				1000003A /* Lab599FeedbackController.m in Sources */,
@@ -816,7 +825,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 299;
+				CURRENT_PROJECT_VERSION = 307;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lab599 Utility";
@@ -826,7 +835,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.293;
+				MARKETING_VERSION = 2.301;
 				PRODUCT_BUNDLE_IDENTIFIER = "ir.factoreal.lab599-utility";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -839,7 +848,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 299;
+				CURRENT_PROJECT_VERSION = 307;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lab599 Utility";
@@ -849,7 +858,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.293;
+				MARKETING_VERSION = 2.301;
 				PRODUCT_BUNDLE_IDENTIFIER = "ir.factoreal.lab599-utility";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

@@ -17,6 +17,21 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface TXFirmwareInspection : NSObject
+
+@property(nonatomic) BOOL bl20ContainerValid;
+@property(nonatomic) BOOL lengthMaskValid;
+@property(nonatomic) uint32_t bl20HardwareID;
+@property(nonatomic, copy, nullable) NSString *hardwareFamily;
+@property(nonatomic, copy, nullable) NSString *reviewedModel;
+@property(nonatomic, copy, nullable) NSString *reviewedVersion;
+@property(nonatomic, copy, nullable) NSString *expectedCATID;
+@property(nonatomic, copy, nullable) NSString *sha256;
+@property(nonatomic) NSUInteger byteCount;
+@property(nonatomic, copy) NSString *summary;
+
+@end
+
 @interface Lab599FirmwareCatalog : NSObject
 
 + (instancetype)sharedCatalog;
@@ -32,8 +47,12 @@ NS_ASSUME_NONNULL_BEGIN
 // Static list of verified known firmwares as reliable fallback
 + (NSArray<Lab599FirmwareItem *> *)fallbackFirmwareCatalog;
 
+// Inspects BL20 header ID, XOR length mask, SHA-256 digest, and reviewed
+// catalog match to automatically detect the target hardware and CAT ID.
++ (TXFirmwareInspection *)inspectFirmwareData:(nullable NSData *)data;
+
 // Returns a model only when the complete file matches a reviewed official
-// release. For Discovery and MP, the embedded BL20 model ID must agree too.
+// release and its BL20 model ID and XOR payload length mask match.
 + (nullable NSString *)reviewedModelForFirmwareData:(NSData *)data;
 
 // A declared model is required because the connected radio cannot be queried
@@ -41,8 +60,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)preflightErrorForFirmwareData:(NSData *)data
                                    declaredRadioModel:(nullable NSString *)declaredRadioModel;
 
-// ID; is read while the radio is running normally. ID500 identifies the
-// TX-500 family and ID505 the MP; it cannot distinguish PRO/ALTAI/Discovery.
+// ID; is read while the radio is running normally:
+// Discovery -> ID500;, TX-500PRO -> ID501;, TX-500PRO ALTAI -> ID502;, TX-500MP -> ID505;.
 + (nullable NSString *)CATIdentityErrorForFirmwareModel:(NSString *)firmwareModel
                                                    reply:(nullable NSString *)reply;
 

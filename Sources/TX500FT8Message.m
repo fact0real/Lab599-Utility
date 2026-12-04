@@ -800,24 +800,56 @@ static NSString *NormalizeCallsignForPrefix(NSString *call) {
 }
 
 + (NSArray<NSDictionary<NSString *, NSString *> *> *)allDXCCEntities {
-    NSMutableDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *entitiesByName = [NSMutableDictionary dictionary];
+    NSURL *catalogURL = [NSBundle.mainBundle URLForResource:@"DXCCEntities-2026-01" withExtension:@"json"];
+    NSData *catalogData = catalogURL ? [NSData dataWithContentsOfURL:catalogURL] : nil;
+    NSDictionary *catalog = catalogData ? [NSJSONSerialization JSONObjectWithData:catalogData options:0 error:nil] : nil;
+    NSArray<NSDictionary<NSString *, NSString *> *> *sourceEntities =
+        [catalog[@"entities"] isKindOfClass:NSArray.class] ? catalog[@"entities"] : nil;
+    if (sourceEntities.count != 340) {
+        NSLog(@"DXCC catalog is unavailable or incomplete; expected 340 entities, found %lu.",
+              (unsigned long)sourceEntities.count);
+        return @[];
+    }
+
+    // The ARRL document supplies entity names, prefixes, zones and DXCC codes.
+    // Reuse the existing flag artwork where its name matches the resolver table.
+    NSMutableDictionary<NSString *, NSString *> *flagsByCountry = [NSMutableDictionary dictionary];
     for (int i = 0; s_dxccPrefixes[i].prefix != NULL; i++) {
         NSString *cName = [NSString stringWithUTF8String:s_dxccPrefixes[i].country];
         NSString *flag = [NSString stringWithUTF8String:s_dxccPrefixes[i].flag];
-        NSString *pfx = [NSString stringWithUTF8String:s_dxccPrefixes[i].prefix];
-        if (!entitiesByName[cName]) {
-            entitiesByName[cName] = @{
-                @"country": cName,
-                @"flag": flag ?: @"🌐",
-                @"prefix": pfx ?: @""
-            };
-        }
+        if (cName.length && flag.length && !flagsByCountry[cName]) flagsByCountry[cName] = flag;
     }
-    NSArray<NSString *> *sortedKeys = [[entitiesByName allKeys] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
-    NSMutableArray<NSDictionary<NSString *, NSString *> *> *result = [NSMutableArray arrayWithCapacity:sortedKeys.count];
-    for (NSString *k in sortedKeys) {
-        [result addObject:entitiesByName[k]];
+
+    NSDictionary<NSString *, NSString *> *flagNameAliases = @{
+        @"United States of America": @"United States",
+        @"Kingdom of Eswatini": @"Swaziland",
+        @"Republic of Korea": @"South Korea",
+        @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
+        @"Cote d'Ivoire": @"Ivory Coast",
+        @"Czech Republic": @"Czech Republic",
+        @"Slovak Republic": @"Slovakia",
+        @"Republic of Kosovo": @"Kosovo",
+        @"Sov. Mil. Order of Malta": @"SMOM"
+    };
+    NSMutableArray<NSDictionary<NSString *, NSString *> *> *result = [NSMutableArray arrayWithCapacity:sourceEntities.count];
+    for (NSDictionary<NSString *, NSString *> *source in sourceEntities) {
+        NSString *name = source[@"country"];
+        if (![name isKindOfClass:NSString.class] || name.length == 0) continue;
+        NSString *flagLookupName = flagNameAliases[name] ?: name;
+        NSString *flag = flagsByCountry[flagLookupName] ?: @"🌐";
+        [result addObject:@{
+            @"country": name,
+            @"flag": flag,
+            @"prefix": source[@"prefix"] ?: @"",
+            @"dxccCode": source[@"dxccCode"] ?: @"",
+            @"continent": source[@"continent"] ?: @"",
+            @"ituZone": source[@"ituZone"] ?: @"",
+            @"cqZone": source[@"cqZone"] ?: @""
+        }];
     }
+    [result sortUsingComparator:^NSComparisonResult(NSDictionary<NSString *,NSString *> *a, NSDictionary<NSString *,NSString *> *b) {
+        return [a[@"country"] localizedCaseInsensitiveCompare:b[@"country"]];
+    }];
     return result;
 }
 

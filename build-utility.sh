@@ -176,6 +176,7 @@ done
 /bin/cp Resources/tx500_pro.png "$APP_NAME/Contents/Resources/tx500_pro.png"
 /bin/cp Resources/tx500_pro_altai.png "$APP_NAME/Contents/Resources/tx500_pro_altai.png"
 /bin/cp Resources/lab599_logo.png "$APP_NAME/Contents/Resources/lab599_logo.png"
+/bin/cp Resources/DXCCEntities-2026-01.json "$APP_NAME/Contents/Resources/DXCCEntities-2026-01.json"
 /bin/rm -rf "$APP_NAME/Contents/Resources/Help"
 /usr/bin/ditto --norsrc Resources/Help "$APP_NAME/Contents/Resources/Help"
 # Remove the old bundled D2XX package when rebuilding an existing app bundle.

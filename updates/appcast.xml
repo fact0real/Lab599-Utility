@@ -9,6 +9,33 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>Reviewed macOS application releases. No firmware updates are delivered through this feed.</description>
         <language>en</language>
         <item>
+            <title>2.302</title>
+            <pubDate>Fri, 04 Dec 2026 08:54:25 +0330</pubDate>
+            <sparkle:version>308</sparkle:version>
+            <sparkle:shortVersionString>2.302</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.302 (Build 308)
+
+This pre-release updates the DXCC entity catalog in the FT8 alert selector. It is ad-hoc signed, not Apple notarized.
+
+## Highlights
+
+- **DXCC catalog**: Replaced the incomplete selector list with all 340 current entities from the ARRL January 2026 DXCC list. Each record carries the published entity name, prefix, DXCC entity code, continent, ITU zone and CQ zone.
+- **Source attribution**: The catalog is bundled as a versioned JSON resource and included in the corresponding source archive.
+
+The alert selector now offers the complete official entity list. Automatic callsign-to-entity resolution still uses the app's existing prefix resolver; the ARRL table's shared and abbreviated prefixes do not by themselves establish every portable-call mapping.
+
+## Validation
+
+The universal arm64/x86_64 app built successfully. The bundled catalog contains 340 records with 340 unique DXCC codes. No physical radio or RF transmission was used. The full test suite and end-to-end updater scenarios were not run for this release.
+
+## Download
+
+`Lab599-Utility-2.302.zip` contains the macOS 12+ app for Apple Silicon and Intel, English and Persian guides, and license notices. Compare its SHA-256 with `Lab599-Utility-2.302.zip.sha256`. The app is locally signed, not Apple notarized. Manufacturer firmware is not included.
+]]></description>
+            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.302.zip" length="9287135" type="application/octet-stream" sparkle:edSignature="CFfgzIldLd2UV6203OpQv0m1jxsZsMG7xDWbNHM3YCidqFPi3tmRd3Yy/HmQkxIrlgmkQXRnpTOsGP5NXOIxBA=="/>
+        </item>
+        <item>
             <title>2.301</title>
             <pubDate>Thu, 03 Dec 2026 10:43:32 +0330</pubDate>
             <sparkle:version>307</sparkle:version>
@@ -42,47 +69,9 @@ Validation uses simulated serial devices, isolated data stores, and disposable l
 ]]></description>
             <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.292.zip" length="9143433" type="application/octet-stream" sparkle:edSignature="dwRyq9Yqwa0SCGJ6CRQ5K/yAhcTUDwuLpxtc21LSx37G3pYSwYOo4xKQ94cYAPpRCnXeCe+B83jFsW2ixwRyDA=="/>
         </item>
-        <item>
-            <title>2.291</title>
-            <pubDate>Thu, 05 Nov 2026 14:00:40 +0330</pubDate>
-            <sparkle:version>297</sparkle:version>
-            <sparkle:shortVersionString>2.291</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.291 (Build 297)
-
-This pre-release adds product-server application updates and includes the reviewed
-local 2.286–2.290 changes. It is ad-hoc signed, not Apple notarized.
-
-## Application updates
-
-- Check for App Updates… and App Update Settings… in the application menu.
-- Optional six-hourly, daily or weekly checks; manual is the initial policy.
-- Official Sparkle 2.10.1, pinned by upstream archive SHA-256.
-- Ed25519 verification of appcast and archive; archive validation before extraction.
-- Fixed HTTPS feed at lab599-utility.asis.sh; matching release archives at the same host only.
-- Embedded signed release notes; no unsigned API fallback, signature-expiration bypass, automatic installation or system profiling.
-- Explicit Install & Relaunch and Later, with radio-activity, receive-recovery, file-operation and unsaved settings/memory checks. Canceled termination returns to the pending installer.
-- Existing logs, station preferences and Keychain credentials remain in their existing stores.
-
-Users of 2.285 install this bootstrap release manually once. Version 2.285 has
-no updater or pinned update key. App updates never flash radio firmware.
-
-## Included local improvements
-
-- Strict Lab599 filter parsing, verified changes and clearer digital Stop, Halt TX and Stop Tone controls (2.286).
-- Responsive CAT release, asynchronous CW preparation, CW QSO metadata corrections, SSTV device-loss handling and cancellable background Fax decoding (2.288).
-- Private LoTW confirmation transport, explicit receive inputs, safer CSV import, SSTV recording preservation and stale CW-meter handling (2.289).
-- Offline Power Calibration: compare manually recorded meter dots with external wattmeter observations or import EA3JIC v0.7 sweep CSV. Measured-range interpolation and CSV/report export; no radio connection or transmission (2.290).
-
-Validation uses simulated serial devices, isolated data stores and disposable
-local app copies. No RF transmission is part of release testing. Physical radio,
-firmware, audio-interface and cloud-provider behavior retain their documented limits.
-]]></description>
-            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.291.zip" length="9143419" type="application/octet-stream" sparkle:edSignature="CUUxKP0Qws/A0lEUHq7z2lhvVQvKRkzqNzrbkC0n28bvJ9S55pIoDtpVPQU/1jKVoIAqSZLKQJEkwvCXF6s/Bw=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: pvqaiKMdOjrwLSb1Lv1AAYhSU3TSbIl+z/cR75EFq7uOHbGd8l4UZAAsC7mS/4m1ImwixpQvwZhz4AwVKMmzCw==
-length: 6152
+edSignature: 3Htqjz+2O0Y34P0SfB/ae7uUD7OOiIVEb2lg4Bck5XAcrwRg5OAqud56fLhmxggpEB6+Po9EF4ohAr7jT71aAA==
+length: 5391
 -->

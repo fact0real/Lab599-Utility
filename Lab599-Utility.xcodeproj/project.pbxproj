@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
         10000603 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20000603; };
+		10000604 /* DXCCEntities-2026-01.json in Resources */ = {isa = PBXBuildFile; fileRef = 20000604 /* DXCCEntities-2026-01.json */; };
         10000600 /* Lab599AppUpdater.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000600; };
         10000601 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20000601; };
         10000602 /* Sparkle.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 20000601; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -110,6 +111,7 @@
 
 /* Begin PBXFileReference section */
         20000603 /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
+		20000604 /* DXCCEntities-2026-01.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "DXCCEntities-2026-01.json"; sourceTree = "<group>"; };
         20000600 /* Lab599AppUpdater.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Lab599AppUpdater.m; sourceTree = "<group>"; };
         20000601 /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Vendor/Sparkle/Sparkle.framework; sourceTree = SOURCE_ROOT; };
 		00000001 /* Lab599 Utility.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lab599 Utility.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -474,6 +476,7 @@
 		40000004 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				20000604 /* DXCCEntities-2026-01.json */,
 				20000004 /* AppIcon.icns */,
 				20000008 /* tx500_radio.png */,
 				2000000A /* tx500_mp.png */,
@@ -569,6 +572,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10000604 /* DXCCEntities-2026-01.json in Resources */,
 				10000603 /* Sparkle-LICENSE.txt in Resources */,
                 10000004 /* AppIcon.icns in Resources */,
 				10000008 /* tx500_radio.png in Resources */,
@@ -825,7 +829,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 307;
+				CURRENT_PROJECT_VERSION = 308;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lab599 Utility";
@@ -835,7 +839,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.301;
+				MARKETING_VERSION = 2.302;
 				PRODUCT_BUNDLE_IDENTIFIER = "ir.factoreal.lab599-utility";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -848,7 +852,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 307;
+				CURRENT_PROJECT_VERSION = 308;
 				DEAD_CODE_STRIPPING = YES;
 				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lab599 Utility";
@@ -858,7 +862,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.301;
+				MARKETING_VERSION = 2.302;
 				PRODUCT_BUNDLE_IDENTIFIER = "ir.factoreal.lab599-utility";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

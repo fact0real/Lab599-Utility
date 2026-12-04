@@ -1,0 +1,2726 @@
+{
+  "source": "ARRL DXCC Current Entities — January 2026 Edition",
+  "entityCount": 340,
+  "entities": [
+    {
+      "prefix": "",
+      "country": "Spratly Is.",
+      "continent": "AS",
+      "ituZone": "50",
+      "cqZone": "26",
+      "dxccCode": "247"
+    },
+    {
+      "prefix": "1A1",
+      "country": "Sov. Mil. Order of Malta",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "246"
+    },
+    {
+      "prefix": "3A*",
+      "country": "Monaco",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "260"
+    },
+    {
+      "prefix": "3B6, 7",
+      "country": "Agalega & St. Brandon Is.",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "004"
+    },
+    {
+      "prefix": "3B8",
+      "country": "Mauritius",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "165"
+    },
+    {
+      "prefix": "3B9",
+      "country": "Rodrigues I.",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "207"
+    },
+    {
+      "prefix": "3C",
+      "country": "Equatorial Guinea",
+      "continent": "AF",
+      "ituZone": "47",
+      "cqZone": "36",
+      "dxccCode": "049"
+    },
+    {
+      "prefix": "3C0",
+      "country": "Annobon I.",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "195"
+    },
+    {
+      "prefix": "3D2*",
+      "country": "Fiji",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "32",
+      "dxccCode": "176"
+    },
+    {
+      "prefix": "3D2",
+      "country": "Conway Reef",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "32",
+      "dxccCode": "489"
+    },
+    {
+      "prefix": "3D2*",
+      "country": "Rotuma I.",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "32",
+      "dxccCode": "460"
+    },
+    {
+      "prefix": "3DA#",
+      "country": "Kingdom of Eswatini",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "468"
+    },
+    {
+      "prefix": "3V*",
+      "country": "Tunisia",
+      "continent": "AF",
+      "ituZone": "37",
+      "cqZone": "33",
+      "dxccCode": "474"
+    },
+    {
+      "prefix": "3W,XV",
+      "country": "Viet Nam",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "293"
+    },
+    {
+      "prefix": "3X",
+      "country": "Guinea",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "107"
+    },
+    {
+      "prefix": "3Y*",
+      "country": "Bouvet",
+      "continent": "AF",
+      "ituZone": "67",
+      "cqZone": "38",
+      "dxccCode": "024"
+    },
+    {
+      "prefix": "3Y*",
+      "country": "Peter 1 I.",
+      "continent": "AN",
+      "ituZone": "72",
+      "cqZone": "12",
+      "dxccCode": "199"
+    },
+    {
+      "prefix": "4J, 4K",
+      "country": "Azerbaijan",
+      "continent": "AS",
+      "ituZone": "29",
+      "cqZone": "21",
+      "dxccCode": "018"
+    },
+    {
+      "prefix": "4L*",
+      "country": "Georgia",
+      "continent": "AS",
+      "ituZone": "29",
+      "cqZone": "21",
+      "dxccCode": "075"
+    },
+    {
+      "prefix": "4O47*",
+      "country": "Montenegro",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "514"
+    },
+    {
+      "prefix": "4P-4S*",
+      "country": "Sri Lanka",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "315"
+    },
+    {
+      "prefix": "4U_ITU#*",
+      "country": "ITU HQ",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "14",
+      "dxccCode": "117"
+    },
+    {
+      "prefix": "4U_UN*",
+      "country": "United Nations HQ",
+      "continent": "NA",
+      "ituZone": "08",
+      "cqZone": "05",
+      "dxccCode": "289"
+    },
+    {
+      "prefix": "4W 44",
+      "country": "Timor - Leste",
+      "continent": "OC",
+      "ituZone": "54",
+      "cqZone": "28",
+      "dxccCode": "511"
+    },
+    {
+      "prefix": "4X, 4Z",
+      "country": "Israel",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "336"
+    },
+    {
+      "prefix": "5A",
+      "country": "Libya",
+      "continent": "AF",
+      "ituZone": "38",
+      "cqZone": "34",
+      "dxccCode": "436"
+    },
+    {
+      "prefix": "5B, C4, P3*",
+      "country": "Cyprus",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "215"
+    },
+    {
+      "prefix": "5H-5I*",
+      "country": "Tanzania (United Rep of)",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "37",
+      "dxccCode": "470"
+    },
+    {
+      "prefix": "5N*",
+      "country": "Nigeria",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "450"
+    },
+    {
+      "prefix": "5R",
+      "country": "Madagascar",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "438"
+    },
+    {
+      "prefix": "5T2",
+      "country": "Mauritania",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "444"
+    },
+    {
+      "prefix": "5U3",
+      "country": "Niger",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "187"
+    },
+    {
+      "prefix": "5V",
+      "country": "Togo",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "483"
+    },
+    {
+      "prefix": "5W*",
+      "country": "Samoa",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "190"
+    },
+    {
+      "prefix": "5X*",
+      "country": "Uganda",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "286"
+    },
+    {
+      "prefix": "5Y-5Z*",
+      "country": "Kenya",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "430"
+    },
+    {
+      "prefix": "6V-6W4*",
+      "country": "Senegal",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "456"
+    },
+    {
+      "prefix": "6Y#*",
+      "country": "Jamaica",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "082"
+    },
+    {
+      "prefix": "7O5",
+      "country": "Yemen",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "492"
+    },
+    {
+      "prefix": "7P",
+      "country": "Lesotho",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "432"
+    },
+    {
+      "prefix": "7Q",
+      "country": "Malawi",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "37",
+      "dxccCode": "440"
+    },
+    {
+      "prefix": "7R,7T-7Y*",
+      "country": "Algeria (People's Democratic Republic of)",
+      "continent": "AF",
+      "ituZone": "37",
+      "cqZone": "33",
+      "dxccCode": "400"
+    },
+    {
+      "prefix": "8P*",
+      "country": "Barbados",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "062"
+    },
+    {
+      "prefix": "8Q*",
+      "country": "Maldives",
+      "continent": "AS/AF",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "159"
+    },
+    {
+      "prefix": "8R#*",
+      "country": "Guyana",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "129"
+    },
+    {
+      "prefix": "9A6*",
+      "country": "Croatia",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "497"
+    },
+    {
+      "prefix": "9G7#*",
+      "country": "Ghana",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "424"
+    },
+    {
+      "prefix": "9H*",
+      "country": "Malta",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "257"
+    },
+    {
+      "prefix": "9I-9J*",
+      "country": "Zambia",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "36",
+      "dxccCode": "482"
+    },
+    {
+      "prefix": "9K*",
+      "country": "Kuwait",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "348"
+    },
+    {
+      "prefix": "9L#",
+      "country": "Sierra Leone",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "458"
+    },
+    {
+      "prefix": "9M2, 48*",
+      "country": "West Malaysia",
+      "continent": "AS",
+      "ituZone": "54",
+      "cqZone": "28",
+      "dxccCode": "299"
+    },
+    {
+      "prefix": "9M6, 88*",
+      "country": "East Malaysia",
+      "continent": "OC",
+      "ituZone": "54",
+      "cqZone": "28",
+      "dxccCode": "046"
+    },
+    {
+      "prefix": "9N",
+      "country": "Nepal",
+      "continent": "AS",
+      "ituZone": "42",
+      "cqZone": "22",
+      "dxccCode": "369"
+    },
+    {
+      "prefix": "9O-9T*",
+      "country": "Dem. Rep. of Congo",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "414"
+    },
+    {
+      "prefix": "9U9",
+      "country": "Burundi",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "404"
+    },
+    {
+      "prefix": "9V10*",
+      "country": "Singapore (Republic of)",
+      "continent": "AS",
+      "ituZone": "54",
+      "cqZone": "28",
+      "dxccCode": "381"
+    },
+    {
+      "prefix": "9X9",
+      "country": "Rwanda",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "454"
+    },
+    {
+      "prefix": "9Y-9Z#*",
+      "country": "Trinidad & Tobago",
+      "continent": "SA",
+      "ituZone": "11",
+      "cqZone": "09",
+      "dxccCode": "090"
+    },
+    {
+      "prefix": "A2, 8O*",
+      "country": "Botswana (Republic of)",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "402"
+    },
+    {
+      "prefix": "A3",
+      "country": "Tonga",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "160"
+    },
+    {
+      "prefix": "A4*",
+      "country": "Oman",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "370"
+    },
+    {
+      "prefix": "A5",
+      "country": "Bhutan",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "306"
+    },
+    {
+      "prefix": "A6",
+      "country": "United Arab Emirates",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "391"
+    },
+    {
+      "prefix": "A7*",
+      "country": "Qatar",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "376"
+    },
+    {
+      "prefix": "A9*",
+      "country": "Bahrain",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "304"
+    },
+    {
+      "prefix": "AP-AS*",
+      "country": "Pakistan (Islamic Rep of)",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "21",
+      "dxccCode": "372"
+    },
+    {
+      "prefix": "B*",
+      "country": "China",
+      "continent": "AS",
+      "ituZone": "(A)",
+      "cqZone": "23,24",
+      "dxccCode": "318"
+    },
+    {
+      "prefix": "BS711",
+      "country": "Scarborough Reef",
+      "continent": "AS",
+      "ituZone": "50",
+      "cqZone": "27",
+      "dxccCode": "506"
+    },
+    {
+      "prefix": "BU-BX*",
+      "country": "Taiwan",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "24",
+      "dxccCode": "386"
+    },
+    {
+      "prefix": "BV9P12",
+      "country": "Pratas I.",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "24",
+      "dxccCode": "505"
+    },
+    {
+      "prefix": "C2",
+      "country": "Nauru",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "157"
+    },
+    {
+      "prefix": "C3*",
+      "country": "Andorra",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "203"
+    },
+    {
+      "prefix": "C5#",
+      "country": "Gambia (Republic of the)",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "422"
+    },
+    {
+      "prefix": "C6",
+      "country": "Bahamas (Commonwealth of the)",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "060"
+    },
+    {
+      "prefix": "C8-9*",
+      "country": "Mozambique",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "37",
+      "dxccCode": "181"
+    },
+    {
+      "prefix": "CA-CE#*",
+      "country": "Chile",
+      "continent": "SA",
+      "ituZone": "14,16",
+      "cqZone": "12",
+      "dxccCode": "112"
+    },
+    {
+      "prefix": "CE0#*",
+      "country": "Easter I.",
+      "continent": "SA",
+      "ituZone": "63",
+      "cqZone": "12",
+      "dxccCode": "047"
+    },
+    {
+      "prefix": "CE0#*",
+      "country": "Juan Fernandez Is.",
+      "continent": "SA",
+      "ituZone": "14",
+      "cqZone": "12",
+      "dxccCode": "125"
+    },
+    {
+      "prefix": "CE0#*",
+      "country": "San Felix & San Ambrosio",
+      "continent": "SA",
+      "ituZone": "14",
+      "cqZone": "12",
+      "dxccCode": "217"
+    },
+    {
+      "prefix": "CE9/KC4^*",
+      "country": "Antarctica",
+      "continent": "AN",
+      "ituZone": "(B)",
+      "cqZone": "(C)",
+      "dxccCode": "013"
+    },
+    {
+      "prefix": "CL-CM, CO#*",
+      "country": "Cuba",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "070"
+    },
+    {
+      "prefix": "CN",
+      "country": "Morocco (Kingdom of)",
+      "continent": "AF",
+      "ituZone": "37",
+      "cqZone": "33",
+      "dxccCode": "446"
+    },
+    {
+      "prefix": "CP#*",
+      "country": "Bolivia",
+      "continent": "SA",
+      "ituZone": "12,14",
+      "cqZone": "10",
+      "dxccCode": "104"
+    },
+    {
+      "prefix": "CQ-CU*",
+      "country": "Portugal",
+      "continent": "EU",
+      "ituZone": "37",
+      "cqZone": "14",
+      "dxccCode": "272"
+    },
+    {
+      "prefix": "CT3*",
+      "country": "Madeira Is.",
+      "continent": "AF",
+      "ituZone": "36",
+      "cqZone": "33",
+      "dxccCode": "256"
+    },
+    {
+      "prefix": "CU*",
+      "country": "Azores",
+      "continent": "EU",
+      "ituZone": "36",
+      "cqZone": "14",
+      "dxccCode": "149"
+    },
+    {
+      "prefix": "CV-CX#*",
+      "country": "Uruguay",
+      "continent": "SA",
+      "ituZone": "14",
+      "cqZone": "13",
+      "dxccCode": "144"
+    },
+    {
+      "prefix": "CY0*",
+      "country": "Sable I.",
+      "continent": "NA",
+      "ituZone": "09",
+      "cqZone": "05",
+      "dxccCode": "211"
+    },
+    {
+      "prefix": "CY9*",
+      "country": "St. Paul I.",
+      "continent": "NA",
+      "ituZone": "09",
+      "cqZone": "05",
+      "dxccCode": "252"
+    },
+    {
+      "prefix": "D2-3",
+      "country": "Angola",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "401"
+    },
+    {
+      "prefix": "D4",
+      "country": "Cabo Verde (Repub of)",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "409"
+    },
+    {
+      "prefix": "D6*#13",
+      "country": "Comoros",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "411"
+    },
+    {
+      "prefix": "DA-DR14*",
+      "country": "Germany (Fed Repub of)",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "14",
+      "dxccCode": "230"
+    },
+    {
+      "prefix": "DU-DZ,4D-4I#*",
+      "country": "Philippines",
+      "continent": "OC",
+      "ituZone": "50",
+      "cqZone": "27",
+      "dxccCode": "375"
+    },
+    {
+      "prefix": "E315",
+      "country": "Eritrea",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "051"
+    },
+    {
+      "prefix": "E443",
+      "country": "Palestine",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "510"
+    },
+    {
+      "prefix": "E5",
+      "country": "N. Cook Is.",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "191"
+    },
+    {
+      "prefix": "E5",
+      "country": "S. Cook Is.",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "234"
+    },
+    {
+      "prefix": "E6*",
+      "country": "Niue",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "188"
+    },
+    {
+      "prefix": "E729#*",
+      "country": "Bosnia-Herzegovina",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "501"
+    },
+    {
+      "prefix": "EA-EH*",
+      "country": "Spain",
+      "continent": "EU",
+      "ituZone": "37",
+      "cqZone": "14",
+      "dxccCode": "281"
+    },
+    {
+      "prefix": "EA6-EH6*",
+      "country": "Balearic Is.",
+      "continent": "EU",
+      "ituZone": "37",
+      "cqZone": "14",
+      "dxccCode": "021"
+    },
+    {
+      "prefix": "EA8-EH8*",
+      "country": "Canary Is.",
+      "continent": "AF",
+      "ituZone": "36",
+      "cqZone": "33",
+      "dxccCode": "029"
+    },
+    {
+      "prefix": "EA9-EH9*",
+      "country": "Ceuta & Melilla",
+      "continent": "AF",
+      "ituZone": "37",
+      "cqZone": "33",
+      "dxccCode": "032"
+    },
+    {
+      "prefix": "EI-EJ*",
+      "country": "Ireland",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "245"
+    },
+    {
+      "prefix": "EK*",
+      "country": "Armenia",
+      "continent": "AS",
+      "ituZone": "29",
+      "cqZone": "21",
+      "dxccCode": "014"
+    },
+    {
+      "prefix": "EL#*",
+      "country": "Liberia",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "434"
+    },
+    {
+      "prefix": "EP-EQ*",
+      "country": "Iran",
+      "continent": "AS",
+      "ituZone": "40",
+      "cqZone": "21",
+      "dxccCode": "330"
+    },
+    {
+      "prefix": "ER*",
+      "country": "Moldova",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "16",
+      "dxccCode": "179"
+    },
+    {
+      "prefix": "ES*",
+      "country": "Estonia",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "15",
+      "dxccCode": "052"
+    },
+    {
+      "prefix": "ET*",
+      "country": "Ethiopia",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "053"
+    },
+    {
+      "prefix": "EU-EW*",
+      "country": "Belarus",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "16",
+      "dxccCode": "027"
+    },
+    {
+      "prefix": "EX*",
+      "country": "Kyrgyzstan",
+      "continent": "AS",
+      "ituZone": "30,31",
+      "cqZone": "17",
+      "dxccCode": "135"
+    },
+    {
+      "prefix": "EY*",
+      "country": "Tajikistan",
+      "continent": "AS",
+      "ituZone": "30",
+      "cqZone": "17",
+      "dxccCode": "262"
+    },
+    {
+      "prefix": "EZ*",
+      "country": "Turkmenistan",
+      "continent": "AS",
+      "ituZone": "30",
+      "cqZone": "17",
+      "dxccCode": "280"
+    },
+    {
+      "prefix": "F*",
+      "country": "France",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "227"
+    },
+    {
+      "prefix": "FG, TO*",
+      "country": "Guadeloupe",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "079"
+    },
+    {
+      "prefix": "FH, TO13*",
+      "country": "Mayotte",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "169"
+    },
+    {
+      "prefix": "FJ, TO49*",
+      "country": "Saint Barthelemy",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "516"
+    },
+    {
+      "prefix": "FK, TX*",
+      "country": "New Caledonia",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "32",
+      "dxccCode": "162"
+    },
+    {
+      "prefix": "FK, TX45",
+      "country": "Chesterfield Is.",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "30",
+      "dxccCode": "512"
+    },
+    {
+      "prefix": "FM, TO*",
+      "country": "Martinique",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "084"
+    },
+    {
+      "prefix": "FO, TX16*",
+      "country": "Austral I.",
+      "continent": "OC",
+      "ituZone": "63",
+      "cqZone": "32",
+      "dxccCode": "508"
+    },
+    {
+      "prefix": "FO, TX*",
+      "country": "Clipperton I.",
+      "continent": "NA",
+      "ituZone": "10",
+      "cqZone": "07",
+      "dxccCode": "036"
+    },
+    {
+      "prefix": "FO, TX*",
+      "country": "French Polynesia",
+      "continent": "OC",
+      "ituZone": "63",
+      "cqZone": "32",
+      "dxccCode": "175"
+    },
+    {
+      "prefix": "FO, TX16*",
+      "country": "Marquesas Is.",
+      "continent": "OC",
+      "ituZone": "63",
+      "cqZone": "31",
+      "dxccCode": "509"
+    },
+    {
+      "prefix": "FP*",
+      "country": "St. Pierre & Miquelon",
+      "continent": "NA",
+      "ituZone": "09",
+      "cqZone": "05",
+      "dxccCode": "277"
+    },
+    {
+      "prefix": "FR, TO*",
+      "country": "Reunion I.",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "453"
+    },
+    {
+      "prefix": "FT/G, TO17*",
+      "country": "Glorioso Is.",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "099"
+    },
+    {
+      "prefix": "FT/J,E, TO17*",
+      "country": "Juan de Nova, Europa",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "124"
+    },
+    {
+      "prefix": "FT/T, TO*",
+      "country": "Tromelin I.",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "276"
+    },
+    {
+      "prefix": "FS, TO*",
+      "country": "Saint Martin",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "213"
+    },
+    {
+      "prefix": "FT/W*",
+      "country": "Crozet I.",
+      "continent": "AF",
+      "ituZone": "68",
+      "cqZone": "39",
+      "dxccCode": "041"
+    },
+    {
+      "prefix": "FT/X*",
+      "country": "Kerguelen Is.",
+      "continent": "AF",
+      "ituZone": "68",
+      "cqZone": "39",
+      "dxccCode": "131"
+    },
+    {
+      "prefix": "FT/Z*",
+      "country": "Amsterdam & St. Paul Is.",
+      "continent": "AF",
+      "ituZone": "68",
+      "cqZone": "39",
+      "dxccCode": "010"
+    },
+    {
+      "prefix": "FW*",
+      "country": "Wallis & Futuna Is.",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "298"
+    },
+    {
+      "prefix": "FY*",
+      "country": "French Guiana",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "063"
+    },
+    {
+      "prefix": "G, GX, M#*",
+      "country": "England",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "223"
+    },
+    {
+      "prefix": "GD, GT*",
+      "country": "Isle of Man",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "114"
+    },
+    {
+      "prefix": "GI, GN*",
+      "country": "Northern Ireland",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "265"
+    },
+    {
+      "prefix": "GJ, GH*",
+      "country": "Jersey",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "122"
+    },
+    {
+      "prefix": "GM, GS*",
+      "country": "Scotland",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "279"
+    },
+    {
+      "prefix": "GU, GP*",
+      "country": "Guernsey",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "106"
+    },
+    {
+      "prefix": "GW, GC*",
+      "country": "Wales",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "294"
+    },
+    {
+      "prefix": "H4*",
+      "country": "Solomon Is.",
+      "continent": "OC",
+      "ituZone": "51",
+      "cqZone": "28",
+      "dxccCode": "185"
+    },
+    {
+      "prefix": "H4018*",
+      "country": "Temotu Province",
+      "continent": "OC",
+      "ituZone": "51",
+      "cqZone": "32",
+      "dxccCode": "507"
+    },
+    {
+      "prefix": "HA, HG*",
+      "country": "Hungary",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "239"
+    },
+    {
+      "prefix": "HB*",
+      "country": "Switzerland",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "14",
+      "dxccCode": "287"
+    },
+    {
+      "prefix": "HB0",
+      "country": "Liechtenstein",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "14",
+      "dxccCode": "251"
+    },
+    {
+      "prefix": "HC-HD#*",
+      "country": "Ecuador",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "10",
+      "dxccCode": "120"
+    },
+    {
+      "prefix": "HC8-HD8#*",
+      "country": "Galapagos Is.",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "10",
+      "dxccCode": "071"
+    },
+    {
+      "prefix": "HH#",
+      "country": "Haiti",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "078"
+    },
+    {
+      "prefix": "HI#*",
+      "country": "Dominican Republic",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "072"
+    },
+    {
+      "prefix": "HJ-HK, 5J-5K#*",
+      "country": "Colombia",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "116"
+    },
+    {
+      "prefix": "HK0#*",
+      "country": "Malpelo I.",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "161"
+    },
+    {
+      "prefix": "HK0#*",
+      "country": "San Andres & Providencia",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "216"
+    },
+    {
+      "prefix": "HL, 6K-6N*",
+      "country": "Republic of Korea",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "25",
+      "dxccCode": "137"
+    },
+    {
+      "prefix": "HO-HP#*",
+      "country": "Panama",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "088"
+    },
+    {
+      "prefix": "HQ-HR#*",
+      "country": "Honduras",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "080"
+    },
+    {
+      "prefix": "HS, E2*",
+      "country": "Thailand",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "387"
+    },
+    {
+      "prefix": "HV",
+      "country": "Vatican",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "295"
+    },
+    {
+      "prefix": "HZ*",
+      "country": "Saudi Arabia",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "378"
+    },
+    {
+      "prefix": "I*",
+      "country": "Italy",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15,33",
+      "dxccCode": "248"
+    },
+    {
+      "prefix": "IS0, IM0*",
+      "country": "Sardinia",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "225"
+    },
+    {
+      "prefix": "J2*",
+      "country": "Djibouti",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "382"
+    },
+    {
+      "prefix": "J3#*",
+      "country": "Grenada",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "077"
+    },
+    {
+      "prefix": "J5",
+      "country": "Guinea-Bissau",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "109"
+    },
+    {
+      "prefix": "J6#*",
+      "country": "St. Lucia",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "097"
+    },
+    {
+      "prefix": "J7#*",
+      "country": "Dominica",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "095"
+    },
+    {
+      "prefix": "J8#",
+      "country": "St. Vincent",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "098"
+    },
+    {
+      "prefix": "JA-JS, 7J-7N*",
+      "country": "Japan",
+      "continent": "AS",
+      "ituZone": "45",
+      "cqZone": "25",
+      "dxccCode": "339"
+    },
+    {
+      "prefix": "JD119*",
+      "country": "Minami Torishima",
+      "continent": "OC",
+      "ituZone": "90",
+      "cqZone": "27",
+      "dxccCode": "177"
+    },
+    {
+      "prefix": "JD120*",
+      "country": "Ogasawara",
+      "continent": "AS",
+      "ituZone": "45",
+      "cqZone": "27",
+      "dxccCode": "192"
+    },
+    {
+      "prefix": "JT-JV*",
+      "country": "Mongolia",
+      "continent": "AS",
+      "ituZone": "32,33",
+      "cqZone": "23",
+      "dxccCode": "363"
+    },
+    {
+      "prefix": "JW*",
+      "country": "Svalbard",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "40",
+      "dxccCode": "259"
+    },
+    {
+      "prefix": "JX*",
+      "country": "Jan Mayen",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "40",
+      "dxccCode": "118"
+    },
+    {
+      "prefix": "JY#*",
+      "country": "Jordan",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "342"
+    },
+    {
+      "prefix": "K,W,N, AA-AK#",
+      "country": "United States of America",
+      "continent": "NA",
+      "ituZone": "6,7,8",
+      "cqZone": "3,4,5",
+      "dxccCode": "291"
+    },
+    {
+      "prefix": "KG4#",
+      "country": "Guantanamo Bay",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "105"
+    },
+    {
+      "prefix": "KH0#",
+      "country": "Mariana Is.",
+      "continent": "OC",
+      "ituZone": "64",
+      "cqZone": "27",
+      "dxccCode": "166"
+    },
+    {
+      "prefix": "KH1#",
+      "country": "Baker & Howland Is.",
+      "continent": "OC",
+      "ituZone": "61",
+      "cqZone": "31",
+      "dxccCode": "020"
+    },
+    {
+      "prefix": "KH2#*",
+      "country": "Guam",
+      "continent": "OC",
+      "ituZone": "64",
+      "cqZone": "27",
+      "dxccCode": "103"
+    },
+    {
+      "prefix": "KH3#*",
+      "country": "Johnston I.",
+      "continent": "OC",
+      "ituZone": "61",
+      "cqZone": "31",
+      "dxccCode": "123"
+    },
+    {
+      "prefix": "KH4#",
+      "country": "Midway I.",
+      "continent": "OC",
+      "ituZone": "61",
+      "cqZone": "31",
+      "dxccCode": "174"
+    },
+    {
+      "prefix": "KH5#",
+      "country": "Palmyra & Jarvis Is.",
+      "continent": "OC",
+      "ituZone": "61,62",
+      "cqZone": "31",
+      "dxccCode": "197"
+    },
+    {
+      "prefix": "KH6,7#*",
+      "country": "Hawaii",
+      "continent": "OC",
+      "ituZone": "61",
+      "cqZone": "31",
+      "dxccCode": "110"
+    },
+    {
+      "prefix": "KH7K#",
+      "country": "Kure I.",
+      "continent": "OC",
+      "ituZone": "61",
+      "cqZone": "31",
+      "dxccCode": "138"
+    },
+    {
+      "prefix": "KH8#*",
+      "country": "American Samoa",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "009"
+    },
+    {
+      "prefix": "KH848#*",
+      "country": "Swains I.",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "32",
+      "dxccCode": "515"
+    },
+    {
+      "prefix": "KH9#",
+      "country": "Wake I.",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "297"
+    },
+    {
+      "prefix": "KL,AL,NL, WL#*",
+      "country": "Alaska",
+      "continent": "NA",
+      "ituZone": "1,2",
+      "cqZone": "1",
+      "dxccCode": "006"
+    },
+    {
+      "prefix": "KP1#",
+      "country": "Navassa I.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "182"
+    },
+    {
+      "prefix": "KP2#*",
+      "country": "Virgin Is.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "285"
+    },
+    {
+      "prefix": "KP3,4#*",
+      "country": "Puerto Rico",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "202"
+    },
+    {
+      "prefix": "KP522#",
+      "country": "Desecheo I.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "043"
+    },
+    {
+      "prefix": "LA-LN*",
+      "country": "Norway",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "14",
+      "dxccCode": "266"
+    },
+    {
+      "prefix": "LO-LW#*",
+      "country": "Argentina",
+      "continent": "SA",
+      "ituZone": "14,16",
+      "cqZone": "13",
+      "dxccCode": "100"
+    },
+    {
+      "prefix": "LX*",
+      "country": "Luxembourg",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "254"
+    },
+    {
+      "prefix": "LY*",
+      "country": "Lithuania",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "15",
+      "dxccCode": "146"
+    },
+    {
+      "prefix": "LZ*",
+      "country": "Bulgaria",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "212"
+    },
+    {
+      "prefix": "OA-OC#*",
+      "country": "Peru",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "10",
+      "dxccCode": "136"
+    },
+    {
+      "prefix": "OD*",
+      "country": "Lebanon",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "354"
+    },
+    {
+      "prefix": "OE*",
+      "country": "Austria",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "206"
+    },
+    {
+      "prefix": "OF-OI*",
+      "country": "Finland",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "15",
+      "dxccCode": "224"
+    },
+    {
+      "prefix": "OH0*",
+      "country": "Aland Is.",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "15",
+      "dxccCode": "005"
+    },
+    {
+      "prefix": "OJ0*",
+      "country": "Market Reef",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "15",
+      "dxccCode": "167"
+    },
+    {
+      "prefix": "OK-OL23*",
+      "country": "Czech Republic",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "503"
+    },
+    {
+      "prefix": "OM23*",
+      "country": "Slovak Republic",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "504"
+    },
+    {
+      "prefix": "ON-OT*",
+      "country": "Belgium",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "209"
+    },
+    {
+      "prefix": "OU-OW, OZ*",
+      "country": "Denmark",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "14",
+      "dxccCode": "221"
+    },
+    {
+      "prefix": "OX*",
+      "country": "Greenland",
+      "continent": "NA",
+      "ituZone": "5,75",
+      "cqZone": "40",
+      "dxccCode": "237"
+    },
+    {
+      "prefix": "OY*",
+      "country": "Faroe Is.",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "14",
+      "dxccCode": "222"
+    },
+    {
+      "prefix": "P224",
+      "country": "Papua New Guinea",
+      "continent": "OC",
+      "ituZone": "51",
+      "cqZone": "28",
+      "dxccCode": "163"
+    },
+    {
+      "prefix": "P425*",
+      "country": "Aruba",
+      "continent": "SA",
+      "ituZone": "11",
+      "cqZone": "09",
+      "dxccCode": "091"
+    },
+    {
+      "prefix": "P526",
+      "country": "DPR of Korea",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "25",
+      "dxccCode": "344"
+    },
+    {
+      "prefix": "PA-PI*",
+      "country": "Netherlands",
+      "continent": "EU",
+      "ituZone": "27",
+      "cqZone": "14",
+      "dxccCode": "263"
+    },
+    {
+      "prefix": "PJ250",
+      "country": "Curacao",
+      "continent": "SA",
+      "ituZone": "11",
+      "cqZone": "09",
+      "dxccCode": "517"
+    },
+    {
+      "prefix": "PJ451",
+      "country": "Bonaire",
+      "continent": "SA",
+      "ituZone": "11",
+      "cqZone": "09",
+      "dxccCode": "520"
+    },
+    {
+      "prefix": "PJ5,652",
+      "country": "Saba & St. Eustatius",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "519"
+    },
+    {
+      "prefix": "PJ753",
+      "country": "Sint Maarten",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "518"
+    },
+    {
+      "prefix": "PP-PY, ZV-ZZ#*",
+      "country": "Brazil",
+      "continent": "SA",
+      "ituZone": "(D)",
+      "cqZone": "11",
+      "dxccCode": "108"
+    },
+    {
+      "prefix": "PP0-PY0F#*",
+      "country": "Fernando de Noronha",
+      "continent": "SA",
+      "ituZone": "13",
+      "cqZone": "11",
+      "dxccCode": "056"
+    },
+    {
+      "prefix": "PP0-PY0S#*",
+      "country": "St. Peter & St. Paul Rocks",
+      "continent": "SA",
+      "ituZone": "13",
+      "cqZone": "11",
+      "dxccCode": "253"
+    },
+    {
+      "prefix": "PP0-PY0T#*",
+      "country": "Trindade & Martim Vaz Is.",
+      "continent": "SA",
+      "ituZone": "15",
+      "cqZone": "11",
+      "dxccCode": "273"
+    },
+    {
+      "prefix": "PZ",
+      "country": "Suriname",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "140"
+    },
+    {
+      "prefix": "R1/F*",
+      "country": "Franz Josef Land",
+      "continent": "EU",
+      "ituZone": "75",
+      "cqZone": "40",
+      "dxccCode": "061"
+    },
+    {
+      "prefix": "S01,27",
+      "country": "Western Sahara",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "33",
+      "dxccCode": "302"
+    },
+    {
+      "prefix": "S2*",
+      "country": "Bangladesh",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "305"
+    },
+    {
+      "prefix": "S56*",
+      "country": "Slovenia",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "499"
+    },
+    {
+      "prefix": "S7",
+      "country": "Seychelles",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "39",
+      "dxccCode": "379"
+    },
+    {
+      "prefix": "S9",
+      "country": "Sao Tome & Principe",
+      "continent": "AF",
+      "ituZone": "47",
+      "cqZone": "36",
+      "dxccCode": "219"
+    },
+    {
+      "prefix": "SA-SM, 7S-8S*",
+      "country": "Sweden",
+      "continent": "EU",
+      "ituZone": "18",
+      "cqZone": "14",
+      "dxccCode": "284"
+    },
+    {
+      "prefix": "SN-SR*",
+      "country": "Poland",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "269"
+    },
+    {
+      "prefix": "ST",
+      "country": "Sudan",
+      "continent": "AF",
+      "ituZone": "47, 48",
+      "cqZone": "34",
+      "dxccCode": "466"
+    },
+    {
+      "prefix": "SU",
+      "country": "Egypt",
+      "continent": "AF",
+      "ituZone": "38",
+      "cqZone": "34",
+      "dxccCode": "478"
+    },
+    {
+      "prefix": "SV-SZ, J4*",
+      "country": "Greece",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "236"
+    },
+    {
+      "prefix": "SV/A*",
+      "country": "Mount Athos",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "180"
+    },
+    {
+      "prefix": "SV5, J45*",
+      "country": "Dodecanese",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "045"
+    },
+    {
+      "prefix": "SV9, J49*",
+      "country": "Crete",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "040"
+    },
+    {
+      "prefix": "T228",
+      "country": "Tuvalu",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "282"
+    },
+    {
+      "prefix": "T30",
+      "country": "W. Kiribati (Gilbert Is. )",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "301"
+    },
+    {
+      "prefix": "T31",
+      "country": "C. Kiribati (British Phoenix Is)",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "31",
+      "dxccCode": "031"
+    },
+    {
+      "prefix": "T32",
+      "country": "E. Kiribati (Line Is.)",
+      "continent": "OC",
+      "ituZone": "61,63",
+      "cqZone": "31",
+      "dxccCode": "048"
+    },
+    {
+      "prefix": "T33",
+      "country": "Banaba I. (Ocean I.)",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "490"
+    },
+    {
+      "prefix": "T5, 6O",
+      "country": "Somalia",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "37",
+      "dxccCode": "232"
+    },
+    {
+      "prefix": "T7*",
+      "country": "San Marino",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "278"
+    },
+    {
+      "prefix": "T821",
+      "country": "Palau",
+      "continent": "OC",
+      "ituZone": "64",
+      "cqZone": "27",
+      "dxccCode": "022"
+    },
+    {
+      "prefix": "TA-TC*",
+      "country": "Turkey",
+      "continent": "EU/AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "390"
+    },
+    {
+      "prefix": "TF*",
+      "country": "Iceland",
+      "continent": "EU",
+      "ituZone": "17",
+      "cqZone": "40",
+      "dxccCode": "242"
+    },
+    {
+      "prefix": "TG, TD#*",
+      "country": "Guatemala",
+      "continent": "NA",
+      "ituZone": "12",
+      "cqZone": "07",
+      "dxccCode": "076"
+    },
+    {
+      "prefix": "TI, TE#*",
+      "country": "Costa Rica",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "308"
+    },
+    {
+      "prefix": "TI9#*",
+      "country": "Cocos I.",
+      "continent": "NA",
+      "ituZone": "12",
+      "cqZone": "07",
+      "dxccCode": "037"
+    },
+    {
+      "prefix": "TJ",
+      "country": "Cameroon",
+      "continent": "AF",
+      "ituZone": "47",
+      "cqZone": "36",
+      "dxccCode": "406"
+    },
+    {
+      "prefix": "TK*",
+      "country": "Corsica",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "214"
+    },
+    {
+      "prefix": "TL30",
+      "country": "Central Africa",
+      "continent": "AF",
+      "ituZone": "47",
+      "cqZone": "36",
+      "dxccCode": "408"
+    },
+    {
+      "prefix": "TN31",
+      "country": "Congo (Republic of the)",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "412"
+    },
+    {
+      "prefix": "TR32*",
+      "country": "Gabon",
+      "continent": "AF",
+      "ituZone": "52",
+      "cqZone": "36",
+      "dxccCode": "420"
+    },
+    {
+      "prefix": "TT33",
+      "country": "Chad",
+      "continent": "AF",
+      "ituZone": "47",
+      "cqZone": "36",
+      "dxccCode": "410"
+    },
+    {
+      "prefix": "TU34",
+      "country": "Cote d'Ivoire",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "428"
+    },
+    {
+      "prefix": "TY35",
+      "country": "Benin",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "416"
+    },
+    {
+      "prefix": "TZ36*",
+      "country": "Mali",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "442"
+    },
+    {
+      "prefix": "UA-UI1-7 RA-RZ*",
+      "country": "European Russia",
+      "continent": "EU",
+      "ituZone": "(E)",
+      "cqZone": "16",
+      "dxccCode": "054"
+    },
+    {
+      "prefix": "UA2, RA2*",
+      "country": "Kaliningrad",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "15",
+      "dxccCode": "126"
+    },
+    {
+      "prefix": "UA-UI8,9,0 RA-RZ*",
+      "country": "Asiatic Russia",
+      "continent": "AS",
+      "ituZone": "(F)",
+      "cqZone": "(G)",
+      "dxccCode": "015"
+    },
+    {
+      "prefix": "UJ-UM",
+      "country": "Uzbekistan",
+      "continent": "AS",
+      "ituZone": "30",
+      "cqZone": "17",
+      "dxccCode": "292"
+    },
+    {
+      "prefix": "UN-UQ*",
+      "country": "Kazakhstan",
+      "continent": "AS",
+      "ituZone": "29-31",
+      "cqZone": "17",
+      "dxccCode": "130"
+    },
+    {
+      "prefix": "UR-UZ, EM-EO*",
+      "country": "Ukraine",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "16",
+      "dxccCode": "288"
+    },
+    {
+      "prefix": "V2#*",
+      "country": "Antigua & Barbuda",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "094"
+    },
+    {
+      "prefix": "V3#",
+      "country": "Belize",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "066"
+    },
+    {
+      "prefix": "V437#",
+      "country": "St. Kitts & Nevis",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "249"
+    },
+    {
+      "prefix": "V5*",
+      "country": "Namibia",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "464"
+    },
+    {
+      "prefix": "V638",
+      "country": "Micronesia",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "27",
+      "dxccCode": "173"
+    },
+    {
+      "prefix": "V7#*",
+      "country": "Marshall Is.",
+      "continent": "OC",
+      "ituZone": "65",
+      "cqZone": "31",
+      "dxccCode": "168"
+    },
+    {
+      "prefix": "V8*",
+      "country": "Brunei Darussalam",
+      "continent": "OC",
+      "ituZone": "54",
+      "cqZone": "28",
+      "dxccCode": "345"
+    },
+    {
+      "prefix": "VA-VG, VO,VY#*",
+      "country": "Canada",
+      "continent": "NA",
+      "ituZone": "(H)",
+      "cqZone": "1-5",
+      "dxccCode": "001"
+    },
+    {
+      "prefix": "VK, AX#*",
+      "country": "Australia",
+      "continent": "OC",
+      "ituZone": "(I)",
+      "cqZone": "29,30",
+      "dxccCode": "150"
+    },
+    {
+      "prefix": "VK0*",
+      "country": "Heard I.",
+      "continent": "AF",
+      "ituZone": "68",
+      "cqZone": "39",
+      "dxccCode": "111"
+    },
+    {
+      "prefix": "VK0*",
+      "country": "Macquarie I.",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "30",
+      "dxccCode": "153"
+    },
+    {
+      "prefix": "VK9C*",
+      "country": "Cocos (Keeling) Is.",
+      "continent": "OC",
+      "ituZone": "54",
+      "cqZone": "29",
+      "dxccCode": "038"
+    },
+    {
+      "prefix": "VK9L*",
+      "country": "Lord Howe I.",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "30",
+      "dxccCode": "147"
+    },
+    {
+      "prefix": "VK9M*",
+      "country": "Mellish Reef",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "30",
+      "dxccCode": "171"
+    },
+    {
+      "prefix": "VK9N*",
+      "country": "Norfolk I.",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "32",
+      "dxccCode": "189"
+    },
+    {
+      "prefix": "VK9W*",
+      "country": "Willis I.",
+      "continent": "OC",
+      "ituZone": "55",
+      "cqZone": "30",
+      "dxccCode": "303"
+    },
+    {
+      "prefix": "VK9X*",
+      "country": "Christmas I.",
+      "continent": "OC",
+      "ituZone": "54",
+      "cqZone": "29",
+      "dxccCode": "035"
+    },
+    {
+      "prefix": "VP2E37",
+      "country": "Anguilla",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "012"
+    },
+    {
+      "prefix": "VP2M37",
+      "country": "Montserrat",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "096"
+    },
+    {
+      "prefix": "VP2V37*",
+      "country": "British Virgin Is.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "065"
+    },
+    {
+      "prefix": "VP5*",
+      "country": "Turks & Caicos Is.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "089"
+    },
+    {
+      "prefix": "VP6#*",
+      "country": "Pitcairn I.",
+      "continent": "OC",
+      "ituZone": "63",
+      "cqZone": "32",
+      "dxccCode": "172"
+    },
+    {
+      "prefix": "VP646*",
+      "country": "Ducie I.",
+      "continent": "OC",
+      "ituZone": "63",
+      "cqZone": "32",
+      "dxccCode": "513"
+    },
+    {
+      "prefix": "VP8*",
+      "country": "Falkland Is.",
+      "continent": "SA",
+      "ituZone": "16",
+      "cqZone": "13",
+      "dxccCode": "141"
+    },
+    {
+      "prefix": "VP0",
+      "country": "South Georgia I.",
+      "continent": "SA",
+      "ituZone": "73",
+      "cqZone": "13",
+      "dxccCode": "235"
+    },
+    {
+      "prefix": "VP0",
+      "country": "South Orkney Is.",
+      "continent": "SA",
+      "ituZone": "73",
+      "cqZone": "13",
+      "dxccCode": "238"
+    },
+    {
+      "prefix": "VP0",
+      "country": "South Sandwich Is.",
+      "continent": "SA",
+      "ituZone": "73",
+      "cqZone": "13",
+      "dxccCode": "240"
+    },
+    {
+      "prefix": "VP0",
+      "country": "South Shetland Is.",
+      "continent": "SA",
+      "ituZone": "73",
+      "cqZone": "13",
+      "dxccCode": "241"
+    },
+    {
+      "prefix": "VP9*",
+      "country": "Bermuda",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "05",
+      "dxccCode": "064"
+    },
+    {
+      "prefix": "VQ9*",
+      "country": "Chagos Is.",
+      "continent": "AF",
+      "ituZone": "41",
+      "cqZone": "39",
+      "dxccCode": "033"
+    },
+    {
+      "prefix": "VR*",
+      "country": "Hong Kong",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "24",
+      "dxccCode": "321"
+    },
+    {
+      "prefix": "VU*",
+      "country": "India",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "324"
+    },
+    {
+      "prefix": "VU4*",
+      "country": "Andaman & Nicobar Is.",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "011"
+    },
+    {
+      "prefix": "VU7*",
+      "country": "Lakshadweep Is.",
+      "continent": "AS",
+      "ituZone": "41",
+      "cqZone": "22",
+      "dxccCode": "142"
+    },
+    {
+      "prefix": "XA-XI#*",
+      "country": "Mexico",
+      "continent": "NA",
+      "ituZone": "10",
+      "cqZone": "06",
+      "dxccCode": "050"
+    },
+    {
+      "prefix": "XA4-XI4#*",
+      "country": "Revillagigedo",
+      "continent": "NA",
+      "ituZone": "10",
+      "cqZone": "06",
+      "dxccCode": "204"
+    },
+    {
+      "prefix": "XT39*",
+      "country": "Burkina Faso",
+      "continent": "AF",
+      "ituZone": "46",
+      "cqZone": "35",
+      "dxccCode": "480"
+    },
+    {
+      "prefix": "XU",
+      "country": "Cambodia",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "312"
+    },
+    {
+      "prefix": "XW",
+      "country": "Laos",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "143"
+    },
+    {
+      "prefix": "XX9*",
+      "country": "Macao",
+      "continent": "AS",
+      "ituZone": "44",
+      "cqZone": "24",
+      "dxccCode": "152"
+    },
+    {
+      "prefix": "XY-XZ",
+      "country": "Myanmar",
+      "continent": "AS",
+      "ituZone": "49",
+      "cqZone": "26",
+      "dxccCode": "309"
+    },
+    {
+      "prefix": "YA, T6",
+      "country": "Afghanistan",
+      "continent": "AS",
+      "ituZone": "40",
+      "cqZone": "21",
+      "dxccCode": "003"
+    },
+    {
+      "prefix": "YB-YH40*",
+      "country": "Indonesia",
+      "continent": "OC",
+      "ituZone": "51,54",
+      "cqZone": "28",
+      "dxccCode": "327"
+    },
+    {
+      "prefix": "YI*",
+      "country": "Iraq",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "21",
+      "dxccCode": "333"
+    },
+    {
+      "prefix": "YJ*",
+      "country": "Vanuatu",
+      "continent": "OC",
+      "ituZone": "56",
+      "cqZone": "32",
+      "dxccCode": "158"
+    },
+    {
+      "prefix": "YK*",
+      "country": "Syria",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "384"
+    },
+    {
+      "prefix": "YL*",
+      "country": "Latvia",
+      "continent": "EU",
+      "ituZone": "29",
+      "cqZone": "15",
+      "dxccCode": "145"
+    },
+    {
+      "prefix": "YN,H6-7,HT#*",
+      "country": "Nicaragua",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "086"
+    },
+    {
+      "prefix": "YO-YR*",
+      "country": "Romania",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "20",
+      "dxccCode": "275"
+    },
+    {
+      "prefix": "YS, HU#*",
+      "country": "El Salvador",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "07",
+      "dxccCode": "074"
+    },
+    {
+      "prefix": "YT-YU*",
+      "country": "Serbia",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "296"
+    },
+    {
+      "prefix": "YV-YY, 4M*",
+      "country": "Venezuela",
+      "continent": "SA",
+      "ituZone": "12",
+      "cqZone": "09",
+      "dxccCode": "148"
+    },
+    {
+      "prefix": "YV0#*",
+      "country": "Aves I.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "017"
+    },
+    {
+      "prefix": "Z2",
+      "country": "Zimbabwe",
+      "continent": "AF",
+      "ituZone": "53",
+      "cqZone": "38",
+      "dxccCode": "452"
+    },
+    {
+      "prefix": "Z341*",
+      "country": "North Macedonia",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "502"
+    },
+    {
+      "prefix": "Z61,55*",
+      "country": "Republic of Kosovo",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "522"
+    },
+    {
+      "prefix": "Z854",
+      "country": "South Sudan (Rep of)",
+      "continent": "AF",
+      "ituZone": "48",
+      "cqZone": "34",
+      "dxccCode": "521"
+    },
+    {
+      "prefix": "ZA",
+      "country": "Albania",
+      "continent": "EU",
+      "ituZone": "28",
+      "cqZone": "15",
+      "dxccCode": "007"
+    },
+    {
+      "prefix": "ZB2*",
+      "country": "Gibraltar",
+      "continent": "EU",
+      "ituZone": "37",
+      "cqZone": "14",
+      "dxccCode": "233"
+    },
+    {
+      "prefix": "ZC442*",
+      "country": "UK Sov. Base Areas on Cyprus",
+      "continent": "AS",
+      "ituZone": "39",
+      "cqZone": "20",
+      "dxccCode": "283"
+    },
+    {
+      "prefix": "ZD7*",
+      "country": "St. Helena",
+      "continent": "AF",
+      "ituZone": "66",
+      "cqZone": "36",
+      "dxccCode": "250"
+    },
+    {
+      "prefix": "ZD8*",
+      "country": "Ascension I.",
+      "continent": "AF",
+      "ituZone": "66",
+      "cqZone": "36",
+      "dxccCode": "205"
+    },
+    {
+      "prefix": "ZD9",
+      "country": "Tristan da Cunha & Gough I.",
+      "continent": "AF",
+      "ituZone": "66",
+      "cqZone": "38",
+      "dxccCode": "274"
+    },
+    {
+      "prefix": "ZF*",
+      "country": "Cayman Is.",
+      "continent": "NA",
+      "ituZone": "11",
+      "cqZone": "08",
+      "dxccCode": "069"
+    },
+    {
+      "prefix": "ZK3*",
+      "country": "Tokelau Is.",
+      "continent": "OC",
+      "ituZone": "62",
+      "cqZone": "31",
+      "dxccCode": "270"
+    },
+    {
+      "prefix": "ZL-ZM*",
+      "country": "New Zealand",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "32",
+      "dxccCode": "170"
+    },
+    {
+      "prefix": "ZL7*",
+      "country": "Chatham Is.",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "32",
+      "dxccCode": "034"
+    },
+    {
+      "prefix": "ZL8*",
+      "country": "Kermadec Is.",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "32",
+      "dxccCode": "133"
+    },
+    {
+      "prefix": "ZL9*",
+      "country": "New Zealand Subantarctic Islands",
+      "continent": "OC",
+      "ituZone": "60",
+      "cqZone": "32",
+      "dxccCode": "016"
+    },
+    {
+      "prefix": "ZP#*",
+      "country": "Paraguay",
+      "continent": "SA",
+      "ituZone": "14",
+      "cqZone": "11",
+      "dxccCode": "132"
+    },
+    {
+      "prefix": "ZR-ZU#*",
+      "country": "South Africa",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "462"
+    },
+    {
+      "prefix": "ZS8*",
+      "country": "Prince Edward & Marion Is.",
+      "continent": "AF",
+      "ituZone": "57",
+      "cqZone": "38",
+      "dxccCode": "201"
+    }
+  ]
+}

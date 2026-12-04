@@ -9,6 +9,35 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>Reviewed macOS application releases. No firmware updates are delivered through this feed.</description>
         <language>en</language>
         <item>
+            <title>2.303</title>
+            <pubDate>Fri, 04 Dec 2026 09:37:56 +0330</pubDate>
+            <sparkle:version>309</sparkle:version>
+            <sparkle:shortVersionString>2.303</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.303 (Build 309)
+
+This pre-release updates automatic DXCC entity recognition in FT8/FT4 using the ARRL January 2026 current-entity prefix list. It is ad-hoc signed, not Apple notarized.
+
+## Highlights
+
+- Callsign lookup now uses the bundled ARRL prefix mapping and entity metadata for country name, flag and continent.
+- Expanded prefix ranges, abbreviated prefixes and portable callsign forms such as `EA3/K1ABC` are resolved using the most specific matching prefix.
+- Prefix footnote numbers are not treated as callsign digits. Shared or missing prefixes remain unresolved instead of being assigned to an unsupported entity.
+- The 340-entity selector/catalog from 2.302 remains included.
+
+The ARRL table supports unique automatic resolution for 308 of its 340 current entities. The remaining entries either have no listed prefix or share one in the table; the application reports these as International when the callsign alone cannot determine the entity.
+
+## Validation
+
+The universal arm64/x86_64 application built successfully as version 2.303, build 309. The bundled catalog contains 340 entities and 308 entities with a unique automatic prefix mapping. The full test suite and end-to-end updater scenarios were not run for this release. No physical radio or RF transmission was used. The app is locally signed, not Apple notarized.
+
+## Download
+
+`Lab599-Utility-2.303.zip` contains the macOS 12+ application for Apple Silicon and Intel. Compare its SHA-256 with `Lab599-Utility-2.303.zip.sha256`. Manufacturer firmware is not included.
+]]></description>
+            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.303.zip" length="9290595" type="application/octet-stream" sparkle:edSignature="Gz8YcLp/b3Lr46Vr0RV1GNVKnmK2vqAMbwjgDTDJ8BJ/lPthuPKI58x0Cx7w2QNSh7kJat1N6Nvzs+mV1QkyAA=="/>
+        </item>
+        <item>
             <title>2.302</title>
             <pubDate>Fri, 04 Dec 2026 08:54:25 +0330</pubDate>
             <sparkle:version>308</sparkle:version>
@@ -56,22 +85,9 @@ Validation uses simulated serial devices, isolated data stores, and disposable l
 ]]></description>
             <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.301.zip" length="9278068" type="application/octet-stream" sparkle:edSignature="d2ju+qvZrLmvWhQb6FEGLt0V675odJ/Ae3kox7MNsa6wkYw7j6wdNgyvlartXBTli0bE6KXoWYJ8ETM8XnyHBw=="/>
         </item>
-        <item>
-            <title>2.292</title>
-            <pubDate>Thu, 05 Nov 2026 17:20:54 +0330</pubDate>
-            <sparkle:version>298</sparkle:version>
-            <sparkle:shortVersionString>2.292</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.292
-
-- Moved application update controls out of the main application menu into Settings → Station → Application Updates.
-- The update panel retains manual checks, automatic check scheduling, last-check status and pending installation. Update preferences apply immediately.
-]]></description>
-            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.292.zip" length="9143433" type="application/octet-stream" sparkle:edSignature="dwRyq9Yqwa0SCGJ6CRQ5K/yAhcTUDwuLpxtc21LSx37G3pYSwYOo4xKQ94cYAPpRCnXeCe+B83jFsW2ixwRyDA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 3Htqjz+2O0Y34P0SfB/ae7uUD7OOiIVEb2lg4Bck5XAcrwRg5OAqud56fLhmxggpEB6+Po9EF4ohAr7jT71aAA==
-length: 5391
+edSignature: LeFsKfUlQMlUvfb28khF/yNICmxfLEFDkCYBW3WG+ujDUVgKakTWhvGXShuqkHih2aTr+RJqm3H6iwh0AsO4Cw==
+length: 6656
 -->

@@ -8,6 +8,11 @@
 #import "TX500FT8Message.h"
 #import <math.h>
 
+@interface TX500FT8Message ()
++ (NSArray<NSDictionary<NSString *, id> *> *)dxccSourceEntities;
++ (nullable NSDictionary<NSString *, id> *)dxccEntityForCallsign:(NSString *)call;
+@end
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
@@ -334,7 +339,7 @@ static double Rad2Deg(double rad) {
     return bearing;
 }
 
-#pragma mark - Country & Flag Prefix Database
+#pragma mark - ARRL DXCC Catalog Resolver and Flag Metadata
 
 typedef struct {
     const char *prefix;
@@ -342,7 +347,8 @@ typedef struct {
     const char *flag;
 } DXCCPrefixEntry;
 
-// Sorted by descending specificity / prefix length so longest match wins
+// Kept as country-name-to-flag metadata. Callsign assignment is read from the
+// bundled ARRL entity catalog below, not from this legacy prefix list.
 static const DXCCPrefixEntry s_dxccPrefixes[] = {
     // 4-char and 3-char specific prefixes
     {"1A0",  "SMOM", "🇲🇹"},
@@ -721,93 +727,86 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
     {NULL, NULL, NULL}
 };
 
-static NSString *NormalizeCallsignForPrefix(NSString *call) {
-    if (!call || call.length == 0) return @"";
-    NSString *c = [call.uppercaseString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if ([c containsString:@"/"]) {
-        NSArray<NSString *> *parts = [c componentsSeparatedByString:@"/"];
-        if (parts.count == 2) {
-            NSString *p0 = parts[0];
-            NSString *p1 = parts[1];
-            if (p1.length <= 2 || [p1 isEqualToString:@"QRP"] || [p1 isEqualToString:@"LGT"]) {
-                return p0; // Suffix like /P, /M, /1, /QRP
-            } else if (p0.length <= 3 && [p0 rangeOfCharacterFromSet:[NSCharacterSet decimalDigitCharacterSet]].location != NSNotFound) {
-                return p0; // Prefix like SV9 or EA8 or KH6
-            } else if (p0.length >= p1.length) {
-                return p0;
-            } else {
-                return p1;
++ (NSArray<NSDictionary<NSString *, id> *> *)dxccSourceEntities {
+    static NSArray<NSDictionary<NSString *, id> *> *entities = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSURL *url = [NSBundle.mainBundle URLForResource:@"DXCCEntities-2026-01" withExtension:@"json"];
+        NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
+        NSDictionary *catalog = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        NSArray *loaded = [catalog[@"entities"] isKindOfClass:NSArray.class] ? catalog[@"entities"] : nil;
+        if (loaded.count == 340) entities = loaded;
+        else NSLog(@"DXCC catalog is unavailable or incomplete; expected 340 entities, found %lu.",
+                   (unsigned long)loaded.count);
+    });
+    return entities ?: @[];
+}
+
++ (nullable NSDictionary<NSString *, id> *)dxccEntityForCallsign:(NSString *)call {
+    if (![call isKindOfClass:NSString.class] || call.length == 0) return nil;
+    NSString *normalized = [[call uppercaseString] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    NSArray<NSString *> *suffixes = @[@"P", @"M", @"MM", @"AM", @"QRP", @"QRPP", @"LGT", @"SAT"];
+    NSMutableArray<NSString *> *segments = [NSMutableArray array];
+    for (NSString *segment in [normalized componentsSeparatedByString:@"/"]) {
+        NSString *trimmed = [segment stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (trimmed.length && ![suffixes containsObject:trimmed]) [segments addObject:trimmed];
+    }
+
+    NSDictionary *bestEntity = nil;
+    NSUInteger bestLength = 0;
+    BOOL ambiguous = NO;
+    for (NSDictionary *entity in [self dxccSourceEntities]) {
+        NSArray<NSString *> *prefixes = [entity[@"callPrefixes"] isKindOfClass:NSArray.class] ? entity[@"callPrefixes"] : @[];
+        for (NSString *prefix in prefixes) {
+            for (NSString *segment in segments) {
+                if (prefix.length < bestLength || ![segment hasPrefix:prefix]) continue;
+                if (prefix.length > bestLength) {
+                    bestLength = prefix.length;
+                    bestEntity = entity;
+                    ambiguous = NO;
+                } else if (![entity[@"dxccCode"] isEqual:bestEntity[@"dxccCode"]]) {
+                    ambiguous = YES;
+                }
             }
         }
     }
-    return c;
-}
-
-+ (const DXCCPrefixEntry *)lookupDXCCForCallsign:(NSString *)call {
-    if (!call || call.length == 0) return NULL;
-    NSString *c = NormalizeCallsignForPrefix(call);
-    if (c.length == 0) return NULL;
-
-    for (int i = 0; s_dxccPrefixes[i].prefix != NULL; i++) {
-        NSString *pfx = [NSString stringWithUTF8String:s_dxccPrefixes[i].prefix];
-        if ([c hasPrefix:pfx]) {
-            return &s_dxccPrefixes[i];
-        }
-    }
-    return NULL;
+    return bestLength && !ambiguous ? bestEntity : nil;
 }
 
 + (NSString *)countryNameForCallsign:(NSString *)call {
-    const DXCCPrefixEntry *entry = [self lookupDXCCForCallsign:call];
-    if (entry && entry->country) {
-        return [NSString stringWithUTF8String:entry->country];
-    }
-    return @"International";
+    return [self dxccEntityForCallsign:call][@"country"] ?: @"International";
 }
 
 + (NSString *)countryFlagForCallsign:(NSString *)call {
-    const DXCCPrefixEntry *entry = [self lookupDXCCForCallsign:call];
-    if (entry && entry->flag) {
-        return [NSString stringWithUTF8String:entry->flag];
+    NSDictionary *entity = [self dxccEntityForCallsign:call];
+    if (!entity) return @"🌐";
+    NSString *name = entity[@"country"];
+    NSDictionary<NSString *, NSString *> *aliases = @{
+        @"United States of America": @"United States",
+        @"Kingdom of Eswatini": @"Swaziland",
+        @"Republic of Korea": @"South Korea",
+        @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
+        @"Cote d'Ivoire": @"Ivory Coast",
+        @"Slovak Republic": @"Slovakia",
+        @"Republic of Kosovo": @"Kosovo",
+        @"Sov. Mil. Order of Malta": @"SMOM",
+        @"United Nations HQ": @"United Nations"
+    };
+    NSString *lookup = aliases[name] ?: name;
+    for (int i = 0; s_dxccPrefixes[i].prefix != NULL; i++) {
+        if ([lookup isEqualToString:[NSString stringWithUTF8String:s_dxccPrefixes[i].country]])
+            return [NSString stringWithUTF8String:s_dxccPrefixes[i].flag];
     }
     return @"🌐";
 }
 
 + (NSString *)continentForCallsign:(NSString *)call {
-    NSString *country = [self countryNameForCallsign:call];
-    if (!country || [country isEqualToString:@"International"]) return @"";
-
-    static NSDictionary<NSString *, NSString *> *s_countryContinents = nil;
-    static dispatch_once_t s_once;
-    dispatch_once(&s_once, ^{
-        s_countryContinents = @{
-            @"United States": @"NA", @"Canada": @"NA", @"Mexico": @"NA", @"Alaska": @"NA", @"Hawaii": @"OC",
-            @"Germany": @"EU", @"Italy": @"EU", @"France": @"EU", @"Spain": @"EU", @"United Kingdom": @"EU",
-            @"England": @"EU", @"Scotland": @"EU", @"Wales": @"EU", @"Northern Ireland": @"EU",
-            @"Netherlands": @"EU", @"Belgium": @"EU", @"Switzerland": @"EU", @"Austria": @"EU",
-            @"European Russia": @"EU", @"Poland": @"EU", @"Czech Republic": @"EU", @"Slovakia": @"EU",
-            @"Hungary": @"EU", @"Sweden": @"EU", @"Norway": @"EU", @"Finland": @"EU", @"Denmark": @"EU",
-            @"Greece": @"EU", @"Portugal": @"EU", @"Ireland": @"EU", @"Romania": @"EU", @"Bulgaria": @"EU",
-            @"Japan": @"AS", @"China": @"AS", @"Iran": @"AS", @"Asiatic Russia": @"AS", @"South Korea": @"AS",
-            @"India": @"AS", @"Taiwan": @"AS", @"Thailand": @"AS", @"Israel": @"AS", @"Turkey": @"AS",
-            @"Australia": @"OC", @"New Zealand": @"OC", @"Indonesia": @"OC", @"Philippines": @"OC",
-            @"Brazil": @"SA", @"Argentina": @"SA", @"Chile": @"SA", @"Colombia": @"SA", @"Peru": @"SA",
-            @"South Africa": @"AF", @"Egypt": @"AF", @"Morocco": @"AF", @"Kenya": @"AF"
-        };
-    });
-    NSString *cont = s_countryContinents[country];
-    return cont ?: @"";
+    return [self dxccEntityForCallsign:call][@"continent"] ?: @"";
 }
 
 + (NSArray<NSDictionary<NSString *, NSString *> *> *)allDXCCEntities {
-    NSURL *catalogURL = [NSBundle.mainBundle URLForResource:@"DXCCEntities-2026-01" withExtension:@"json"];
-    NSData *catalogData = catalogURL ? [NSData dataWithContentsOfURL:catalogURL] : nil;
-    NSDictionary *catalog = catalogData ? [NSJSONSerialization JSONObjectWithData:catalogData options:0 error:nil] : nil;
-    NSArray<NSDictionary<NSString *, NSString *> *> *sourceEntities =
-        [catalog[@"entities"] isKindOfClass:NSArray.class] ? catalog[@"entities"] : nil;
+    NSArray<NSDictionary<NSString *, id> *> *sourceEntities = [self dxccSourceEntities];
     if (sourceEntities.count != 340) {
-        NSLog(@"DXCC catalog is unavailable or incomplete; expected 340 entities, found %lu.",
-              (unsigned long)sourceEntities.count);
         return @[];
     }
 

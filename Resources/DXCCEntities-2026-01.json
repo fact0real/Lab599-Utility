@@ -8,7 +8,8 @@
       "continent": "AS",
       "ituZone": "50",
       "cqZone": "26",
-      "dxccCode": "247"
+      "dxccCode": "247",
+      "callPrefixes": []
     },
     {
       "prefix": "1A1",
@@ -16,7 +17,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "246"
+      "dxccCode": "246",
+      "callPrefixes": [
+        "1A0"
+      ]
     },
     {
       "prefix": "3A*",
@@ -24,7 +28,10 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "260"
+      "dxccCode": "260",
+      "callPrefixes": [
+        "3A"
+      ]
     },
     {
       "prefix": "3B6, 7",
@@ -32,7 +39,11 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "004"
+      "dxccCode": "004",
+      "callPrefixes": [
+        "3B6",
+        "3B7"
+      ]
     },
     {
       "prefix": "3B8",
@@ -40,7 +51,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "165"
+      "dxccCode": "165",
+      "callPrefixes": [
+        "3B8"
+      ]
     },
     {
       "prefix": "3B9",
@@ -48,7 +62,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "207"
+      "dxccCode": "207",
+      "callPrefixes": [
+        "3B9"
+      ]
     },
     {
       "prefix": "3C",
@@ -56,7 +73,10 @@
       "continent": "AF",
       "ituZone": "47",
       "cqZone": "36",
-      "dxccCode": "049"
+      "dxccCode": "049",
+      "callPrefixes": [
+        "3C"
+      ]
     },
     {
       "prefix": "3C0",
@@ -64,7 +84,10 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "195"
+      "dxccCode": "195",
+      "callPrefixes": [
+        "3C0"
+      ]
     },
     {
       "prefix": "3D2*",
@@ -72,7 +95,8 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "32",
-      "dxccCode": "176"
+      "dxccCode": "176",
+      "callPrefixes": []
     },
     {
       "prefix": "3D2",
@@ -80,7 +104,8 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "32",
-      "dxccCode": "489"
+      "dxccCode": "489",
+      "callPrefixes": []
     },
     {
       "prefix": "3D2*",
@@ -88,7 +113,8 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "32",
-      "dxccCode": "460"
+      "dxccCode": "460",
+      "callPrefixes": []
     },
     {
       "prefix": "3DA#",
@@ -96,7 +122,10 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "468"
+      "dxccCode": "468",
+      "callPrefixes": [
+        "3DA"
+      ]
     },
     {
       "prefix": "3V*",
@@ -104,7 +133,10 @@
       "continent": "AF",
       "ituZone": "37",
       "cqZone": "33",
-      "dxccCode": "474"
+      "dxccCode": "474",
+      "callPrefixes": [
+        "3V"
+      ]
     },
     {
       "prefix": "3W,XV",
@@ -112,7 +144,11 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "293"
+      "dxccCode": "293",
+      "callPrefixes": [
+        "3W",
+        "XV"
+      ]
     },
     {
       "prefix": "3X",
@@ -120,7 +156,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "107"
+      "dxccCode": "107",
+      "callPrefixes": [
+        "3X"
+      ]
     },
     {
       "prefix": "3Y*",
@@ -128,7 +167,8 @@
       "continent": "AF",
       "ituZone": "67",
       "cqZone": "38",
-      "dxccCode": "024"
+      "dxccCode": "024",
+      "callPrefixes": []
     },
     {
       "prefix": "3Y*",
@@ -136,7 +176,8 @@
       "continent": "AN",
       "ituZone": "72",
       "cqZone": "12",
-      "dxccCode": "199"
+      "dxccCode": "199",
+      "callPrefixes": []
     },
     {
       "prefix": "4J, 4K",
@@ -144,7 +185,11 @@
       "continent": "AS",
       "ituZone": "29",
       "cqZone": "21",
-      "dxccCode": "018"
+      "dxccCode": "018",
+      "callPrefixes": [
+        "4J",
+        "4K"
+      ]
     },
     {
       "prefix": "4L*",
@@ -152,7 +197,10 @@
       "continent": "AS",
       "ituZone": "29",
       "cqZone": "21",
-      "dxccCode": "075"
+      "dxccCode": "075",
+      "callPrefixes": [
+        "4L"
+      ]
     },
     {
       "prefix": "4O47*",
@@ -160,7 +208,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "514"
+      "dxccCode": "514",
+      "callPrefixes": [
+        "4O"
+      ]
     },
     {
       "prefix": "4P-4S*",
@@ -168,7 +219,13 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "315"
+      "dxccCode": "315",
+      "callPrefixes": [
+        "4P",
+        "4Q",
+        "4R",
+        "4S"
+      ]
     },
     {
       "prefix": "4U_ITU#*",
@@ -176,7 +233,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "14",
-      "dxccCode": "117"
+      "dxccCode": "117",
+      "callPrefixes": [
+        "4U1ITU"
+      ]
     },
     {
       "prefix": "4U_UN*",
@@ -184,7 +244,10 @@
       "continent": "NA",
       "ituZone": "08",
       "cqZone": "05",
-      "dxccCode": "289"
+      "dxccCode": "289",
+      "callPrefixes": [
+        "4U1UN"
+      ]
     },
     {
       "prefix": "4W 44",
@@ -192,7 +255,10 @@
       "continent": "OC",
       "ituZone": "54",
       "cqZone": "28",
-      "dxccCode": "511"
+      "dxccCode": "511",
+      "callPrefixes": [
+        "4W"
+      ]
     },
     {
       "prefix": "4X, 4Z",
@@ -200,7 +266,11 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "336"
+      "dxccCode": "336",
+      "callPrefixes": [
+        "4X",
+        "4Z"
+      ]
     },
     {
       "prefix": "5A",
@@ -208,7 +278,10 @@
       "continent": "AF",
       "ituZone": "38",
       "cqZone": "34",
-      "dxccCode": "436"
+      "dxccCode": "436",
+      "callPrefixes": [
+        "5A"
+      ]
     },
     {
       "prefix": "5B, C4, P3*",
@@ -216,7 +289,12 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "215"
+      "dxccCode": "215",
+      "callPrefixes": [
+        "5B",
+        "C4",
+        "P3"
+      ]
     },
     {
       "prefix": "5H-5I*",
@@ -224,7 +302,11 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "37",
-      "dxccCode": "470"
+      "dxccCode": "470",
+      "callPrefixes": [
+        "5H",
+        "5I"
+      ]
     },
     {
       "prefix": "5N*",
@@ -232,7 +314,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "450"
+      "dxccCode": "450",
+      "callPrefixes": [
+        "5N"
+      ]
     },
     {
       "prefix": "5R",
@@ -240,7 +325,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "438"
+      "dxccCode": "438",
+      "callPrefixes": [
+        "5R"
+      ]
     },
     {
       "prefix": "5T2",
@@ -248,7 +336,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "444"
+      "dxccCode": "444",
+      "callPrefixes": [
+        "5T"
+      ]
     },
     {
       "prefix": "5U3",
@@ -256,7 +347,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "187"
+      "dxccCode": "187",
+      "callPrefixes": [
+        "5U"
+      ]
     },
     {
       "prefix": "5V",
@@ -264,7 +358,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "483"
+      "dxccCode": "483",
+      "callPrefixes": [
+        "5V"
+      ]
     },
     {
       "prefix": "5W*",
@@ -272,7 +369,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "190"
+      "dxccCode": "190",
+      "callPrefixes": [
+        "5W"
+      ]
     },
     {
       "prefix": "5X*",
@@ -280,7 +380,10 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "286"
+      "dxccCode": "286",
+      "callPrefixes": [
+        "5X"
+      ]
     },
     {
       "prefix": "5Y-5Z*",
@@ -288,7 +391,11 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "430"
+      "dxccCode": "430",
+      "callPrefixes": [
+        "5Y",
+        "5Z"
+      ]
     },
     {
       "prefix": "6V-6W4*",
@@ -296,7 +403,11 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "456"
+      "dxccCode": "456",
+      "callPrefixes": [
+        "6V",
+        "6W"
+      ]
     },
     {
       "prefix": "6Y#*",
@@ -304,7 +415,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "082"
+      "dxccCode": "082",
+      "callPrefixes": [
+        "6Y"
+      ]
     },
     {
       "prefix": "7O5",
@@ -312,7 +426,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "492"
+      "dxccCode": "492",
+      "callPrefixes": [
+        "7O"
+      ]
     },
     {
       "prefix": "7P",
@@ -320,7 +437,10 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "432"
+      "dxccCode": "432",
+      "callPrefixes": [
+        "7P"
+      ]
     },
     {
       "prefix": "7Q",
@@ -328,7 +448,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "37",
-      "dxccCode": "440"
+      "dxccCode": "440",
+      "callPrefixes": [
+        "7Q"
+      ]
     },
     {
       "prefix": "7R,7T-7Y*",
@@ -336,7 +459,16 @@
       "continent": "AF",
       "ituZone": "37",
       "cqZone": "33",
-      "dxccCode": "400"
+      "dxccCode": "400",
+      "callPrefixes": [
+        "7R",
+        "7T",
+        "7U",
+        "7V",
+        "7W",
+        "7X",
+        "7Y"
+      ]
     },
     {
       "prefix": "8P*",
@@ -344,7 +476,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "062"
+      "dxccCode": "062",
+      "callPrefixes": [
+        "8P"
+      ]
     },
     {
       "prefix": "8Q*",
@@ -352,7 +487,10 @@
       "continent": "AS/AF",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "159"
+      "dxccCode": "159",
+      "callPrefixes": [
+        "8Q"
+      ]
     },
     {
       "prefix": "8R#*",
@@ -360,7 +498,10 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "129"
+      "dxccCode": "129",
+      "callPrefixes": [
+        "8R"
+      ]
     },
     {
       "prefix": "9A6*",
@@ -368,7 +509,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "497"
+      "dxccCode": "497",
+      "callPrefixes": [
+        "9A"
+      ]
     },
     {
       "prefix": "9G7#*",
@@ -376,7 +520,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "424"
+      "dxccCode": "424",
+      "callPrefixes": [
+        "9G"
+      ]
     },
     {
       "prefix": "9H*",
@@ -384,7 +531,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "257"
+      "dxccCode": "257",
+      "callPrefixes": [
+        "9H"
+      ]
     },
     {
       "prefix": "9I-9J*",
@@ -392,7 +542,11 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "36",
-      "dxccCode": "482"
+      "dxccCode": "482",
+      "callPrefixes": [
+        "9I",
+        "9J"
+      ]
     },
     {
       "prefix": "9K*",
@@ -400,7 +554,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "348"
+      "dxccCode": "348",
+      "callPrefixes": [
+        "9K"
+      ]
     },
     {
       "prefix": "9L#",
@@ -408,7 +565,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "458"
+      "dxccCode": "458",
+      "callPrefixes": [
+        "9L"
+      ]
     },
     {
       "prefix": "9M2, 48*",
@@ -416,7 +576,11 @@
       "continent": "AS",
       "ituZone": "54",
       "cqZone": "28",
-      "dxccCode": "299"
+      "dxccCode": "299",
+      "callPrefixes": [
+        "9M2",
+        "9M4"
+      ]
     },
     {
       "prefix": "9M6, 88*",
@@ -424,7 +588,11 @@
       "continent": "OC",
       "ituZone": "54",
       "cqZone": "28",
-      "dxccCode": "046"
+      "dxccCode": "046",
+      "callPrefixes": [
+        "9M6",
+        "9M8"
+      ]
     },
     {
       "prefix": "9N",
@@ -432,7 +600,10 @@
       "continent": "AS",
       "ituZone": "42",
       "cqZone": "22",
-      "dxccCode": "369"
+      "dxccCode": "369",
+      "callPrefixes": [
+        "9N"
+      ]
     },
     {
       "prefix": "9O-9T*",
@@ -440,7 +611,15 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "414"
+      "dxccCode": "414",
+      "callPrefixes": [
+        "9O",
+        "9P",
+        "9Q",
+        "9R",
+        "9S",
+        "9T"
+      ]
     },
     {
       "prefix": "9U9",
@@ -448,7 +627,10 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "404"
+      "dxccCode": "404",
+      "callPrefixes": [
+        "9U"
+      ]
     },
     {
       "prefix": "9V10*",
@@ -456,7 +638,10 @@
       "continent": "AS",
       "ituZone": "54",
       "cqZone": "28",
-      "dxccCode": "381"
+      "dxccCode": "381",
+      "callPrefixes": [
+        "9V"
+      ]
     },
     {
       "prefix": "9X9",
@@ -464,7 +649,10 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "454"
+      "dxccCode": "454",
+      "callPrefixes": [
+        "9X"
+      ]
     },
     {
       "prefix": "9Y-9Z#*",
@@ -472,7 +660,11 @@
       "continent": "SA",
       "ituZone": "11",
       "cqZone": "09",
-      "dxccCode": "090"
+      "dxccCode": "090",
+      "callPrefixes": [
+        "9Y",
+        "9Z"
+      ]
     },
     {
       "prefix": "A2, 8O*",
@@ -480,7 +672,11 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "402"
+      "dxccCode": "402",
+      "callPrefixes": [
+        "A2",
+        "8O"
+      ]
     },
     {
       "prefix": "A3",
@@ -488,7 +684,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "160"
+      "dxccCode": "160",
+      "callPrefixes": [
+        "A3"
+      ]
     },
     {
       "prefix": "A4*",
@@ -496,7 +695,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "370"
+      "dxccCode": "370",
+      "callPrefixes": [
+        "A4"
+      ]
     },
     {
       "prefix": "A5",
@@ -504,7 +706,10 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "306"
+      "dxccCode": "306",
+      "callPrefixes": [
+        "A5"
+      ]
     },
     {
       "prefix": "A6",
@@ -512,7 +717,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "391"
+      "dxccCode": "391",
+      "callPrefixes": [
+        "A6"
+      ]
     },
     {
       "prefix": "A7*",
@@ -520,7 +728,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "376"
+      "dxccCode": "376",
+      "callPrefixes": [
+        "A7"
+      ]
     },
     {
       "prefix": "A9*",
@@ -528,7 +739,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "304"
+      "dxccCode": "304",
+      "callPrefixes": [
+        "A9"
+      ]
     },
     {
       "prefix": "AP-AS*",
@@ -536,7 +750,13 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "21",
-      "dxccCode": "372"
+      "dxccCode": "372",
+      "callPrefixes": [
+        "AP",
+        "AQ",
+        "AR",
+        "AS"
+      ]
     },
     {
       "prefix": "B*",
@@ -544,7 +764,10 @@
       "continent": "AS",
       "ituZone": "(A)",
       "cqZone": "23,24",
-      "dxccCode": "318"
+      "dxccCode": "318",
+      "callPrefixes": [
+        "B"
+      ]
     },
     {
       "prefix": "BS711",
@@ -552,7 +775,10 @@
       "continent": "AS",
       "ituZone": "50",
       "cqZone": "27",
-      "dxccCode": "506"
+      "dxccCode": "506",
+      "callPrefixes": [
+        "BS7"
+      ]
     },
     {
       "prefix": "BU-BX*",
@@ -560,7 +786,13 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "24",
-      "dxccCode": "386"
+      "dxccCode": "386",
+      "callPrefixes": [
+        "BU",
+        "BV",
+        "BW",
+        "BX"
+      ]
     },
     {
       "prefix": "BV9P12",
@@ -568,7 +800,10 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "24",
-      "dxccCode": "505"
+      "dxccCode": "505",
+      "callPrefixes": [
+        "BV9P"
+      ]
     },
     {
       "prefix": "C2",
@@ -576,7 +811,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "157"
+      "dxccCode": "157",
+      "callPrefixes": [
+        "C2"
+      ]
     },
     {
       "prefix": "C3*",
@@ -584,7 +822,10 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "203"
+      "dxccCode": "203",
+      "callPrefixes": [
+        "C3"
+      ]
     },
     {
       "prefix": "C5#",
@@ -592,7 +833,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "422"
+      "dxccCode": "422",
+      "callPrefixes": [
+        "C5"
+      ]
     },
     {
       "prefix": "C6",
@@ -600,7 +844,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "060"
+      "dxccCode": "060",
+      "callPrefixes": [
+        "C6"
+      ]
     },
     {
       "prefix": "C8-9*",
@@ -608,7 +855,11 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "37",
-      "dxccCode": "181"
+      "dxccCode": "181",
+      "callPrefixes": [
+        "C8",
+        "C9"
+      ]
     },
     {
       "prefix": "CA-CE#*",
@@ -616,7 +867,14 @@
       "continent": "SA",
       "ituZone": "14,16",
       "cqZone": "12",
-      "dxccCode": "112"
+      "dxccCode": "112",
+      "callPrefixes": [
+        "CA",
+        "CB",
+        "CC",
+        "CD",
+        "CE"
+      ]
     },
     {
       "prefix": "CE0#*",
@@ -624,7 +882,8 @@
       "continent": "SA",
       "ituZone": "63",
       "cqZone": "12",
-      "dxccCode": "047"
+      "dxccCode": "047",
+      "callPrefixes": []
     },
     {
       "prefix": "CE0#*",
@@ -632,7 +891,8 @@
       "continent": "SA",
       "ituZone": "14",
       "cqZone": "12",
-      "dxccCode": "125"
+      "dxccCode": "125",
+      "callPrefixes": []
     },
     {
       "prefix": "CE0#*",
@@ -640,7 +900,8 @@
       "continent": "SA",
       "ituZone": "14",
       "cqZone": "12",
-      "dxccCode": "217"
+      "dxccCode": "217",
+      "callPrefixes": []
     },
     {
       "prefix": "CE9/KC4^*",
@@ -648,7 +909,11 @@
       "continent": "AN",
       "ituZone": "(B)",
       "cqZone": "(C)",
-      "dxccCode": "013"
+      "dxccCode": "013",
+      "callPrefixes": [
+        "CE9",
+        "KC4"
+      ]
     },
     {
       "prefix": "CL-CM, CO#*",
@@ -656,7 +921,12 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "070"
+      "dxccCode": "070",
+      "callPrefixes": [
+        "CL",
+        "CM",
+        "CO"
+      ]
     },
     {
       "prefix": "CN",
@@ -664,7 +934,10 @@
       "continent": "AF",
       "ituZone": "37",
       "cqZone": "33",
-      "dxccCode": "446"
+      "dxccCode": "446",
+      "callPrefixes": [
+        "CN"
+      ]
     },
     {
       "prefix": "CP#*",
@@ -672,7 +945,10 @@
       "continent": "SA",
       "ituZone": "12,14",
       "cqZone": "10",
-      "dxccCode": "104"
+      "dxccCode": "104",
+      "callPrefixes": [
+        "CP"
+      ]
     },
     {
       "prefix": "CQ-CU*",
@@ -680,7 +956,13 @@
       "continent": "EU",
       "ituZone": "37",
       "cqZone": "14",
-      "dxccCode": "272"
+      "dxccCode": "272",
+      "callPrefixes": [
+        "CQ",
+        "CR",
+        "CS",
+        "CT"
+      ]
     },
     {
       "prefix": "CT3*",
@@ -688,7 +970,10 @@
       "continent": "AF",
       "ituZone": "36",
       "cqZone": "33",
-      "dxccCode": "256"
+      "dxccCode": "256",
+      "callPrefixes": [
+        "CT3"
+      ]
     },
     {
       "prefix": "CU*",
@@ -696,7 +981,8 @@
       "continent": "EU",
       "ituZone": "36",
       "cqZone": "14",
-      "dxccCode": "149"
+      "dxccCode": "149",
+      "callPrefixes": []
     },
     {
       "prefix": "CV-CX#*",
@@ -704,7 +990,12 @@
       "continent": "SA",
       "ituZone": "14",
       "cqZone": "13",
-      "dxccCode": "144"
+      "dxccCode": "144",
+      "callPrefixes": [
+        "CV",
+        "CW",
+        "CX"
+      ]
     },
     {
       "prefix": "CY0*",
@@ -712,7 +1003,10 @@
       "continent": "NA",
       "ituZone": "09",
       "cqZone": "05",
-      "dxccCode": "211"
+      "dxccCode": "211",
+      "callPrefixes": [
+        "CY0"
+      ]
     },
     {
       "prefix": "CY9*",
@@ -720,7 +1014,10 @@
       "continent": "NA",
       "ituZone": "09",
       "cqZone": "05",
-      "dxccCode": "252"
+      "dxccCode": "252",
+      "callPrefixes": [
+        "CY9"
+      ]
     },
     {
       "prefix": "D2-3",
@@ -728,7 +1025,11 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "401"
+      "dxccCode": "401",
+      "callPrefixes": [
+        "D2",
+        "D3"
+      ]
     },
     {
       "prefix": "D4",
@@ -736,7 +1037,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "409"
+      "dxccCode": "409",
+      "callPrefixes": [
+        "D4"
+      ]
     },
     {
       "prefix": "D6*#13",
@@ -744,7 +1048,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "411"
+      "dxccCode": "411",
+      "callPrefixes": [
+        "D6"
+      ]
     },
     {
       "prefix": "DA-DR14*",
@@ -752,7 +1059,27 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "14",
-      "dxccCode": "230"
+      "dxccCode": "230",
+      "callPrefixes": [
+        "DA",
+        "DB",
+        "DC",
+        "DD",
+        "DE",
+        "DF",
+        "DG",
+        "DH",
+        "DI",
+        "DJ",
+        "DK",
+        "DL",
+        "DM",
+        "DN",
+        "DO",
+        "DP",
+        "DQ",
+        "DR"
+      ]
     },
     {
       "prefix": "DU-DZ,4D-4I#*",
@@ -760,7 +1087,21 @@
       "continent": "OC",
       "ituZone": "50",
       "cqZone": "27",
-      "dxccCode": "375"
+      "dxccCode": "375",
+      "callPrefixes": [
+        "DU",
+        "DV",
+        "DW",
+        "DX",
+        "DY",
+        "DZ",
+        "4D",
+        "4E",
+        "4F",
+        "4G",
+        "4H",
+        "4I"
+      ]
     },
     {
       "prefix": "E315",
@@ -768,7 +1109,10 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "051"
+      "dxccCode": "051",
+      "callPrefixes": [
+        "E3"
+      ]
     },
     {
       "prefix": "E443",
@@ -776,7 +1120,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "510"
+      "dxccCode": "510",
+      "callPrefixes": [
+        "E4"
+      ]
     },
     {
       "prefix": "E5",
@@ -784,7 +1131,8 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "191"
+      "dxccCode": "191",
+      "callPrefixes": []
     },
     {
       "prefix": "E5",
@@ -792,7 +1140,8 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "234"
+      "dxccCode": "234",
+      "callPrefixes": []
     },
     {
       "prefix": "E6*",
@@ -800,7 +1149,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "188"
+      "dxccCode": "188",
+      "callPrefixes": [
+        "E6"
+      ]
     },
     {
       "prefix": "E729#*",
@@ -808,7 +1160,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "501"
+      "dxccCode": "501",
+      "callPrefixes": [
+        "E7"
+      ]
     },
     {
       "prefix": "EA-EH*",
@@ -816,7 +1171,17 @@
       "continent": "EU",
       "ituZone": "37",
       "cqZone": "14",
-      "dxccCode": "281"
+      "dxccCode": "281",
+      "callPrefixes": [
+        "EA",
+        "EB",
+        "EC",
+        "ED",
+        "EE",
+        "EF",
+        "EG",
+        "EH"
+      ]
     },
     {
       "prefix": "EA6-EH6*",
@@ -824,7 +1189,17 @@
       "continent": "EU",
       "ituZone": "37",
       "cqZone": "14",
-      "dxccCode": "021"
+      "dxccCode": "021",
+      "callPrefixes": [
+        "EA6",
+        "EB6",
+        "EC6",
+        "ED6",
+        "EE6",
+        "EF6",
+        "EG6",
+        "EH6"
+      ]
     },
     {
       "prefix": "EA8-EH8*",
@@ -832,7 +1207,17 @@
       "continent": "AF",
       "ituZone": "36",
       "cqZone": "33",
-      "dxccCode": "029"
+      "dxccCode": "029",
+      "callPrefixes": [
+        "EA8",
+        "EB8",
+        "EC8",
+        "ED8",
+        "EE8",
+        "EF8",
+        "EG8",
+        "EH8"
+      ]
     },
     {
       "prefix": "EA9-EH9*",
@@ -840,7 +1225,17 @@
       "continent": "AF",
       "ituZone": "37",
       "cqZone": "33",
-      "dxccCode": "032"
+      "dxccCode": "032",
+      "callPrefixes": [
+        "EA9",
+        "EB9",
+        "EC9",
+        "ED9",
+        "EE9",
+        "EF9",
+        "EG9",
+        "EH9"
+      ]
     },
     {
       "prefix": "EI-EJ*",
@@ -848,7 +1243,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "245"
+      "dxccCode": "245",
+      "callPrefixes": [
+        "EI",
+        "EJ"
+      ]
     },
     {
       "prefix": "EK*",
@@ -856,7 +1255,10 @@
       "continent": "AS",
       "ituZone": "29",
       "cqZone": "21",
-      "dxccCode": "014"
+      "dxccCode": "014",
+      "callPrefixes": [
+        "EK"
+      ]
     },
     {
       "prefix": "EL#*",
@@ -864,7 +1266,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "434"
+      "dxccCode": "434",
+      "callPrefixes": [
+        "EL"
+      ]
     },
     {
       "prefix": "EP-EQ*",
@@ -872,7 +1277,11 @@
       "continent": "AS",
       "ituZone": "40",
       "cqZone": "21",
-      "dxccCode": "330"
+      "dxccCode": "330",
+      "callPrefixes": [
+        "EP",
+        "EQ"
+      ]
     },
     {
       "prefix": "ER*",
@@ -880,7 +1289,10 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "16",
-      "dxccCode": "179"
+      "dxccCode": "179",
+      "callPrefixes": [
+        "ER"
+      ]
     },
     {
       "prefix": "ES*",
@@ -888,7 +1300,10 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "15",
-      "dxccCode": "052"
+      "dxccCode": "052",
+      "callPrefixes": [
+        "ES"
+      ]
     },
     {
       "prefix": "ET*",
@@ -896,7 +1311,10 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "053"
+      "dxccCode": "053",
+      "callPrefixes": [
+        "ET"
+      ]
     },
     {
       "prefix": "EU-EW*",
@@ -904,7 +1322,12 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "16",
-      "dxccCode": "027"
+      "dxccCode": "027",
+      "callPrefixes": [
+        "EU",
+        "EV",
+        "EW"
+      ]
     },
     {
       "prefix": "EX*",
@@ -912,7 +1335,10 @@
       "continent": "AS",
       "ituZone": "30,31",
       "cqZone": "17",
-      "dxccCode": "135"
+      "dxccCode": "135",
+      "callPrefixes": [
+        "EX"
+      ]
     },
     {
       "prefix": "EY*",
@@ -920,7 +1346,10 @@
       "continent": "AS",
       "ituZone": "30",
       "cqZone": "17",
-      "dxccCode": "262"
+      "dxccCode": "262",
+      "callPrefixes": [
+        "EY"
+      ]
     },
     {
       "prefix": "EZ*",
@@ -928,7 +1357,10 @@
       "continent": "AS",
       "ituZone": "30",
       "cqZone": "17",
-      "dxccCode": "280"
+      "dxccCode": "280",
+      "callPrefixes": [
+        "EZ"
+      ]
     },
     {
       "prefix": "F*",
@@ -936,7 +1368,10 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "227"
+      "dxccCode": "227",
+      "callPrefixes": [
+        "F"
+      ]
     },
     {
       "prefix": "FG, TO*",
@@ -944,7 +1379,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "079"
+      "dxccCode": "079",
+      "callPrefixes": [
+        "FG"
+      ]
     },
     {
       "prefix": "FH, TO13*",
@@ -952,7 +1390,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "169"
+      "dxccCode": "169",
+      "callPrefixes": [
+        "FH"
+      ]
     },
     {
       "prefix": "FJ, TO49*",
@@ -960,7 +1401,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "516"
+      "dxccCode": "516",
+      "callPrefixes": [
+        "FJ"
+      ]
     },
     {
       "prefix": "FK, TX*",
@@ -968,7 +1412,8 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "32",
-      "dxccCode": "162"
+      "dxccCode": "162",
+      "callPrefixes": []
     },
     {
       "prefix": "FK, TX45",
@@ -976,7 +1421,8 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "30",
-      "dxccCode": "512"
+      "dxccCode": "512",
+      "callPrefixes": []
     },
     {
       "prefix": "FM, TO*",
@@ -984,7 +1430,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "084"
+      "dxccCode": "084",
+      "callPrefixes": [
+        "FM"
+      ]
     },
     {
       "prefix": "FO, TX16*",
@@ -992,7 +1441,8 @@
       "continent": "OC",
       "ituZone": "63",
       "cqZone": "32",
-      "dxccCode": "508"
+      "dxccCode": "508",
+      "callPrefixes": []
     },
     {
       "prefix": "FO, TX*",
@@ -1000,7 +1450,8 @@
       "continent": "NA",
       "ituZone": "10",
       "cqZone": "07",
-      "dxccCode": "036"
+      "dxccCode": "036",
+      "callPrefixes": []
     },
     {
       "prefix": "FO, TX*",
@@ -1008,7 +1459,8 @@
       "continent": "OC",
       "ituZone": "63",
       "cqZone": "32",
-      "dxccCode": "175"
+      "dxccCode": "175",
+      "callPrefixes": []
     },
     {
       "prefix": "FO, TX16*",
@@ -1016,7 +1468,8 @@
       "continent": "OC",
       "ituZone": "63",
       "cqZone": "31",
-      "dxccCode": "509"
+      "dxccCode": "509",
+      "callPrefixes": []
     },
     {
       "prefix": "FP*",
@@ -1024,7 +1477,10 @@
       "continent": "NA",
       "ituZone": "09",
       "cqZone": "05",
-      "dxccCode": "277"
+      "dxccCode": "277",
+      "callPrefixes": [
+        "FP"
+      ]
     },
     {
       "prefix": "FR, TO*",
@@ -1032,7 +1488,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "453"
+      "dxccCode": "453",
+      "callPrefixes": [
+        "FR"
+      ]
     },
     {
       "prefix": "FT/G, TO17*",
@@ -1040,7 +1499,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "099"
+      "dxccCode": "099",
+      "callPrefixes": [
+        "FT/G"
+      ]
     },
     {
       "prefix": "FT/J,E, TO17*",
@@ -1048,7 +1510,11 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "124"
+      "dxccCode": "124",
+      "callPrefixes": [
+        "FT/J",
+        "FT/E"
+      ]
     },
     {
       "prefix": "FT/T, TO*",
@@ -1056,7 +1522,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "276"
+      "dxccCode": "276",
+      "callPrefixes": [
+        "FT/T"
+      ]
     },
     {
       "prefix": "FS, TO*",
@@ -1064,7 +1533,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "213"
+      "dxccCode": "213",
+      "callPrefixes": [
+        "FS"
+      ]
     },
     {
       "prefix": "FT/W*",
@@ -1072,7 +1544,10 @@
       "continent": "AF",
       "ituZone": "68",
       "cqZone": "39",
-      "dxccCode": "041"
+      "dxccCode": "041",
+      "callPrefixes": [
+        "FT/W"
+      ]
     },
     {
       "prefix": "FT/X*",
@@ -1080,7 +1555,10 @@
       "continent": "AF",
       "ituZone": "68",
       "cqZone": "39",
-      "dxccCode": "131"
+      "dxccCode": "131",
+      "callPrefixes": [
+        "FT/X"
+      ]
     },
     {
       "prefix": "FT/Z*",
@@ -1088,7 +1566,10 @@
       "continent": "AF",
       "ituZone": "68",
       "cqZone": "39",
-      "dxccCode": "010"
+      "dxccCode": "010",
+      "callPrefixes": [
+        "FT/Z"
+      ]
     },
     {
       "prefix": "FW*",
@@ -1096,7 +1577,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "298"
+      "dxccCode": "298",
+      "callPrefixes": [
+        "FW"
+      ]
     },
     {
       "prefix": "FY*",
@@ -1104,7 +1588,10 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "063"
+      "dxccCode": "063",
+      "callPrefixes": [
+        "FY"
+      ]
     },
     {
       "prefix": "G, GX, M#*",
@@ -1112,7 +1599,12 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "223"
+      "dxccCode": "223",
+      "callPrefixes": [
+        "G",
+        "GX",
+        "M"
+      ]
     },
     {
       "prefix": "GD, GT*",
@@ -1120,7 +1612,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "114"
+      "dxccCode": "114",
+      "callPrefixes": [
+        "GD",
+        "GT"
+      ]
     },
     {
       "prefix": "GI, GN*",
@@ -1128,7 +1624,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "265"
+      "dxccCode": "265",
+      "callPrefixes": [
+        "GI",
+        "GN"
+      ]
     },
     {
       "prefix": "GJ, GH*",
@@ -1136,7 +1636,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "122"
+      "dxccCode": "122",
+      "callPrefixes": [
+        "GJ",
+        "GH"
+      ]
     },
     {
       "prefix": "GM, GS*",
@@ -1144,7 +1648,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "279"
+      "dxccCode": "279",
+      "callPrefixes": [
+        "GM",
+        "GS"
+      ]
     },
     {
       "prefix": "GU, GP*",
@@ -1152,7 +1660,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "106"
+      "dxccCode": "106",
+      "callPrefixes": [
+        "GU",
+        "GP"
+      ]
     },
     {
       "prefix": "GW, GC*",
@@ -1160,7 +1672,11 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "294"
+      "dxccCode": "294",
+      "callPrefixes": [
+        "GW",
+        "GC"
+      ]
     },
     {
       "prefix": "H4*",
@@ -1168,7 +1684,10 @@
       "continent": "OC",
       "ituZone": "51",
       "cqZone": "28",
-      "dxccCode": "185"
+      "dxccCode": "185",
+      "callPrefixes": [
+        "H4"
+      ]
     },
     {
       "prefix": "H4018*",
@@ -1176,7 +1695,10 @@
       "continent": "OC",
       "ituZone": "51",
       "cqZone": "32",
-      "dxccCode": "507"
+      "dxccCode": "507",
+      "callPrefixes": [
+        "H40"
+      ]
     },
     {
       "prefix": "HA, HG*",
@@ -1184,7 +1706,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "239"
+      "dxccCode": "239",
+      "callPrefixes": [
+        "HA",
+        "HG"
+      ]
     },
     {
       "prefix": "HB*",
@@ -1192,7 +1718,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "14",
-      "dxccCode": "287"
+      "dxccCode": "287",
+      "callPrefixes": [
+        "HB"
+      ]
     },
     {
       "prefix": "HB0",
@@ -1200,7 +1729,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "14",
-      "dxccCode": "251"
+      "dxccCode": "251",
+      "callPrefixes": [
+        "HB0"
+      ]
     },
     {
       "prefix": "HC-HD#*",
@@ -1208,7 +1740,11 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "10",
-      "dxccCode": "120"
+      "dxccCode": "120",
+      "callPrefixes": [
+        "HC",
+        "HD"
+      ]
     },
     {
       "prefix": "HC8-HD8#*",
@@ -1216,7 +1752,11 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "10",
-      "dxccCode": "071"
+      "dxccCode": "071",
+      "callPrefixes": [
+        "HC8",
+        "HD8"
+      ]
     },
     {
       "prefix": "HH#",
@@ -1224,7 +1764,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "078"
+      "dxccCode": "078",
+      "callPrefixes": [
+        "HH"
+      ]
     },
     {
       "prefix": "HI#*",
@@ -1232,7 +1775,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "072"
+      "dxccCode": "072",
+      "callPrefixes": [
+        "HI"
+      ]
     },
     {
       "prefix": "HJ-HK, 5J-5K#*",
@@ -1240,7 +1786,13 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "116"
+      "dxccCode": "116",
+      "callPrefixes": [
+        "HJ",
+        "HK",
+        "5J",
+        "5K"
+      ]
     },
     {
       "prefix": "HK0#*",
@@ -1248,7 +1800,8 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "161"
+      "dxccCode": "161",
+      "callPrefixes": []
     },
     {
       "prefix": "HK0#*",
@@ -1256,7 +1809,8 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "216"
+      "dxccCode": "216",
+      "callPrefixes": []
     },
     {
       "prefix": "HL, 6K-6N*",
@@ -1264,7 +1818,14 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "25",
-      "dxccCode": "137"
+      "dxccCode": "137",
+      "callPrefixes": [
+        "HL",
+        "6K",
+        "6L",
+        "6M",
+        "6N"
+      ]
     },
     {
       "prefix": "HO-HP#*",
@@ -1272,7 +1833,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "088"
+      "dxccCode": "088",
+      "callPrefixes": [
+        "HO",
+        "HP"
+      ]
     },
     {
       "prefix": "HQ-HR#*",
@@ -1280,7 +1845,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "080"
+      "dxccCode": "080",
+      "callPrefixes": [
+        "HQ",
+        "HR"
+      ]
     },
     {
       "prefix": "HS, E2*",
@@ -1288,7 +1857,11 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "387"
+      "dxccCode": "387",
+      "callPrefixes": [
+        "HS",
+        "E2"
+      ]
     },
     {
       "prefix": "HV",
@@ -1296,7 +1869,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "295"
+      "dxccCode": "295",
+      "callPrefixes": [
+        "HV"
+      ]
     },
     {
       "prefix": "HZ*",
@@ -1304,7 +1880,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "378"
+      "dxccCode": "378",
+      "callPrefixes": [
+        "HZ"
+      ]
     },
     {
       "prefix": "I*",
@@ -1312,7 +1891,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15,33",
-      "dxccCode": "248"
+      "dxccCode": "248",
+      "callPrefixes": [
+        "I"
+      ]
     },
     {
       "prefix": "IS0, IM0*",
@@ -1320,7 +1902,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "225"
+      "dxccCode": "225",
+      "callPrefixes": [
+        "IS0",
+        "IM0"
+      ]
     },
     {
       "prefix": "J2*",
@@ -1328,7 +1914,10 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "382"
+      "dxccCode": "382",
+      "callPrefixes": [
+        "J2"
+      ]
     },
     {
       "prefix": "J3#*",
@@ -1336,7 +1925,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "077"
+      "dxccCode": "077",
+      "callPrefixes": [
+        "J3"
+      ]
     },
     {
       "prefix": "J5",
@@ -1344,7 +1936,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "109"
+      "dxccCode": "109",
+      "callPrefixes": [
+        "J5"
+      ]
     },
     {
       "prefix": "J6#*",
@@ -1352,7 +1947,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "097"
+      "dxccCode": "097",
+      "callPrefixes": [
+        "J6"
+      ]
     },
     {
       "prefix": "J7#*",
@@ -1360,7 +1958,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "095"
+      "dxccCode": "095",
+      "callPrefixes": [
+        "J7"
+      ]
     },
     {
       "prefix": "J8#",
@@ -1368,7 +1969,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "098"
+      "dxccCode": "098",
+      "callPrefixes": [
+        "J8"
+      ]
     },
     {
       "prefix": "JA-JS, 7J-7N*",
@@ -1376,7 +1980,33 @@
       "continent": "AS",
       "ituZone": "45",
       "cqZone": "25",
-      "dxccCode": "339"
+      "dxccCode": "339",
+      "callPrefixes": [
+        "JA",
+        "JB",
+        "JC",
+        "JD",
+        "JE",
+        "JF",
+        "JG",
+        "JH",
+        "JI",
+        "JJ",
+        "JK",
+        "JL",
+        "JM",
+        "JN",
+        "JO",
+        "JP",
+        "JQ",
+        "JR",
+        "JS",
+        "7J",
+        "7K",
+        "7L",
+        "7M",
+        "7N"
+      ]
     },
     {
       "prefix": "JD119*",
@@ -1384,7 +2014,8 @@
       "continent": "OC",
       "ituZone": "90",
       "cqZone": "27",
-      "dxccCode": "177"
+      "dxccCode": "177",
+      "callPrefixes": []
     },
     {
       "prefix": "JD120*",
@@ -1392,7 +2023,8 @@
       "continent": "AS",
       "ituZone": "45",
       "cqZone": "27",
-      "dxccCode": "192"
+      "dxccCode": "192",
+      "callPrefixes": []
     },
     {
       "prefix": "JT-JV*",
@@ -1400,7 +2032,12 @@
       "continent": "AS",
       "ituZone": "32,33",
       "cqZone": "23",
-      "dxccCode": "363"
+      "dxccCode": "363",
+      "callPrefixes": [
+        "JT",
+        "JU",
+        "JV"
+      ]
     },
     {
       "prefix": "JW*",
@@ -1408,7 +2045,10 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "40",
-      "dxccCode": "259"
+      "dxccCode": "259",
+      "callPrefixes": [
+        "JW"
+      ]
     },
     {
       "prefix": "JX*",
@@ -1416,7 +2056,10 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "40",
-      "dxccCode": "118"
+      "dxccCode": "118",
+      "callPrefixes": [
+        "JX"
+      ]
     },
     {
       "prefix": "JY#*",
@@ -1424,7 +2067,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "342"
+      "dxccCode": "342",
+      "callPrefixes": [
+        "JY"
+      ]
     },
     {
       "prefix": "K,W,N, AA-AK#",
@@ -1432,7 +2078,23 @@
       "continent": "NA",
       "ituZone": "6,7,8",
       "cqZone": "3,4,5",
-      "dxccCode": "291"
+      "dxccCode": "291",
+      "callPrefixes": [
+        "K",
+        "W",
+        "N",
+        "AA",
+        "AB",
+        "AC",
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AH",
+        "AI",
+        "AJ",
+        "AK"
+      ]
     },
     {
       "prefix": "KG4#",
@@ -1440,7 +2102,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "105"
+      "dxccCode": "105",
+      "callPrefixes": [
+        "KG4"
+      ]
     },
     {
       "prefix": "KH0#",
@@ -1448,7 +2113,10 @@
       "continent": "OC",
       "ituZone": "64",
       "cqZone": "27",
-      "dxccCode": "166"
+      "dxccCode": "166",
+      "callPrefixes": [
+        "KH0"
+      ]
     },
     {
       "prefix": "KH1#",
@@ -1456,7 +2124,10 @@
       "continent": "OC",
       "ituZone": "61",
       "cqZone": "31",
-      "dxccCode": "020"
+      "dxccCode": "020",
+      "callPrefixes": [
+        "KH1"
+      ]
     },
     {
       "prefix": "KH2#*",
@@ -1464,7 +2135,10 @@
       "continent": "OC",
       "ituZone": "64",
       "cqZone": "27",
-      "dxccCode": "103"
+      "dxccCode": "103",
+      "callPrefixes": [
+        "KH2"
+      ]
     },
     {
       "prefix": "KH3#*",
@@ -1472,7 +2146,10 @@
       "continent": "OC",
       "ituZone": "61",
       "cqZone": "31",
-      "dxccCode": "123"
+      "dxccCode": "123",
+      "callPrefixes": [
+        "KH3"
+      ]
     },
     {
       "prefix": "KH4#",
@@ -1480,7 +2157,10 @@
       "continent": "OC",
       "ituZone": "61",
       "cqZone": "31",
-      "dxccCode": "174"
+      "dxccCode": "174",
+      "callPrefixes": [
+        "KH4"
+      ]
     },
     {
       "prefix": "KH5#",
@@ -1488,7 +2168,10 @@
       "continent": "OC",
       "ituZone": "61,62",
       "cqZone": "31",
-      "dxccCode": "197"
+      "dxccCode": "197",
+      "callPrefixes": [
+        "KH5"
+      ]
     },
     {
       "prefix": "KH6,7#*",
@@ -1496,7 +2179,11 @@
       "continent": "OC",
       "ituZone": "61",
       "cqZone": "31",
-      "dxccCode": "110"
+      "dxccCode": "110",
+      "callPrefixes": [
+        "KH6",
+        "KH7"
+      ]
     },
     {
       "prefix": "KH7K#",
@@ -1504,7 +2191,10 @@
       "continent": "OC",
       "ituZone": "61",
       "cqZone": "31",
-      "dxccCode": "138"
+      "dxccCode": "138",
+      "callPrefixes": [
+        "KH7K"
+      ]
     },
     {
       "prefix": "KH8#*",
@@ -1512,7 +2202,8 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "009"
+      "dxccCode": "009",
+      "callPrefixes": []
     },
     {
       "prefix": "KH848#*",
@@ -1520,7 +2211,8 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "32",
-      "dxccCode": "515"
+      "dxccCode": "515",
+      "callPrefixes": []
     },
     {
       "prefix": "KH9#",
@@ -1528,7 +2220,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "297"
+      "dxccCode": "297",
+      "callPrefixes": [
+        "KH9"
+      ]
     },
     {
       "prefix": "KL,AL,NL, WL#*",
@@ -1536,7 +2231,13 @@
       "continent": "NA",
       "ituZone": "1,2",
       "cqZone": "1",
-      "dxccCode": "006"
+      "dxccCode": "006",
+      "callPrefixes": [
+        "KL",
+        "AL",
+        "NL",
+        "WL"
+      ]
     },
     {
       "prefix": "KP1#",
@@ -1544,7 +2245,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "182"
+      "dxccCode": "182",
+      "callPrefixes": [
+        "KP1"
+      ]
     },
     {
       "prefix": "KP2#*",
@@ -1552,7 +2256,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "285"
+      "dxccCode": "285",
+      "callPrefixes": [
+        "KP2"
+      ]
     },
     {
       "prefix": "KP3,4#*",
@@ -1560,7 +2267,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "202"
+      "dxccCode": "202",
+      "callPrefixes": [
+        "KP3",
+        "KP4"
+      ]
     },
     {
       "prefix": "KP522#",
@@ -1568,7 +2279,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "043"
+      "dxccCode": "043",
+      "callPrefixes": [
+        "KP5"
+      ]
     },
     {
       "prefix": "LA-LN*",
@@ -1576,7 +2290,23 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "14",
-      "dxccCode": "266"
+      "dxccCode": "266",
+      "callPrefixes": [
+        "LA",
+        "LB",
+        "LC",
+        "LD",
+        "LE",
+        "LF",
+        "LG",
+        "LH",
+        "LI",
+        "LJ",
+        "LK",
+        "LL",
+        "LM",
+        "LN"
+      ]
     },
     {
       "prefix": "LO-LW#*",
@@ -1584,7 +2314,18 @@
       "continent": "SA",
       "ituZone": "14,16",
       "cqZone": "13",
-      "dxccCode": "100"
+      "dxccCode": "100",
+      "callPrefixes": [
+        "LO",
+        "LP",
+        "LQ",
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LW"
+      ]
     },
     {
       "prefix": "LX*",
@@ -1592,7 +2333,10 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "254"
+      "dxccCode": "254",
+      "callPrefixes": [
+        "LX"
+      ]
     },
     {
       "prefix": "LY*",
@@ -1600,7 +2344,10 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "15",
-      "dxccCode": "146"
+      "dxccCode": "146",
+      "callPrefixes": [
+        "LY"
+      ]
     },
     {
       "prefix": "LZ*",
@@ -1608,7 +2355,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "212"
+      "dxccCode": "212",
+      "callPrefixes": [
+        "LZ"
+      ]
     },
     {
       "prefix": "OA-OC#*",
@@ -1616,7 +2366,12 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "10",
-      "dxccCode": "136"
+      "dxccCode": "136",
+      "callPrefixes": [
+        "OA",
+        "OB",
+        "OC"
+      ]
     },
     {
       "prefix": "OD*",
@@ -1624,7 +2379,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "354"
+      "dxccCode": "354",
+      "callPrefixes": [
+        "OD"
+      ]
     },
     {
       "prefix": "OE*",
@@ -1632,7 +2390,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "206"
+      "dxccCode": "206",
+      "callPrefixes": [
+        "OE"
+      ]
     },
     {
       "prefix": "OF-OI*",
@@ -1640,7 +2401,13 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "15",
-      "dxccCode": "224"
+      "dxccCode": "224",
+      "callPrefixes": [
+        "OF",
+        "OG",
+        "OH",
+        "OI"
+      ]
     },
     {
       "prefix": "OH0*",
@@ -1648,7 +2415,10 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "15",
-      "dxccCode": "005"
+      "dxccCode": "005",
+      "callPrefixes": [
+        "OH0"
+      ]
     },
     {
       "prefix": "OJ0*",
@@ -1656,7 +2426,10 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "15",
-      "dxccCode": "167"
+      "dxccCode": "167",
+      "callPrefixes": [
+        "OJ0"
+      ]
     },
     {
       "prefix": "OK-OL23*",
@@ -1664,7 +2437,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "503"
+      "dxccCode": "503",
+      "callPrefixes": [
+        "OK",
+        "OL"
+      ]
     },
     {
       "prefix": "OM23*",
@@ -1672,7 +2449,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "504"
+      "dxccCode": "504",
+      "callPrefixes": [
+        "OM"
+      ]
     },
     {
       "prefix": "ON-OT*",
@@ -1680,7 +2460,16 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "209"
+      "dxccCode": "209",
+      "callPrefixes": [
+        "ON",
+        "OO",
+        "OP",
+        "OQ",
+        "OR",
+        "OS",
+        "OT"
+      ]
     },
     {
       "prefix": "OU-OW, OZ*",
@@ -1688,7 +2477,13 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "14",
-      "dxccCode": "221"
+      "dxccCode": "221",
+      "callPrefixes": [
+        "OU",
+        "OV",
+        "OW",
+        "OZ"
+      ]
     },
     {
       "prefix": "OX*",
@@ -1696,7 +2491,10 @@
       "continent": "NA",
       "ituZone": "5,75",
       "cqZone": "40",
-      "dxccCode": "237"
+      "dxccCode": "237",
+      "callPrefixes": [
+        "OX"
+      ]
     },
     {
       "prefix": "OY*",
@@ -1704,7 +2502,10 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "14",
-      "dxccCode": "222"
+      "dxccCode": "222",
+      "callPrefixes": [
+        "OY"
+      ]
     },
     {
       "prefix": "P224",
@@ -1712,7 +2513,10 @@
       "continent": "OC",
       "ituZone": "51",
       "cqZone": "28",
-      "dxccCode": "163"
+      "dxccCode": "163",
+      "callPrefixes": [
+        "P2"
+      ]
     },
     {
       "prefix": "P425*",
@@ -1720,7 +2524,10 @@
       "continent": "SA",
       "ituZone": "11",
       "cqZone": "09",
-      "dxccCode": "091"
+      "dxccCode": "091",
+      "callPrefixes": [
+        "P4"
+      ]
     },
     {
       "prefix": "P526",
@@ -1728,7 +2535,10 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "25",
-      "dxccCode": "344"
+      "dxccCode": "344",
+      "callPrefixes": [
+        "P5"
+      ]
     },
     {
       "prefix": "PA-PI*",
@@ -1736,7 +2546,18 @@
       "continent": "EU",
       "ituZone": "27",
       "cqZone": "14",
-      "dxccCode": "263"
+      "dxccCode": "263",
+      "callPrefixes": [
+        "PA",
+        "PB",
+        "PC",
+        "PD",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        "PI"
+      ]
     },
     {
       "prefix": "PJ250",
@@ -1744,7 +2565,10 @@
       "continent": "SA",
       "ituZone": "11",
       "cqZone": "09",
-      "dxccCode": "517"
+      "dxccCode": "517",
+      "callPrefixes": [
+        "PJ2"
+      ]
     },
     {
       "prefix": "PJ451",
@@ -1752,7 +2576,10 @@
       "continent": "SA",
       "ituZone": "11",
       "cqZone": "09",
-      "dxccCode": "520"
+      "dxccCode": "520",
+      "callPrefixes": [
+        "PJ4"
+      ]
     },
     {
       "prefix": "PJ5,652",
@@ -1760,7 +2587,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "519"
+      "dxccCode": "519",
+      "callPrefixes": [
+        "PJ5",
+        "PJ6"
+      ]
     },
     {
       "prefix": "PJ753",
@@ -1768,7 +2599,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "518"
+      "dxccCode": "518",
+      "callPrefixes": [
+        "PJ7"
+      ]
     },
     {
       "prefix": "PP-PY, ZV-ZZ#*",
@@ -1776,7 +2610,24 @@
       "continent": "SA",
       "ituZone": "(D)",
       "cqZone": "11",
-      "dxccCode": "108"
+      "dxccCode": "108",
+      "callPrefixes": [
+        "PP",
+        "PQ",
+        "PR",
+        "PS",
+        "PT",
+        "PU",
+        "PV",
+        "PW",
+        "PX",
+        "PY",
+        "ZV",
+        "ZW",
+        "ZX",
+        "ZY",
+        "ZZ"
+      ]
     },
     {
       "prefix": "PP0-PY0F#*",
@@ -1784,7 +2635,10 @@
       "continent": "SA",
       "ituZone": "13",
       "cqZone": "11",
-      "dxccCode": "056"
+      "dxccCode": "056",
+      "callPrefixes": [
+        "PY0F"
+      ]
     },
     {
       "prefix": "PP0-PY0S#*",
@@ -1792,7 +2646,10 @@
       "continent": "SA",
       "ituZone": "13",
       "cqZone": "11",
-      "dxccCode": "253"
+      "dxccCode": "253",
+      "callPrefixes": [
+        "PY0S"
+      ]
     },
     {
       "prefix": "PP0-PY0T#*",
@@ -1800,7 +2657,10 @@
       "continent": "SA",
       "ituZone": "15",
       "cqZone": "11",
-      "dxccCode": "273"
+      "dxccCode": "273",
+      "callPrefixes": [
+        "PY0T"
+      ]
     },
     {
       "prefix": "PZ",
@@ -1808,7 +2668,10 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "140"
+      "dxccCode": "140",
+      "callPrefixes": [
+        "PZ"
+      ]
     },
     {
       "prefix": "R1/F*",
@@ -1816,7 +2679,10 @@
       "continent": "EU",
       "ituZone": "75",
       "cqZone": "40",
-      "dxccCode": "061"
+      "dxccCode": "061",
+      "callPrefixes": [
+        "R1/F"
+      ]
     },
     {
       "prefix": "S01,27",
@@ -1824,7 +2690,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "33",
-      "dxccCode": "302"
+      "dxccCode": "302",
+      "callPrefixes": [
+        "S0"
+      ]
     },
     {
       "prefix": "S2*",
@@ -1832,7 +2701,10 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "305"
+      "dxccCode": "305",
+      "callPrefixes": [
+        "S2"
+      ]
     },
     {
       "prefix": "S56*",
@@ -1840,7 +2712,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "499"
+      "dxccCode": "499",
+      "callPrefixes": [
+        "S5"
+      ]
     },
     {
       "prefix": "S7",
@@ -1848,7 +2723,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "39",
-      "dxccCode": "379"
+      "dxccCode": "379",
+      "callPrefixes": [
+        "S7"
+      ]
     },
     {
       "prefix": "S9",
@@ -1856,7 +2734,10 @@
       "continent": "AF",
       "ituZone": "47",
       "cqZone": "36",
-      "dxccCode": "219"
+      "dxccCode": "219",
+      "callPrefixes": [
+        "S9"
+      ]
     },
     {
       "prefix": "SA-SM, 7S-8S*",
@@ -1864,7 +2745,24 @@
       "continent": "EU",
       "ituZone": "18",
       "cqZone": "14",
-      "dxccCode": "284"
+      "dxccCode": "284",
+      "callPrefixes": [
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SF",
+        "SG",
+        "SH",
+        "SI",
+        "SJ",
+        "SK",
+        "SL",
+        "SM",
+        "7S",
+        "8S"
+      ]
     },
     {
       "prefix": "SN-SR*",
@@ -1872,7 +2770,14 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "269"
+      "dxccCode": "269",
+      "callPrefixes": [
+        "SN",
+        "SO",
+        "SP",
+        "SQ",
+        "SR"
+      ]
     },
     {
       "prefix": "ST",
@@ -1880,7 +2785,10 @@
       "continent": "AF",
       "ituZone": "47, 48",
       "cqZone": "34",
-      "dxccCode": "466"
+      "dxccCode": "466",
+      "callPrefixes": [
+        "ST"
+      ]
     },
     {
       "prefix": "SU",
@@ -1888,7 +2796,10 @@
       "continent": "AF",
       "ituZone": "38",
       "cqZone": "34",
-      "dxccCode": "478"
+      "dxccCode": "478",
+      "callPrefixes": [
+        "SU"
+      ]
     },
     {
       "prefix": "SV-SZ, J4*",
@@ -1896,7 +2807,15 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "236"
+      "dxccCode": "236",
+      "callPrefixes": [
+        "SV",
+        "SW",
+        "SX",
+        "SY",
+        "SZ",
+        "J4"
+      ]
     },
     {
       "prefix": "SV/A*",
@@ -1904,7 +2823,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "180"
+      "dxccCode": "180",
+      "callPrefixes": [
+        "SV/A"
+      ]
     },
     {
       "prefix": "SV5, J45*",
@@ -1912,7 +2834,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "045"
+      "dxccCode": "045",
+      "callPrefixes": [
+        "SV5",
+        "J45"
+      ]
     },
     {
       "prefix": "SV9, J49*",
@@ -1920,7 +2846,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "040"
+      "dxccCode": "040",
+      "callPrefixes": [
+        "SV9",
+        "J49"
+      ]
     },
     {
       "prefix": "T228",
@@ -1928,7 +2858,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "282"
+      "dxccCode": "282",
+      "callPrefixes": [
+        "T2"
+      ]
     },
     {
       "prefix": "T30",
@@ -1936,7 +2869,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "301"
+      "dxccCode": "301",
+      "callPrefixes": [
+        "T30"
+      ]
     },
     {
       "prefix": "T31",
@@ -1944,7 +2880,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "31",
-      "dxccCode": "031"
+      "dxccCode": "031",
+      "callPrefixes": [
+        "T31"
+      ]
     },
     {
       "prefix": "T32",
@@ -1952,7 +2891,10 @@
       "continent": "OC",
       "ituZone": "61,63",
       "cqZone": "31",
-      "dxccCode": "048"
+      "dxccCode": "048",
+      "callPrefixes": [
+        "T32"
+      ]
     },
     {
       "prefix": "T33",
@@ -1960,7 +2902,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "490"
+      "dxccCode": "490",
+      "callPrefixes": [
+        "T33"
+      ]
     },
     {
       "prefix": "T5, 6O",
@@ -1968,7 +2913,11 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "37",
-      "dxccCode": "232"
+      "dxccCode": "232",
+      "callPrefixes": [
+        "T5",
+        "6O"
+      ]
     },
     {
       "prefix": "T7*",
@@ -1976,7 +2925,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "278"
+      "dxccCode": "278",
+      "callPrefixes": [
+        "T7"
+      ]
     },
     {
       "prefix": "T821",
@@ -1984,7 +2936,10 @@
       "continent": "OC",
       "ituZone": "64",
       "cqZone": "27",
-      "dxccCode": "022"
+      "dxccCode": "022",
+      "callPrefixes": [
+        "T8"
+      ]
     },
     {
       "prefix": "TA-TC*",
@@ -1992,7 +2947,12 @@
       "continent": "EU/AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "390"
+      "dxccCode": "390",
+      "callPrefixes": [
+        "TA",
+        "TB",
+        "TC"
+      ]
     },
     {
       "prefix": "TF*",
@@ -2000,7 +2960,10 @@
       "continent": "EU",
       "ituZone": "17",
       "cqZone": "40",
-      "dxccCode": "242"
+      "dxccCode": "242",
+      "callPrefixes": [
+        "TF"
+      ]
     },
     {
       "prefix": "TG, TD#*",
@@ -2008,7 +2971,11 @@
       "continent": "NA",
       "ituZone": "12",
       "cqZone": "07",
-      "dxccCode": "076"
+      "dxccCode": "076",
+      "callPrefixes": [
+        "TG",
+        "TD"
+      ]
     },
     {
       "prefix": "TI, TE#*",
@@ -2016,7 +2983,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "308"
+      "dxccCode": "308",
+      "callPrefixes": [
+        "TI",
+        "TE"
+      ]
     },
     {
       "prefix": "TI9#*",
@@ -2024,7 +2995,10 @@
       "continent": "NA",
       "ituZone": "12",
       "cqZone": "07",
-      "dxccCode": "037"
+      "dxccCode": "037",
+      "callPrefixes": [
+        "TI9"
+      ]
     },
     {
       "prefix": "TJ",
@@ -2032,7 +3006,10 @@
       "continent": "AF",
       "ituZone": "47",
       "cqZone": "36",
-      "dxccCode": "406"
+      "dxccCode": "406",
+      "callPrefixes": [
+        "TJ"
+      ]
     },
     {
       "prefix": "TK*",
@@ -2040,7 +3017,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "214"
+      "dxccCode": "214",
+      "callPrefixes": [
+        "TK"
+      ]
     },
     {
       "prefix": "TL30",
@@ -2048,7 +3028,10 @@
       "continent": "AF",
       "ituZone": "47",
       "cqZone": "36",
-      "dxccCode": "408"
+      "dxccCode": "408",
+      "callPrefixes": [
+        "TL"
+      ]
     },
     {
       "prefix": "TN31",
@@ -2056,7 +3039,10 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "412"
+      "dxccCode": "412",
+      "callPrefixes": [
+        "TN"
+      ]
     },
     {
       "prefix": "TR32*",
@@ -2064,7 +3050,10 @@
       "continent": "AF",
       "ituZone": "52",
       "cqZone": "36",
-      "dxccCode": "420"
+      "dxccCode": "420",
+      "callPrefixes": [
+        "TR"
+      ]
     },
     {
       "prefix": "TT33",
@@ -2072,7 +3061,10 @@
       "continent": "AF",
       "ituZone": "47",
       "cqZone": "36",
-      "dxccCode": "410"
+      "dxccCode": "410",
+      "callPrefixes": [
+        "TT"
+      ]
     },
     {
       "prefix": "TU34",
@@ -2080,7 +3072,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "428"
+      "dxccCode": "428",
+      "callPrefixes": [
+        "TU"
+      ]
     },
     {
       "prefix": "TY35",
@@ -2088,7 +3083,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "416"
+      "dxccCode": "416",
+      "callPrefixes": [
+        "TY"
+      ]
     },
     {
       "prefix": "TZ36*",
@@ -2096,7 +3094,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "442"
+      "dxccCode": "442",
+      "callPrefixes": [
+        "TZ"
+      ]
     },
     {
       "prefix": "UA-UI1-7 RA-RZ*",
@@ -2104,7 +3105,71 @@
       "continent": "EU",
       "ituZone": "(E)",
       "cqZone": "16",
-      "dxccCode": "054"
+      "dxccCode": "054",
+      "callPrefixes": [
+        "UA1",
+        "UA3",
+        "UA4",
+        "UA5",
+        "UA6",
+        "UA7",
+        "UB1",
+        "UB2",
+        "UB3",
+        "UB4",
+        "UB5",
+        "UB6",
+        "UB7",
+        "UC1",
+        "UC2",
+        "UC3",
+        "UC4",
+        "UC5",
+        "UC6",
+        "UC7",
+        "UD1",
+        "UD2",
+        "UD3",
+        "UD4",
+        "UD5",
+        "UD6",
+        "UD7",
+        "UE1",
+        "UE2",
+        "UE3",
+        "UE4",
+        "UE5",
+        "UE6",
+        "UE7",
+        "UF1",
+        "UF2",
+        "UF3",
+        "UF4",
+        "UF5",
+        "UF6",
+        "UF7",
+        "UG1",
+        "UG2",
+        "UG3",
+        "UG4",
+        "UG5",
+        "UG6",
+        "UG7",
+        "UH1",
+        "UH2",
+        "UH3",
+        "UH4",
+        "UH5",
+        "UH6",
+        "UH7",
+        "UI1",
+        "UI2",
+        "UI3",
+        "UI4",
+        "UI5",
+        "UI6",
+        "UI7"
+      ]
     },
     {
       "prefix": "UA2, RA2*",
@@ -2112,7 +3177,10 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "15",
-      "dxccCode": "126"
+      "dxccCode": "126",
+      "callPrefixes": [
+        "RA2"
+      ]
     },
     {
       "prefix": "UA-UI8,9,0 RA-RZ*",
@@ -2120,7 +3188,13 @@
       "continent": "AS",
       "ituZone": "(F)",
       "cqZone": "(G)",
-      "dxccCode": "015"
+      "dxccCode": "015",
+      "callPrefixes": [
+        "UA",
+        "UI8",
+        "UI9",
+        "UI0"
+      ]
     },
     {
       "prefix": "UJ-UM",
@@ -2128,7 +3202,13 @@
       "continent": "AS",
       "ituZone": "30",
       "cqZone": "17",
-      "dxccCode": "292"
+      "dxccCode": "292",
+      "callPrefixes": [
+        "UJ",
+        "UK",
+        "UL",
+        "UM"
+      ]
     },
     {
       "prefix": "UN-UQ*",
@@ -2136,7 +3216,13 @@
       "continent": "AS",
       "ituZone": "29-31",
       "cqZone": "17",
-      "dxccCode": "130"
+      "dxccCode": "130",
+      "callPrefixes": [
+        "UN",
+        "UO",
+        "UP",
+        "UQ"
+      ]
     },
     {
       "prefix": "UR-UZ, EM-EO*",
@@ -2144,7 +3230,21 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "16",
-      "dxccCode": "288"
+      "dxccCode": "288",
+      "callPrefixes": [
+        "UR",
+        "US",
+        "UT",
+        "UU",
+        "UV",
+        "UW",
+        "UX",
+        "UY",
+        "UZ",
+        "EM",
+        "EN",
+        "EO"
+      ]
     },
     {
       "prefix": "V2#*",
@@ -2152,7 +3252,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "094"
+      "dxccCode": "094",
+      "callPrefixes": [
+        "V2"
+      ]
     },
     {
       "prefix": "V3#",
@@ -2160,7 +3263,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "066"
+      "dxccCode": "066",
+      "callPrefixes": [
+        "V3"
+      ]
     },
     {
       "prefix": "V437#",
@@ -2168,7 +3274,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "249"
+      "dxccCode": "249",
+      "callPrefixes": [
+        "V4"
+      ]
     },
     {
       "prefix": "V5*",
@@ -2176,7 +3285,10 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "464"
+      "dxccCode": "464",
+      "callPrefixes": [
+        "V5"
+      ]
     },
     {
       "prefix": "V638",
@@ -2184,7 +3296,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "27",
-      "dxccCode": "173"
+      "dxccCode": "173",
+      "callPrefixes": [
+        "V6"
+      ]
     },
     {
       "prefix": "V7#*",
@@ -2192,7 +3307,10 @@
       "continent": "OC",
       "ituZone": "65",
       "cqZone": "31",
-      "dxccCode": "168"
+      "dxccCode": "168",
+      "callPrefixes": [
+        "V7"
+      ]
     },
     {
       "prefix": "V8*",
@@ -2200,7 +3318,10 @@
       "continent": "OC",
       "ituZone": "54",
       "cqZone": "28",
-      "dxccCode": "345"
+      "dxccCode": "345",
+      "callPrefixes": [
+        "V8"
+      ]
     },
     {
       "prefix": "VA-VG, VO,VY#*",
@@ -2208,7 +3329,18 @@
       "continent": "NA",
       "ituZone": "(H)",
       "cqZone": "1-5",
-      "dxccCode": "001"
+      "dxccCode": "001",
+      "callPrefixes": [
+        "VA",
+        "VB",
+        "VC",
+        "VD",
+        "VE",
+        "VF",
+        "VG",
+        "VO",
+        "VY"
+      ]
     },
     {
       "prefix": "VK, AX#*",
@@ -2216,7 +3348,11 @@
       "continent": "OC",
       "ituZone": "(I)",
       "cqZone": "29,30",
-      "dxccCode": "150"
+      "dxccCode": "150",
+      "callPrefixes": [
+        "VK",
+        "AX"
+      ]
     },
     {
       "prefix": "VK0*",
@@ -2224,7 +3360,8 @@
       "continent": "AF",
       "ituZone": "68",
       "cqZone": "39",
-      "dxccCode": "111"
+      "dxccCode": "111",
+      "callPrefixes": []
     },
     {
       "prefix": "VK0*",
@@ -2232,7 +3369,8 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "30",
-      "dxccCode": "153"
+      "dxccCode": "153",
+      "callPrefixes": []
     },
     {
       "prefix": "VK9C*",
@@ -2240,7 +3378,10 @@
       "continent": "OC",
       "ituZone": "54",
       "cqZone": "29",
-      "dxccCode": "038"
+      "dxccCode": "038",
+      "callPrefixes": [
+        "VK9C"
+      ]
     },
     {
       "prefix": "VK9L*",
@@ -2248,7 +3389,10 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "30",
-      "dxccCode": "147"
+      "dxccCode": "147",
+      "callPrefixes": [
+        "VK9L"
+      ]
     },
     {
       "prefix": "VK9M*",
@@ -2256,7 +3400,10 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "30",
-      "dxccCode": "171"
+      "dxccCode": "171",
+      "callPrefixes": [
+        "VK9M"
+      ]
     },
     {
       "prefix": "VK9N*",
@@ -2264,7 +3411,10 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "32",
-      "dxccCode": "189"
+      "dxccCode": "189",
+      "callPrefixes": [
+        "VK9N"
+      ]
     },
     {
       "prefix": "VK9W*",
@@ -2272,7 +3422,10 @@
       "continent": "OC",
       "ituZone": "55",
       "cqZone": "30",
-      "dxccCode": "303"
+      "dxccCode": "303",
+      "callPrefixes": [
+        "VK9W"
+      ]
     },
     {
       "prefix": "VK9X*",
@@ -2280,7 +3433,10 @@
       "continent": "OC",
       "ituZone": "54",
       "cqZone": "29",
-      "dxccCode": "035"
+      "dxccCode": "035",
+      "callPrefixes": [
+        "VK9X"
+      ]
     },
     {
       "prefix": "VP2E37",
@@ -2288,7 +3444,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "012"
+      "dxccCode": "012",
+      "callPrefixes": [
+        "VP2E"
+      ]
     },
     {
       "prefix": "VP2M37",
@@ -2296,7 +3455,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "096"
+      "dxccCode": "096",
+      "callPrefixes": [
+        "VP2M"
+      ]
     },
     {
       "prefix": "VP2V37*",
@@ -2304,7 +3466,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "065"
+      "dxccCode": "065",
+      "callPrefixes": [
+        "VP2V"
+      ]
     },
     {
       "prefix": "VP5*",
@@ -2312,7 +3477,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "089"
+      "dxccCode": "089",
+      "callPrefixes": [
+        "VP5"
+      ]
     },
     {
       "prefix": "VP6#*",
@@ -2320,7 +3488,8 @@
       "continent": "OC",
       "ituZone": "63",
       "cqZone": "32",
-      "dxccCode": "172"
+      "dxccCode": "172",
+      "callPrefixes": []
     },
     {
       "prefix": "VP646*",
@@ -2328,7 +3497,8 @@
       "continent": "OC",
       "ituZone": "63",
       "cqZone": "32",
-      "dxccCode": "513"
+      "dxccCode": "513",
+      "callPrefixes": []
     },
     {
       "prefix": "VP8*",
@@ -2336,7 +3506,10 @@
       "continent": "SA",
       "ituZone": "16",
       "cqZone": "13",
-      "dxccCode": "141"
+      "dxccCode": "141",
+      "callPrefixes": [
+        "VP8"
+      ]
     },
     {
       "prefix": "VP0",
@@ -2344,7 +3517,8 @@
       "continent": "SA",
       "ituZone": "73",
       "cqZone": "13",
-      "dxccCode": "235"
+      "dxccCode": "235",
+      "callPrefixes": []
     },
     {
       "prefix": "VP0",
@@ -2352,7 +3526,8 @@
       "continent": "SA",
       "ituZone": "73",
       "cqZone": "13",
-      "dxccCode": "238"
+      "dxccCode": "238",
+      "callPrefixes": []
     },
     {
       "prefix": "VP0",
@@ -2360,7 +3535,8 @@
       "continent": "SA",
       "ituZone": "73",
       "cqZone": "13",
-      "dxccCode": "240"
+      "dxccCode": "240",
+      "callPrefixes": []
     },
     {
       "prefix": "VP0",
@@ -2368,7 +3544,8 @@
       "continent": "SA",
       "ituZone": "73",
       "cqZone": "13",
-      "dxccCode": "241"
+      "dxccCode": "241",
+      "callPrefixes": []
     },
     {
       "prefix": "VP9*",
@@ -2376,7 +3553,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "05",
-      "dxccCode": "064"
+      "dxccCode": "064",
+      "callPrefixes": [
+        "VP9"
+      ]
     },
     {
       "prefix": "VQ9*",
@@ -2384,7 +3564,10 @@
       "continent": "AF",
       "ituZone": "41",
       "cqZone": "39",
-      "dxccCode": "033"
+      "dxccCode": "033",
+      "callPrefixes": [
+        "VQ9"
+      ]
     },
     {
       "prefix": "VR*",
@@ -2392,7 +3575,10 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "24",
-      "dxccCode": "321"
+      "dxccCode": "321",
+      "callPrefixes": [
+        "VR"
+      ]
     },
     {
       "prefix": "VU*",
@@ -2400,7 +3586,10 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "324"
+      "dxccCode": "324",
+      "callPrefixes": [
+        "VU"
+      ]
     },
     {
       "prefix": "VU4*",
@@ -2408,7 +3597,10 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "011"
+      "dxccCode": "011",
+      "callPrefixes": [
+        "VU4"
+      ]
     },
     {
       "prefix": "VU7*",
@@ -2416,7 +3608,10 @@
       "continent": "AS",
       "ituZone": "41",
       "cqZone": "22",
-      "dxccCode": "142"
+      "dxccCode": "142",
+      "callPrefixes": [
+        "VU7"
+      ]
     },
     {
       "prefix": "XA-XI#*",
@@ -2424,7 +3619,18 @@
       "continent": "NA",
       "ituZone": "10",
       "cqZone": "06",
-      "dxccCode": "050"
+      "dxccCode": "050",
+      "callPrefixes": [
+        "XA",
+        "XB",
+        "XC",
+        "XD",
+        "XE",
+        "XF",
+        "XG",
+        "XH",
+        "XI"
+      ]
     },
     {
       "prefix": "XA4-XI4#*",
@@ -2432,7 +3638,18 @@
       "continent": "NA",
       "ituZone": "10",
       "cqZone": "06",
-      "dxccCode": "204"
+      "dxccCode": "204",
+      "callPrefixes": [
+        "XA4",
+        "XB4",
+        "XC4",
+        "XD4",
+        "XE4",
+        "XF4",
+        "XG4",
+        "XH4",
+        "XI4"
+      ]
     },
     {
       "prefix": "XT39*",
@@ -2440,7 +3657,10 @@
       "continent": "AF",
       "ituZone": "46",
       "cqZone": "35",
-      "dxccCode": "480"
+      "dxccCode": "480",
+      "callPrefixes": [
+        "XT"
+      ]
     },
     {
       "prefix": "XU",
@@ -2448,7 +3668,10 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "312"
+      "dxccCode": "312",
+      "callPrefixes": [
+        "XU"
+      ]
     },
     {
       "prefix": "XW",
@@ -2456,7 +3679,10 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "143"
+      "dxccCode": "143",
+      "callPrefixes": [
+        "XW"
+      ]
     },
     {
       "prefix": "XX9*",
@@ -2464,7 +3690,10 @@
       "continent": "AS",
       "ituZone": "44",
       "cqZone": "24",
-      "dxccCode": "152"
+      "dxccCode": "152",
+      "callPrefixes": [
+        "XX9"
+      ]
     },
     {
       "prefix": "XY-XZ",
@@ -2472,7 +3701,11 @@
       "continent": "AS",
       "ituZone": "49",
       "cqZone": "26",
-      "dxccCode": "309"
+      "dxccCode": "309",
+      "callPrefixes": [
+        "XY",
+        "XZ"
+      ]
     },
     {
       "prefix": "YA, T6",
@@ -2480,7 +3713,11 @@
       "continent": "AS",
       "ituZone": "40",
       "cqZone": "21",
-      "dxccCode": "003"
+      "dxccCode": "003",
+      "callPrefixes": [
+        "YA",
+        "T6"
+      ]
     },
     {
       "prefix": "YB-YH40*",
@@ -2488,7 +3725,16 @@
       "continent": "OC",
       "ituZone": "51,54",
       "cqZone": "28",
-      "dxccCode": "327"
+      "dxccCode": "327",
+      "callPrefixes": [
+        "YB",
+        "YC",
+        "YD",
+        "YE",
+        "YF",
+        "YG",
+        "YH"
+      ]
     },
     {
       "prefix": "YI*",
@@ -2496,7 +3742,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "21",
-      "dxccCode": "333"
+      "dxccCode": "333",
+      "callPrefixes": [
+        "YI"
+      ]
     },
     {
       "prefix": "YJ*",
@@ -2504,7 +3753,10 @@
       "continent": "OC",
       "ituZone": "56",
       "cqZone": "32",
-      "dxccCode": "158"
+      "dxccCode": "158",
+      "callPrefixes": [
+        "YJ"
+      ]
     },
     {
       "prefix": "YK*",
@@ -2512,7 +3764,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "384"
+      "dxccCode": "384",
+      "callPrefixes": [
+        "YK"
+      ]
     },
     {
       "prefix": "YL*",
@@ -2520,7 +3775,10 @@
       "continent": "EU",
       "ituZone": "29",
       "cqZone": "15",
-      "dxccCode": "145"
+      "dxccCode": "145",
+      "callPrefixes": [
+        "YL"
+      ]
     },
     {
       "prefix": "YN,H6-7,HT#*",
@@ -2528,7 +3786,13 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "086"
+      "dxccCode": "086",
+      "callPrefixes": [
+        "YN",
+        "H6",
+        "H7",
+        "HT"
+      ]
     },
     {
       "prefix": "YO-YR*",
@@ -2536,7 +3800,13 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "20",
-      "dxccCode": "275"
+      "dxccCode": "275",
+      "callPrefixes": [
+        "YO",
+        "YP",
+        "YQ",
+        "YR"
+      ]
     },
     {
       "prefix": "YS, HU#*",
@@ -2544,7 +3814,11 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "07",
-      "dxccCode": "074"
+      "dxccCode": "074",
+      "callPrefixes": [
+        "YS",
+        "HU"
+      ]
     },
     {
       "prefix": "YT-YU*",
@@ -2552,7 +3826,11 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "296"
+      "dxccCode": "296",
+      "callPrefixes": [
+        "YT",
+        "YU"
+      ]
     },
     {
       "prefix": "YV-YY, 4M*",
@@ -2560,7 +3838,14 @@
       "continent": "SA",
       "ituZone": "12",
       "cqZone": "09",
-      "dxccCode": "148"
+      "dxccCode": "148",
+      "callPrefixes": [
+        "YV",
+        "YW",
+        "YX",
+        "YY",
+        "4M"
+      ]
     },
     {
       "prefix": "YV0#*",
@@ -2568,7 +3853,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "017"
+      "dxccCode": "017",
+      "callPrefixes": [
+        "YV0"
+      ]
     },
     {
       "prefix": "Z2",
@@ -2576,7 +3864,10 @@
       "continent": "AF",
       "ituZone": "53",
       "cqZone": "38",
-      "dxccCode": "452"
+      "dxccCode": "452",
+      "callPrefixes": [
+        "Z2"
+      ]
     },
     {
       "prefix": "Z341*",
@@ -2584,7 +3875,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "502"
+      "dxccCode": "502",
+      "callPrefixes": [
+        "Z3"
+      ]
     },
     {
       "prefix": "Z61,55*",
@@ -2592,7 +3886,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "522"
+      "dxccCode": "522",
+      "callPrefixes": [
+        "Z6"
+      ]
     },
     {
       "prefix": "Z854",
@@ -2600,7 +3897,10 @@
       "continent": "AF",
       "ituZone": "48",
       "cqZone": "34",
-      "dxccCode": "521"
+      "dxccCode": "521",
+      "callPrefixes": [
+        "Z8"
+      ]
     },
     {
       "prefix": "ZA",
@@ -2608,7 +3908,10 @@
       "continent": "EU",
       "ituZone": "28",
       "cqZone": "15",
-      "dxccCode": "007"
+      "dxccCode": "007",
+      "callPrefixes": [
+        "ZA"
+      ]
     },
     {
       "prefix": "ZB2*",
@@ -2616,7 +3919,10 @@
       "continent": "EU",
       "ituZone": "37",
       "cqZone": "14",
-      "dxccCode": "233"
+      "dxccCode": "233",
+      "callPrefixes": [
+        "ZB2"
+      ]
     },
     {
       "prefix": "ZC442*",
@@ -2624,7 +3930,10 @@
       "continent": "AS",
       "ituZone": "39",
       "cqZone": "20",
-      "dxccCode": "283"
+      "dxccCode": "283",
+      "callPrefixes": [
+        "ZC4"
+      ]
     },
     {
       "prefix": "ZD7*",
@@ -2632,7 +3941,10 @@
       "continent": "AF",
       "ituZone": "66",
       "cqZone": "36",
-      "dxccCode": "250"
+      "dxccCode": "250",
+      "callPrefixes": [
+        "ZD7"
+      ]
     },
     {
       "prefix": "ZD8*",
@@ -2640,7 +3952,10 @@
       "continent": "AF",
       "ituZone": "66",
       "cqZone": "36",
-      "dxccCode": "205"
+      "dxccCode": "205",
+      "callPrefixes": [
+        "ZD8"
+      ]
     },
     {
       "prefix": "ZD9",
@@ -2648,7 +3963,10 @@
       "continent": "AF",
       "ituZone": "66",
       "cqZone": "38",
-      "dxccCode": "274"
+      "dxccCode": "274",
+      "callPrefixes": [
+        "ZD9"
+      ]
     },
     {
       "prefix": "ZF*",
@@ -2656,7 +3974,10 @@
       "continent": "NA",
       "ituZone": "11",
       "cqZone": "08",
-      "dxccCode": "069"
+      "dxccCode": "069",
+      "callPrefixes": [
+        "ZF"
+      ]
     },
     {
       "prefix": "ZK3*",
@@ -2664,7 +3985,10 @@
       "continent": "OC",
       "ituZone": "62",
       "cqZone": "31",
-      "dxccCode": "270"
+      "dxccCode": "270",
+      "callPrefixes": [
+        "ZK3"
+      ]
     },
     {
       "prefix": "ZL-ZM*",
@@ -2672,7 +3996,11 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "32",
-      "dxccCode": "170"
+      "dxccCode": "170",
+      "callPrefixes": [
+        "ZL",
+        "ZM"
+      ]
     },
     {
       "prefix": "ZL7*",
@@ -2680,7 +4008,10 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "32",
-      "dxccCode": "034"
+      "dxccCode": "034",
+      "callPrefixes": [
+        "ZL7"
+      ]
     },
     {
       "prefix": "ZL8*",
@@ -2688,7 +4019,10 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "32",
-      "dxccCode": "133"
+      "dxccCode": "133",
+      "callPrefixes": [
+        "ZL8"
+      ]
     },
     {
       "prefix": "ZL9*",
@@ -2696,7 +4030,10 @@
       "continent": "OC",
       "ituZone": "60",
       "cqZone": "32",
-      "dxccCode": "016"
+      "dxccCode": "016",
+      "callPrefixes": [
+        "ZL9"
+      ]
     },
     {
       "prefix": "ZP#*",
@@ -2704,7 +4041,10 @@
       "continent": "SA",
       "ituZone": "14",
       "cqZone": "11",
-      "dxccCode": "132"
+      "dxccCode": "132",
+      "callPrefixes": [
+        "ZP"
+      ]
     },
     {
       "prefix": "ZR-ZU#*",
@@ -2712,7 +4052,13 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "462"
+      "dxccCode": "462",
+      "callPrefixes": [
+        "ZR",
+        "ZS",
+        "ZT",
+        "ZU"
+      ]
     },
     {
       "prefix": "ZS8*",
@@ -2720,7 +4066,11 @@
       "continent": "AF",
       "ituZone": "57",
       "cqZone": "38",
-      "dxccCode": "201"
+      "dxccCode": "201",
+      "callPrefixes": [
+        "ZS8"
+      ]
     }
-  ]
+  ],
+  "prefixMappingSource": "ARRL DXCC Current Entities, January 2026; compact prefix ranges expanded locally"
 }

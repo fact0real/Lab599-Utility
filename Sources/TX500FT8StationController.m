@@ -2460,10 +2460,14 @@ static NSView *MakeFT8FlexSpacer(void) {
         [self.cycleClockLabel.widthAnchor constraintEqualToConstant:90]
     ]];
 
+    // PSKReporter sits in the second row, which has room to spare. With it in
+    // the first row the decode area could not get narrower than about 630 pt,
+    // which on a normal-sized window pinned the transmit panel at its minimum
+    // and left the divider with nowhere to move.
     NSStackView *filterRow1 = [NSStackView stackViewWithViews:@[
         self.tableFilterSegment, self.searchField, clearDecodesBtn,
         MakeFT8FlexSpacer(),
-        self.pskReporterCheckbox, self.wideTablesBtn, self.fullHeightBtn
+        self.wideTablesBtn, self.fullHeightBtn
     ]];
     filterRow1.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     filterRow1.alignment = NSLayoutAttributeCenterY;
@@ -2471,6 +2475,7 @@ static NSView *MakeFT8FlexSpacer(void) {
 
     NSStackView *filterRow2 = [NSStackView stackViewWithViews:@[
         snrFilterRow,
+        self.pskReporterCheckbox,
         MakeFT8FlexSpacer(),
         alertFilterRow
     ]];
@@ -2791,12 +2796,17 @@ static NSView *MakeFT8FlexSpacer(void) {
     ]];
 
     // Workstation Split View Constraints
+    // The preferred width must rank below the panel's holding priority (set
+    // just below). At equal priority the two tie: the first width came out
+    // arbitrary, and after a drag the panel was pulled back, so the divider
+    // showed a resize cursor and did nothing.
     NSLayoutConstraint *rightBoxWidth = [self.rightBox.widthAnchor constraintEqualToConstant:315];
-    rightBoxWidth.priority = NSLayoutPriorityDefaultHigh;
+    rightBoxWidth.priority = NSLayoutPriorityDefaultHigh - 10;
     [NSLayoutConstraint activateConstraints:@[
         [leftArea.widthAnchor constraintGreaterThanOrEqualToConstant:380],
         rightBoxWidth,
-        [self.rightBox.widthAnchor constraintGreaterThanOrEqualToConstant:220],
+        // 270 is the narrowest that still shows the call and grid fields whole.
+        [self.rightBox.widthAnchor constraintGreaterThanOrEqualToConstant:270],
         [self.rightBox.widthAnchor constraintLessThanOrEqualToConstant:550]
     ]];
     [self.workstationSplitView setHoldingPriority:NSLayoutPriorityDefaultLow forSubviewAtIndex:0];
@@ -4537,7 +4547,7 @@ static NSView *MakeFT8FlexSpacer(void) {
 - (void)splitViewDidResizeSubviews:(NSNotification *)notification {
     NSSplitView *split = self.workstationSplitView;
     if (notification.object != split || self.didPlaceWorkstationDivider || self.isWideTables) return;
-    if (split.bounds.size.width < 700.0) return;
+    if (split.bounds.size.width < 660.0) return;
     self.didPlaceWorkstationDivider = YES;
     dispatch_async(dispatch_get_main_queue(), ^{
         CGFloat position = split.bounds.size.width - split.dividerThickness - 315.0;

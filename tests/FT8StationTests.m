@@ -436,8 +436,10 @@ int main(int argc, const char * argv[]) {
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"EP2AES"] isEqualToString:@"🇮🇷"], @"Iran flag");
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"JA1ABC"] isEqualToString:@"Japan"], @"JA1ABC is Japan");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"JA1ABC"] isEqualToString:@"🇯🇵"], @"Japan flag");
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"W1AW"] isEqualToString:@"United States"], @"W1AW is USA");
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"DL7XYZ"] isEqualToString:@"Germany"], @"DL7XYZ is Germany");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"W1AW"] isEqualToString:@"United States of America"], @"W1AW is USA");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"W1AW"] isEqualToString:@"🇺🇸"], @"USA flag");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"DL7XYZ"] isEqualToString:@"Germany (Fed Repub of)"], @"DL7XYZ is Germany");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"DL7XYZ"] isEqualToString:@"🇩🇪"], @"Germany flag");
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"VK2BGL"] isEqualToString:@"Australia"], @"VK2BGL is Australia");
 
         // Specific user test cases:
@@ -461,6 +463,12 @@ int main(int argc, const char * argv[]) {
 
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"UC6W"] isEqualToString:@"European Russia"], @"UC6W is European Russia");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"UC6W"] isEqualToString:@"🇷🇺"], @"UC6W flag is Russia");
+        // The R series and the remaining call areas, which the 2.303 catalog left unresolved.
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"RK3AA"] isEqualToString:@"European Russia"], @"RK3AA is European Russia");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"UA0FO"] isEqualToString:@"Asiatic Russia"], @"UA0FO is Asiatic Russia");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"RA2FA"] isEqualToString:@"Kaliningrad"], @"RA2FA is Kaliningrad");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"2E0ABC"] isEqualToString:@"England"], @"2E0ABC is England");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"MW0ABC"] isEqualToString:@"Wales"], @"MW0ABC is Wales");
 
         NSLog(@"PASS: DXCC prefix & flag database verified (including China, Italy, Netherlands, Northern Ireland, Asiatic & European Russia).");
 

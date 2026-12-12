@@ -681,6 +681,10 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
         }
     }
     if(!self.isSimulationMode && !TX500ConfirmSelectedInput(self.selectedInputDeviceUID, error)) return NO;
+    if(!self.isSimulationMode && !TX500EnsureMicrophoneAccess(error)) {
+        if(self.logHandler && error && *error) self.logHandler((*error).localizedDescription);
+        return NO;
+    }
     if(!self.isSimulationMode && ![self setupAudioHardware:error]) return NO;
     // The station controller requests DIG mode asynchronously before monitoring.
     // Do not run a second synchronous CAT command on the UI thread here: a
@@ -731,9 +735,11 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     }
 }
 
-- (BOOL)audioSetupFailed:(OSStatus)status error:(NSError **)error {
+- (BOOL)audioSetupFailed:(OSStatus)status step:(NSString *)step error:(NSError **)error {
     [self teardownAudioHardware];
-    NSString *message=[NSString stringWithFormat:@"Cannot open the selected radio audio devices (error %d). Check the station routes and microphone permission.",(int)status];
+    // Microphone permission is checked before this point, so name the step
+    // that failed instead of guessing at the cause.
+    NSString *message=[NSString stringWithFormat:@"Cannot open the selected radio audio devices: could not %@ (error %@). Check the radio input and transmit output in Station Profiles.",step,TX500AudioStatusDescription(status)];
     if(error) *error=[NSError errorWithDomain:@"TX500AudioErrorDomain" code:status userInfo:@{NSLocalizedDescriptionKey:message}];
     if(self.logHandler) self.logHandler(message);
     return NO;
@@ -746,35 +752,35 @@ static OSStatus FT8AudioHardwareDevicesListener(AudioObjectID inObjectID,
     format.mBytesPerPacket=4; format.mFramesPerPacket=1; format.mBytesPerFrame=4;
     format.mChannelsPerFrame=1; format.mBitsPerChannel=32;
     OSStatus status=AudioQueueNewInput(&format,FT8AudioQueueInputCallback,(__bridge void *)self,NULL,NULL,0,&_inputQueue);
-    if(status!=noErr) return [self audioSetupFailed:status error:error];
+    if(status!=noErr) return [self audioSetupFailed:status step:@"create the receive queue" error:error];
     if(self.selectedInputDeviceUID.length && ![self.selectedInputDeviceUID isEqual:@"default"]) {
         CFStringRef uid=(__bridge CFStringRef)self.selectedInputDeviceUID;
         status=AudioQueueSetProperty(_inputQueue,kAudioQueueProperty_CurrentDevice,&uid,sizeof(uid));
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"select the radio input" error:error];
     }
     status=AudioQueueNewOutput(&format,FT8AudioQueueOutputCallback,(__bridge void *)self,NULL,NULL,0,&_outputQueue);
-    if(status!=noErr) return [self audioSetupFailed:status error:error];
+    if(status!=noErr) return [self audioSetupFailed:status step:@"create the transmit queue" error:error];
     if(self.selectedOutputDeviceUID.length && ![self.selectedOutputDeviceUID isEqual:@"default"]) {
         CFStringRef uid=(__bridge CFStringRef)self.selectedOutputDeviceUID;
         status=AudioQueueSetProperty(_outputQueue,kAudioQueueProperty_CurrentDevice,&uid,sizeof(uid));
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"select the transmit output" error:error];
     }
     for(int i=0;i<4;i++) {
         status=AudioQueueAllocateBuffer(_inputQueue,1200*sizeof(float),&_inputBuffers[i]);
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"allocate a receive buffer" error:error];
         status=AudioQueueEnqueueBuffer(_inputQueue,_inputBuffers[i],0,NULL);
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"queue a receive buffer" error:error];
         status=AudioQueueAllocateBuffer(_outputQueue,120*sizeof(float),&_outputBuffers[i]);
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"allocate a transmit buffer" error:error];
         memset(_outputBuffers[i]->mAudioData,0,120*sizeof(float));
         _outputBuffers[i]->mAudioDataByteSize=120*sizeof(float);
         status=AudioQueueEnqueueBuffer(_outputQueue,_outputBuffers[i],0,NULL);
-        if(status!=noErr) return [self audioSetupFailed:status error:error];
+        if(status!=noErr) return [self audioSetupFailed:status step:@"queue a transmit buffer" error:error];
     }
     status=AudioQueueStart(_inputQueue,NULL);
-    if(status!=noErr) return [self audioSetupFailed:status error:error];
+    if(status!=noErr) return [self audioSetupFailed:status step:@"start the receive queue" error:error];
     status=AudioQueueStart(_outputQueue,NULL);
-    if(status!=noErr) return [self audioSetupFailed:status error:error];
+    if(status!=noErr) return [self audioSetupFailed:status step:@"start the transmit queue" error:error];
     return YES;
 }
 

@@ -856,6 +856,7 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
     }
 
     if (!TX500ConfirmSelectedInput(self.selectedInputDeviceUID, error)) return NO;
+    if (!TX500EnsureMicrophoneAccess(error)) return NO;
 
     // Reset ring buffer
     pthread_mutex_lock(&_ringMutex);
@@ -957,9 +958,23 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
         }
     }
 
-    // Start Queues
-    AudioQueueStart(self.inputQueue, NULL);
-    AudioQueueStart(self.outputQueue, NULL);
+    // Start Queues. A queue that fails to start must not be reported as
+    // monitoring: the result would be a "started" message and silence.
+    st = AudioQueueStart(self.inputQueue, NULL);
+    NSString *failedStart = st != noErr ? @"receive input" : nil;
+    if (st == noErr) {
+        st = AudioQueueStart(self.outputQueue, NULL);
+        if (st != noErr) failedStart = @"headphones output";
+    }
+    if (failedStart) {
+        AudioQueueDispose(self.inputQueue, true); self.inputQueue = NULL;
+        AudioQueueDispose(self.outputQueue, true); self.outputQueue = NULL;
+        if (error) {
+            *error = [NSError errorWithDomain:@"TX500AudioErrorDomain" code:st
+                                     userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"The %@ could not be started (error %@). Check the audio devices in Station Profiles.", failedStart, TX500AudioStatusDescription(st)]}];
+        }
+        return NO;
+    }
 
     self.isMonitoring = YES;
     self.currentLatencyMs = ((float)self.bufferSizeFrames / (float)self.sampleRate) * 1000.0f;

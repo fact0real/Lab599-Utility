@@ -546,6 +546,7 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
 @property (nonatomic, strong) NSBox *algoBox;
 @property (nonatomic, strong) NSBox *rightBox;
 @property (nonatomic, strong) NSSplitView *workstationSplitView;
+@property (nonatomic, assign) BOOL didPlaceWorkstationDivider;
 @property (nonatomic, strong) NSSplitView *tablesSplitView;
 @property (nonatomic, strong) NSButton *wideTablesBtn;
 @property (nonatomic, strong) NSButton *fullHeightBtn;
@@ -886,7 +887,11 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
             });
             NSString *isFT4 = (strongSelf.protocol == TX500_FT8_PROTOCOL_FT4) ? @"FT4" : @"FT8";
             NSString *parLabel = (parity == 0) ? @"EVEN" : @"ODD";
-            NSString *sepText = [NSString stringWithFormat:@"── %@ · %@ cycle · %@ ──",
+            BOOL sepUTC = [NSUserDefaults.standardUserDefaults boolForKey:@"TX500_DisplayTimeInUTC"];
+            s_localSepFmt.timeZone = sepUTC ? [NSTimeZone timeZoneWithAbbreviation:@"UTC"] : [NSTimeZone localTimeZone];
+            [strongSelf refreshTimeColumnTitles];
+            // Short enough to fit the Message column, where the time used to be cut off.
+            NSString *sepText = [NSString stringWithFormat:@"── %@ · %@ · %@ ──",
                                  isFT4, parLabel,
                                  [s_localSepFmt stringFromDate:[NSDate date]]];
             TX500FT8Message *sep = [[TX500FT8Message alloc] init];
@@ -2209,8 +2214,10 @@ static NSView *MakeFT8FlexSpacer(void) {
     [panadapterBox.contentView addSubview:self.waterfallView];
     [self attachWaterfallCallbacks];
 
-    NSLayoutConstraint *wfHeight = [self.waterfallView.heightAnchor constraintEqualToConstant:80];
-    wfHeight.priority = NSLayoutPriorityDefaultHigh;
+    // Tall enough to read traces under the callsign tags; one step below the
+    // decode area's own preferred height so a short window shrinks this first.
+    NSLayoutConstraint *wfHeight = [self.waterfallView.heightAnchor constraintEqualToConstant:140];
+    wfHeight.priority = NSLayoutPriorityDefaultHigh - 10;
 
     self.panadapterExpandedBottomConstraint = [self.waterfallView.bottomAnchor constraintEqualToAnchor:panadapterBox.contentView.bottomAnchor constant:-5];
     self.panadapterCollapsedBottomConstraint = [panHeader.bottomAnchor constraintEqualToAnchor:panadapterBox.contentView.bottomAnchor constant:-5];
@@ -2332,7 +2339,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     self.tableFilterSegment.controlSize = NSControlSizeSmall;
     self.tableFilterSegment.selectedSegment = 0;
     self.tableFilterSegment.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.tableFilterSegment.widthAnchor constraintEqualToConstant:138].active = YES;
+    [self.tableFilterSegment.widthAnchor constraintGreaterThanOrEqualToConstant:190].active = YES;
 
     self.searchField = [[NSSearchField alloc] initWithFrame:NSZeroRect];
     self.searchField.controlSize = NSControlSizeSmall;
@@ -2361,13 +2368,13 @@ static NSView *MakeFT8FlexSpacer(void) {
     self.wideTablesBtn.controlSize = NSControlSizeSmall;
     self.wideTablesBtn.bezelStyle = NSBezelStyleInline;
     self.wideTablesBtn.toolTip = @"Toggle Wide Tables (Expand decode tables across full width, hiding TX Matrix)";
-    [self.wideTablesBtn.widthAnchor constraintEqualToConstant:74].active = YES;
+    [self.wideTablesBtn.widthAnchor constraintGreaterThanOrEqualToConstant:96].active = YES;
 
     self.fullHeightBtn = [NSButton buttonWithTitle:@"⛶ Full Height" target:self action:@selector(toggleFullHeight:)];
     self.fullHeightBtn.controlSize = NSControlSizeSmall;
     self.fullHeightBtn.bezelStyle = NSBezelStyleInline;
     self.fullHeightBtn.toolTip = @"Toggle Full Height (Maximize decode tables vertically by collapsing panadapter)";
-    [self.fullHeightBtn.widthAnchor constraintEqualToConstant:80].active = YES;
+    [self.fullHeightBtn.widthAnchor constraintGreaterThanOrEqualToConstant:104].active = YES;
 
     // SNR Range Filter fields
     NSTextField *snrMinLbl = [NSTextField labelWithString:@"SNR≥"];
@@ -2397,6 +2404,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     self.alertCountryPopup.target = self;
     self.alertCountryPopup.action = @selector(filterChanged:);
     [self.alertCountryPopup.widthAnchor constraintGreaterThanOrEqualToConstant:155].active = YES;
+    [self.alertCountryPopup.widthAnchor constraintLessThanOrEqualToConstant:210].active = YES;
     [self rebuildAlertCountryMenu];
 
     NSStackView *snrFilterRow = [NSStackView stackViewWithViews:@[
@@ -2518,11 +2526,11 @@ static NSView *MakeFT8FlexSpacer(void) {
     [self addColumnToTable:self.bandActivityTableView title:@"dB" identifier:kColSNR width:44];
     [self addColumnToTable:self.bandActivityTableView title:@"DT" identifier:kColDT width:48];
     [self addColumnToTable:self.bandActivityTableView title:@"Freq" identifier:kColFreq width:58];
-    [self addColumnToTable:self.bandActivityTableView title:@"Message" identifier:kColMsg width:180];
-    [self addColumnToTable:self.bandActivityTableView title:@"Country" identifier:kColCountry width:120];
+    [self addColumnToTable:self.bandActivityTableView title:@"Message" identifier:kColMsg width:230];
+    [self addColumnToTable:self.bandActivityTableView title:@"Country" identifier:kColCountry width:175];
     [self addColumnToTable:self.bandActivityTableView title:@"Grid" identifier:kColGrid width:58];
     [self addColumnToTable:self.bandActivityTableView title:@"Dist" identifier:kColDistance width:70];
-    self.bandActivityTableView.autosaveName = @"TX500.FT8.BandActivity.Columns.v2";
+    self.bandActivityTableView.autosaveName = @"TX500.FT8.BandActivity.Columns.v4";
     self.bandActivityTableView.autosaveTableColumns = YES;
     bandScrollView.documentView = self.bandActivityTableView;
     [bandBox.contentView addSubview:bandScrollView];
@@ -2567,7 +2575,8 @@ static NSView *MakeFT8FlexSpacer(void) {
     self.rxFreqTableView.action = @selector(tableRowClicked:);
     self.rxFreqTableView.doubleAction = @selector(tableRowDoubleClicked:);
     self.rxFreqTableView.toolTip = @"Double-click a decoded station to begin a manual QSO. An unfinished QSO remains locked.";
-    self.rxFreqTableView.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
+    // Message is the last column: let it take whatever width the pane has.
+    self.rxFreqTableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
     self.rxFreqTableView.allowsColumnReordering = YES;
     self.rxFreqTableView.allowsColumnResizing = YES;
     [self setupTableContextMenu:self.rxFreqTableView];
@@ -2576,7 +2585,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     [self addColumnToTable:self.rxFreqTableView title:@"dB" identifier:kColSNR width:44];
     [self addColumnToTable:self.rxFreqTableView title:@"Freq" identifier:kColFreq width:58];
     [self addColumnToTable:self.rxFreqTableView title:@"Message" identifier:kColMsg width:180];
-    self.rxFreqTableView.autosaveName = @"TX500.FT8.RXFrequency.Columns.v2";
+    self.rxFreqTableView.autosaveName = @"TX500.FT8.RXFrequency.Columns.v3";
     self.rxFreqTableView.autosaveTableColumns = YES;
     rxScrollView.documentView = self.rxFreqTableView;
     [rxBox.contentView addSubview:rxScrollView];
@@ -2866,8 +2875,24 @@ static NSView *MakeFT8FlexSpacer(void) {
     ]];
 
     [self updateTransmitMatrixLabels];
+    [self refreshTimeColumnTitles];
     [self appendToQSOConsole:@"FT8 Autonomous Studio ready."];
     [self appendToQSOConsole:@"Standby for signals · Double-click decode to engage."];
+}
+
+// The header clock and the log on this page are UTC while the tables may show
+// local time, so the Time column says which one it holds.
+- (void)refreshTimeColumnTitles {
+    BOOL showUTC = [NSUserDefaults.standardUserDefaults boolForKey:@"TX500_DisplayTimeInUTC"];
+    NSString *title = showUTC ? @"UTC" : @"Local";
+    for (NSTableView *table in @[self.bandActivityTableView ?: (id)NSNull.null, self.rxFreqTableView ?: (id)NSNull.null]) {
+        if (![table isKindOfClass:NSTableView.class]) continue;
+        NSTableColumn *column = [table tableColumnWithIdentifier:kColTime];
+        if (column && ![column.title isEqualToString:title]) {
+            column.title = title;
+            [table.headerView setNeedsDisplay:YES];
+        }
+    }
 }
 
 - (void)addColumnToTable:(NSTableView *)table title:(NSString *)title identifier:(NSString *)ident width:(CGFloat)w {
@@ -3798,7 +3823,7 @@ static NSView *MakeFT8FlexSpacer(void) {
         : @[kColTime, kColSNR, kColFreq, kColMsg];
     NSDictionary<NSString *, NSNumber *> *widths = @{
         kColTime: @72, kColSNR: @44, kColDT: @48, kColFreq: @58,
-        kColMsg: @180, kColCountry: @120, kColGrid: @58, kColDistance: @70
+        kColMsg: @230, kColCountry: @175, kColGrid: @58, kColDistance: @70
     };
 
     for (NSInteger destination = 0; destination < (NSInteger)order.count; destination++) {
@@ -4498,22 +4523,26 @@ static NSView *MakeFT8FlexSpacer(void) {
 
 #pragma mark - NSSplitViewDelegate
 
-- (CGFloat)splitView:(NSSplitView *)splitView constrainMinCoordinate:(CGFloat)proposedMinimumPosition ofSubviewAt:(NSInteger)dividerIndex {
-    if (splitView == self.tablesSplitView) {
-        return 180.0;
-    } else if (splitView == self.workstationSplitView) {
-        return 380.0;
-    }
-    return proposedMinimumPosition;
-}
+// No constrainMin/MaxCoordinate methods here on purpose. A split view whose
+// delegate implements them arranges its panes by frame and ignores Auto Layout,
+// so the 315 pt transmit panel, its holding priority and the 58 % table split
+// never applied: on a wide window the panes simply split in half. The same
+// limits are layout constraints already (decode area >= 380, transmit panel
+// 220...550, Band Activity >= 200, RX Frequency >= 160).
 
-- (CGFloat)splitView:(NSSplitView *)splitView constrainMaxCoordinate:(CGFloat)proposedMaximumPosition ofSubviewAt:(NSInteger)dividerIndex {
-    if (splitView == self.tablesSplitView) {
-        return splitView.bounds.size.width - 150.0;
-    } else if (splitView == self.workstationSplitView) {
-        return splitView.bounds.size.width - 220.0;
-    }
-    return proposedMaximumPosition;
+// The transmit panel's preferred width (315 pt) and its holding priority are
+// equal, so its first size was left to chance and came out too narrow for its
+// own fields. Place the divider once, when the split view first has a real
+// width; after that the operator's own divider position is kept.
+- (void)splitViewDidResizeSubviews:(NSNotification *)notification {
+    NSSplitView *split = self.workstationSplitView;
+    if (notification.object != split || self.didPlaceWorkstationDivider || self.isWideTables) return;
+    if (split.bounds.size.width < 700.0) return;
+    self.didPlaceWorkstationDivider = YES;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CGFloat position = split.bounds.size.width - split.dividerThickness - 315.0;
+        if (position >= 380.0) [split setPosition:position ofDividerAtIndex:0];
+    });
 }
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview {
@@ -5007,7 +5036,16 @@ static NSView *MakeFT8FlexSpacer(void) {
     });
 
     if ([ident isEqualToString:kColTime]) {
-        tf.stringValue = [s_localFormatter stringFromDate:m.timestamp];
+        // Same switch as the rest of the app (Settings: "Display Time in UTC").
+        static NSDateFormatter *s_utcFormatter = nil;
+        static dispatch_once_t s_utcOnce;
+        dispatch_once(&s_utcOnce, ^{
+            s_utcFormatter = [[NSDateFormatter alloc] init];
+            s_utcFormatter.timeZone = [NSTimeZone timeZoneWithAbbreviation:@"UTC"];
+            s_utcFormatter.dateFormat = @"HH:mm:ss";
+        });
+        BOOL showUTC = [NSUserDefaults.standardUserDefaults boolForKey:@"TX500_DisplayTimeInUTC"];
+        tf.stringValue = [(showUTC ? s_utcFormatter : s_localFormatter) stringFromDate:m.timestamp];
     } else if ([ident isEqualToString:kColSNR]) {
         if (m.isMyTransmission) {
             tf.stringValue = @"● TX";

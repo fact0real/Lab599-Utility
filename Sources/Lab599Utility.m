@@ -1455,7 +1455,19 @@ static NSInteger CWReceiveMode(NSString *command) {
         return [weakSelf setSharedPTT:pttActive];
     };
     self.ft8StationController.catQueryHandler = ^NSString *(NSString *catCommand, NSTimeInterval timeout) {
-        return [weakSelf querySharedCATCommand:catCommand timeout:timeout];
+        NSError *catError = nil;
+        if(!isfinite(timeout)) timeout = 0.8;
+        NSString *reply = [weakSelf.stationCore query:catCommand timeout:timeout error:&catError];
+        // The dial, mode and transmit-state reads decide whether FT8 may start.
+        // When one fails, log the reason; "could not be read" alone hid whether
+        // the port was closed, busy, or the radio simply did not answer.
+        if (!reply && ([catCommand isEqualToString:@"FA;"] || [catCommand isEqualToString:@"MD;"] || [catCommand isEqualToString:@"PT;"])) {
+            NSString *reason = catError.localizedDescription ?: weakSelf.stationCore.status ?: @"no reason given";
+            NSString *owner = weakSelf.stationCore.owner;
+            [weakSelf appendLog:[NSString stringWithFormat:@"FT8 CAT %@ got no reply: %@ (radio control: %@).",
+                catCommand, reason, owner.length ? owner : @"nobody"]];
+        }
+        return reply;
     };
     self.ft8StationController.stationStateChangedHandler = ^(BOOL isMonitoring) {
         [weakSelf updateConnectionStatusBar];

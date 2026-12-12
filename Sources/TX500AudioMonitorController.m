@@ -319,6 +319,17 @@
         [strongSelf.visualizerView updateWaveformWithSamples:samples count:count];
     };
 
+    self.engine.onMonitoringInterrupted = ^(NSString *message, BOOL restarted) {
+        typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        (void)restarted;
+        if (strongSelf.logHandler) strongSelf.logHandler(message);
+        if (!strongSelf.engine.isMonitoring) [strongSelf.visualizerView clearVisuals];
+        [strongSelf updateMonitorButtonAppearance];
+        [strongSelf updateHardwareStatusPill];
+        if (strongSelf.onMonitoringStateChanged) strongSelf.onMonitoringStateChanged(strongSelf.engine.isMonitoring);
+    };
+
     self.engine.onDeviceListChanged = ^{
         typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;

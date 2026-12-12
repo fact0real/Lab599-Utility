@@ -10,6 +10,12 @@
 #import "TX500AudioEngine.h"
 #import <math.h>
 #import <pthread.h>
+#import <time.h>
+
+// Seconds of uptime; safe to call from the audio threads.
+static inline double TX500AudioUptime(void) {
+    return (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) * 1e-9;
+}
 
 #define TX500_RING_BUFFER_CAPACITY (32768)
 #define TX500_FFT_SIZE (512)
@@ -190,6 +196,17 @@ static void TX500ComputeFFT(const float *realIn, float *magnitudesOut, int n) {
 }
 
 @interface TX500AudioEngine () {
+    // Stall watchdog. macOS can stop delivering to a running queue without any
+    // error (another app reconfiguring audio, a USB dropout, wake from sleep),
+    // and nothing else here would notice: the button kept saying "Monitor
+    // Active" over silence until the operator stopped and restarted by hand.
+    double _lastInputCallbackTime;
+    double _lastOutputCallbackTime;
+    double _monitoringStartedTime;
+    double _autoRestartWindowStart;
+    NSInteger _autoRestartsInWindow;
+    BOOL _stallRecoveryScheduled;
+
     // Ring Buffer for stereo audio (interleaved Left, Right)
     float _ringBuffer[TX500_RING_BUFFER_CAPACITY * 2];
     NSInteger _ringWriteIndex;
@@ -977,6 +994,7 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
     }
 
     self.isMonitoring = YES;
+    _monitoringStartedTime = _lastInputCallbackTime = _lastOutputCallbackTime = TX500AudioUptime();
     self.currentLatencyMs = ((float)self.bufferSizeFrames / (float)self.sampleRate) * 1000.0f;
 
     // Start Metrics timer (30 Hz refresh)
@@ -1019,7 +1037,49 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
     }];
 }
 
+// Runs on the main thread from the metrics timer.
+- (void)checkForStalledAudio {
+    if (!self.isMonitoring || _stallRecoveryScheduled) return;
+    double now = TX500AudioUptime();
+    if (now - _monitoringStartedTime < 3.0) return; // let a fresh start settle
+    double inputGap = now - _lastInputCallbackTime, outputGap = now - _lastOutputCallbackTime;
+    if (inputGap < 2.0 && outputGap < 2.0) return;
+
+    NSString *what = inputGap >= 2.0
+        ? [NSString stringWithFormat:@"no audio arrived from the radio input for %.1f s", inputGap]
+        : [NSString stringWithFormat:@"nothing was played to the output for %.1f s", outputGap];
+    // At most three reconnects a minute, so a device that is really gone
+    // ends in a clear stop instead of an endless restart loop.
+    if (now - _autoRestartWindowStart > 60.0) { _autoRestartWindowStart = now; _autoRestartsInWindow = 0; }
+    BOOL mayRestart = _autoRestartsInWindow < 3;
+    _stallRecoveryScheduled = YES;
+    __weak typeof(self) weakSelf = self;
+    // Not from inside the timer that -stopMonitoring is about to invalidate.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        strongSelf->_stallRecoveryScheduled = NO;
+        if (!strongSelf.isMonitoring) return;
+        [strongSelf stopMonitoring];
+        BOOL restarted = NO;
+        NSString *message;
+        if (mayRestart) {
+            strongSelf->_autoRestartsInWindow++;
+            NSError *error = nil;
+            restarted = [strongSelf startMonitoring:&error];
+            message = restarted
+                ? [NSString stringWithFormat:@"Live audio stalled (%@); reconnected automatically.", what]
+                : [NSString stringWithFormat:@"Live audio stalled (%@) and could not reconnect: %@", what,
+                   error.localizedDescription ?: @"unknown error"];
+        } else {
+            message = [NSString stringWithFormat:@"Live audio stalled (%@) for the fourth time in a minute; monitoring stopped. Check the radio's USB audio connection.", what];
+        }
+        if (strongSelf.onMonitoringInterrupted) strongSelf.onMonitoringInterrupted(message, restarted);
+    });
+}
+
 - (void)notifyMetricsTick {
+    [self checkForStalledAudio];
     if (self.onMetricsUpdated) {
         self.onMetricsUpdated(self.leftLevelRmsDb, self.rightLevelRmsDb, self.peakLevelDb, self.isClipping, self.isSquelchOpen);
     }
@@ -1028,6 +1088,7 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
 #pragma mark - Real-Time Audio DSP Processing
 
 - (void)processInputBuffer:(AudioQueueBufferRef)inBuffer {
+    _lastInputCallbackTime = TX500AudioUptime();
     const float *inputSamples = (const float *)inBuffer->mAudioData;
     NSInteger numFrames = inBuffer->mAudioDataByteSize / sizeof(float);
     [self processRawAudioSamples:inputSamples count:numFrames];
@@ -1266,6 +1327,7 @@ static OSStatus AudioMonitorHardwareDevicesListener(AudioObjectID inObjectID,
 }
 
 - (void)renderOutputBuffer:(AudioQueueBufferRef)outBuffer {
+    _lastOutputCallbackTime = TX500AudioUptime();
     float *outputSamples = (float *)outBuffer->mAudioData;
     NSInteger requestedFrames = outBuffer->mAudioDataBytesCapacity / (2 * sizeof(float));
 

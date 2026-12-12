@@ -53,10 +53,27 @@ static inline BOOL TX500EnsureDigitalCAT(BOOL (^send)(NSString *),
         if (failure) *failure = @"Radio RX was not confirmed; DIG mode was not changed.";
         return NO;
     }
-    uint64_t initialHz = TX500FrequencyFromCATReply(query(@"FA;", 0.8));
+    // The first exchange on a port opened moments ago is often lost: the first
+    // start after launch got no reply to PT; or FA; and gave up, while the same
+    // reads succeeded a second later. These reads change nothing on the radio,
+    // so try the dial a few times before reporting it unreadable.
+    uint64_t initialHz = 0;
+    for (NSUInteger attempt = 0; attempt < 3 && !initialHz; attempt++) {
+        if (attempt) [NSThread sleepForTimeInterval:0.25];
+        initialHz = TX500FrequencyFromCATReply(query(@"FA;", 0.8));
+    }
     if (!initialHz) {
         if (failure) *failure = @"The radio dial could not be read; DIG mode was not changed.";
         return NO;
+    }
+    // If the transmit state went unanswered above, ask again now that the radio
+    // is replying: the mode is never changed without an RX confirmation attempt.
+    if (!pt0) {
+        pt0 = query(@"PT;", 0.8);
+        if (pt0 && [pt0 hasPrefix:@"PT1"]) {
+            if (failure) *failure = @"Radio RX was not confirmed; DIG mode was not changed.";
+            return NO;
+        }
     }
     if (confirmedHz) *confirmedHz = initialHz;
     NSString *mode = query(@"MD;", 0.8);

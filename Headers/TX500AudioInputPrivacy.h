@@ -62,6 +62,23 @@ static inline BOOL TX500EnsureMicrophoneAccess(NSError **error) {
     return NO;
 }
 
+// For a start the user asked for: when macOS has not decided yet, show its
+// prompt and report the answer on the main queue, so the caller can carry on
+// with the start itself instead of making the user press the button again.
+// Returns YES when a prompt was requested (the caller should wait for the
+// completion), NO when there is nothing to ask and the caller should proceed.
+static inline BOOL TX500RequestMicrophoneAccessIfUndecided(void (^completion)(BOOL granted)) {
+    if(NSProcessInfo.processInfo.environment[@"TX500_TEST_MODE"].boolValue) return NO;
+    Class capture=NSClassFromString(@"AVCaptureDevice");
+    if(!capture || ![capture respondsToSelector:@selector(authorizationStatusForMediaType:)]) return NO;
+    NSString *audio=@"soun"; // AVMediaTypeAudio
+    if([capture authorizationStatusForMediaType:audio]!=0) return NO; // already decided
+    [capture requestAccessForMediaType:audio completionHandler:^(BOOL granted) {
+        dispatch_async(dispatch_get_main_queue(), ^{ if(completion) completion(granted); });
+    }];
+    return YES;
+}
+
 // Renders an OSStatus as its number plus its four-character code when it has one.
 static inline NSString *TX500AudioStatusDescription(OSStatus status) {
     char c[5]={(char)((status>>24)&0xFF),(char)((status>>16)&0xFF),(char)((status>>8)&0xFF),(char)(status&0xFF),0};

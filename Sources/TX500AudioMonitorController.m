@@ -7,6 +7,7 @@
 //
 
 #import "TX500AudioMonitorController.h"
+#import "TX500AudioInputPrivacy.h"
 #import "TX500ModeLabels.h"
 
 #define TX500_BOOKMARKS_KEY @"TX500AudioMonitorBookmarks_v2"
@@ -1925,6 +1926,22 @@
         [self.visualizerView clearVisuals];
         if (self.logHandler) self.logHandler(@"Stopped live radio audio monitoring.");
     } else {
+        // First use: macOS asks for microphone access. Continue the start once
+        // the user answers, so one press of Listen Live is enough.
+        __weak typeof(self) weakSelf = self;
+        BOOL waiting = TX500RequestMicrophoneAccessIfUndecided(^(BOOL granted) {
+            typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) return;
+            if (!granted) {
+                if (strongSelf.logHandler) strongSelf.logHandler(@"Live audio not started: microphone access was not allowed. Turn it on in System Settings \u2192 Privacy & Security \u2192 Microphone.");
+                return;
+            }
+            if (!strongSelf.engine.isMonitoring) [strongSelf toggleMonitoring];
+        });
+        if (waiting) {
+            if (self.logHandler) self.logHandler(@"Waiting for microphone permission; live audio starts as soon as you click Allow.");
+            return;
+        }
         NSError *error = nil;
         if ([self.engine startMonitoring:&error]) {
             if (self.logHandler) self.logHandler([NSString stringWithFormat:@"Started live radio audio monitoring (Latency: %.1f ms).", self.engine.currentLatencyMs]);

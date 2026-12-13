@@ -19,6 +19,7 @@ if [ "${1:-}" = "--test" ] || [ "${1:-}" = "--test-only" ]; then
     sh tests/run-media-gallery-safety-tests.sh
     sh tests/run-station-tests.sh
     sh tests/run-station-tuning-tests.sh
+    sh tests/run-world-map-tests.sh
     sh tests/run-voice-keyer-tests.sh
     FW_PATH="../mtrx1.30.00.fw"
     [ -f "$FW_PATH" ] || FW_PATH="mtrx1.30.00.fw"
@@ -151,7 +152,7 @@ clang -O2 -Wall -Wextra -Wno-unused-parameter -Werror -fobjc-arc \
     -IHeaders -ISources -IHeaders/cft8 -ISources/cft8 \
     -FVendor/Sparkle -framework Sparkle -Wl,-rpath,@executable_path/../Frameworks \
     Sources/Lab599AppUpdater.m Sources/Lab599Utility.m Sources/Lab599FirmwareCatalog.m Sources/TX500Transfer.m Sources/TX500TimeSync.m Sources/TX500TimeDiscipline.m Sources/Lab599SerialPort.m Sources/TX500CATTest.m Sources/TX500Configuration.m Sources/TX500ProfilesAndBackup.m Sources/TX500SettingsModel.m Sources/TX500ScreenModel.m Sources/TX500ScreenRenderer.m Sources/TX500ScreenCaptureController.m Sources/Lab599ToolsController.m Sources/Lab599DriverController.m Sources/Lab599DocsController.m Sources/Lab599HelpController.m Sources/TXGaugeView.m Sources/TX500TelemetryEngine.m Sources/Lab599TelemetryController.m Sources/TX500PowerCalibration.m Sources/TX500PowerCalibrationController.m Sources/Lab599FeedbackController.m Sources/TX500CWAudioDecoder.m Sources/TX500CWKeyer.m Sources/TX500CWQSOAssistant.m Sources/TX500CWSpectrumView.m Sources/TX500CWStationController.m Sources/TX500AudioEngine.m Sources/TX500AudioVisualizerView.m Sources/TX500AudioMonitorController.m \
-    Sources/TX500FT8Message.m Sources/TX500FT8AudioEngine.m Sources/TX500FT8AutoEngine.m Sources/TX500FT8WaterfallView.m Sources/TX500FT8StationController.m \
+    Sources/TX500FT8Message.m Sources/TX500FT8AudioEngine.m Sources/TX500FT8AutoEngine.m Sources/TX500FT8WaterfallView.m Sources/TX500FT8StationController.m Sources/TX500WorldMapView.m \
     Sources/TX500LogbookManager.m Sources/TX500CallsignLookupService.m Sources/TX500CloudSyncEngine.m Sources/TX500WebAuthenticatorController.m Sources/TX500CloudSettingsController.m Sources/TX500LogbookController.m \
     Sources/TX500DXCluster.m Sources/TX500DXClusterController.m \
     Sources/TX500StationCore.m Sources/TX500StationStore.m Sources/TX500PSKReporter.m Sources/TX500StationController.m \
@@ -177,6 +178,7 @@ done
 /bin/cp Resources/tx500_pro_altai.png "$APP_NAME/Contents/Resources/tx500_pro_altai.png"
 /bin/cp Resources/lab599_logo.png "$APP_NAME/Contents/Resources/lab599_logo.png"
 /bin/cp Resources/DXCCEntities-2026-01.json "$APP_NAME/Contents/Resources/DXCCEntities-2026-01.json"
+/bin/cp Resources/WorldLand-50m.json "$APP_NAME/Contents/Resources/WorldLand-50m.json"
 /bin/rm -rf "$APP_NAME/Contents/Resources/Help"
 /usr/bin/ditto --norsrc Resources/Help "$APP_NAME/Contents/Resources/Help"
 # Remove the old bundled D2XX package when rebuilding an existing app bundle.

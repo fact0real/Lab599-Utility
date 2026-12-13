@@ -79,3 +79,7 @@ its permissive licence, including the upstream notices. Full text:
 [Resources/Sparkle-LICENSE.txt](Resources/Sparkle-LICENSE.txt). Official upstream:
 https://github.com/sparkle-project/Sparkle/tree/2.10.1 . The build fetches the
 version-pinned distribution and verifies its SHA-256 before extraction.
+
+## Natural Earth (public domain)
+
+`Resources/WorldLand-50m.json` holds the land outlines of Natural Earth's 1:50 million "Land" dataset (naturalearthdata.com), rounded to hundredths of a degree for the FT8 map. Natural Earth map data is in the public domain; no permission is needed to use, modify or distribute it.

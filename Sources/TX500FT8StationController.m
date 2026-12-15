@@ -11,6 +11,7 @@
 #import "TX500FT8Frequency.h"
 #import "TX500ModeLabels.h"
 #import "TX500LogbookManager.h"
+#import "TX500WorldMapView.h"
 #import "TX500TimeDiscipline.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <math.h>
@@ -548,6 +549,7 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
 @property (nonatomic, strong) NSSplitView *workstationSplitView;
 @property (nonatomic, strong) NSSplitView *tablesSplitView;
 @property (nonatomic, strong) NSButton *wideTablesBtn;
+@property (nonatomic, strong) TX500WorldMapWindowController *mapWindowController; // made when the Map button is first used
 @property (nonatomic, strong) NSButton *fullHeightBtn;
 @property (nonatomic, assign) BOOL isWideTables;
 @property (nonatomic, assign) BOOL isFullHeight;
@@ -898,6 +900,7 @@ static NSString * const kFT8CustomBandTitle = @"Custom…";
         }
 
         [strongSelf.allDecodes insertObjects:messages atIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, messages.count)]];
+        [strongSelf plotOnMap:messages];
         if (strongSelf.allDecodes.count > 400) {
             [strongSelf.allDecodes removeObjectsInRange:NSMakeRange(400, strongSelf.allDecodes.count - 400)];
         }
@@ -2351,6 +2354,13 @@ static NSView *MakeFT8FlexSpacer(void) {
     clearDecodesBtn.bezelStyle = NSBezelStyleInline;
     [clearDecodesBtn.widthAnchor constraintEqualToConstant:44].active = YES;
 
+    NSButton *mapBtn = [NSButton buttonWithTitle:@"Map" target:self action:@selector(showMapClicked:)];
+    mapBtn.controlSize = NSControlSizeSmall;
+    mapBtn.translatesAutoresizingMaskIntoConstraints = NO;
+    mapBtn.bezelStyle = NSBezelStyleInline;
+    mapBtn.toolTip = @"Open a world map of the stations heard and worked. It needs no internet connection.";
+    [mapBtn.widthAnchor constraintEqualToConstant:40].active = YES;
+
     self.pskReporterCheckbox = [NSButton checkboxWithTitle:@"PSKReporter" target:self action:@selector(togglePSKReporter:)];
     self.pskReporterCheckbox.controlSize = NSControlSizeSmall;
     self.pskReporterCheckbox.font = [NSFont systemFontOfSize:10.5 weight:NSFontWeightMedium];
@@ -2453,7 +2463,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     ]];
 
     NSStackView *filterRow1 = [NSStackView stackViewWithViews:@[
-        self.tableFilterSegment, self.searchField, clearDecodesBtn,
+        self.tableFilterSegment, self.searchField, clearDecodesBtn, mapBtn,
         MakeFT8FlexSpacer(),
         self.pskReporterCheckbox, self.wideTablesBtn, self.fullHeightBtn
     ]];
@@ -2651,6 +2661,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     self.myGridField.toolTip = @"Enter your Maidenhead locator.";
     self.myGridField.target = self;
     self.myGridField.action = @selector(stationInfoEdited:);
+    self.myGridField.delegate = (id<NSTextFieldDelegate>)self; // only so the map's home marker follows the text as it is typed
     [self.myGridField.widthAnchor constraintEqualToConstant:55].active = YES;
 
     NSStackView *myCallStack = [NSStackView stackViewWithViews:@[mcLbl, self.myCallField, mgLbl, self.myGridField]];
@@ -3536,6 +3547,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     }
     [[NSUserDefaults standardUserDefaults] synchronize];
     [self updateTransmitMatrixLabels];
+    [self refreshMapHomeGrid];
     [NSNotificationCenter.defaultCenter postNotificationName:@"TX500StationSettingsChangedNotification" object:self];
 }
 
@@ -3551,6 +3563,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     NSString *grid = [[NSUserDefaults standardUserDefaults] stringForKey:@"TX500_OperatorGrid"] ?: @"";
     BOOL gridUntouched = [self.myGridField.stringValue.uppercaseString isEqualToString:(self.audioEngine.myGrid ?: @"").uppercaseString];
     self.audioEngine.myGrid = grid;
+    [self refreshMapHomeGrid];
     if (!self.myGridField.currentEditor || gridUntouched) self.myGridField.stringValue = grid;
 
     [self updateTransmitMatrixLabels];
@@ -4179,6 +4192,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     (void)notification;
     dispatch_async(dispatch_get_main_queue(), ^{
         [self reloadSuccessfulContacts];
+        [self reloadMapLogbookLayer];
     });
 }
 
@@ -4191,6 +4205,7 @@ static NSView *MakeFT8FlexSpacer(void) {
     if (notification.object == self.sessionLogSearchField) {
         [self reloadSuccessfulContacts];
     }
+    if (notification.object == self.myGridField) [self refreshMapHomeGrid];
 }
 
 - (void)reloadSuccessfulContacts {
@@ -4692,6 +4707,85 @@ static NSView *MakeFT8FlexSpacer(void) {
 - (void)searchChanged:(id)sender {
     (void)sender;
     [self applyTableFilters];
+}
+
+#pragma mark - World map
+
+// The map window is optional and passive: it only receives copies of what was decoded and logged.
+- (void)plotOnMap:(NSArray<TX500FT8Message *> *)messages {
+    TX500WorldMapView *map = self.mapWindowController.mapView;
+    if (!map) return;
+    [self refreshMapHomeGrid];
+    for (TX500FT8Message *message in messages) {
+        if (message.isCycleSeparator || message.isMyTransmission || !message.grid.length) continue;
+        // A hashed callsign arrives as <K1ABC>.
+        NSString *call = [message.callerCall stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"<>"]];
+        if (!call.length || [call isEqualToString:@"..."]) continue;
+        TX500MapSpotKind kind = message.isDirectedToMe ? TX500MapSpotCallingMe :
+            message.isCQ ? TX500MapSpotCQ : message.isWorkedBefore ? TX500MapSpotWorked : TX500MapSpotHeard;
+        [map addSpotWithCallsign:call grid:message.grid kind:kind snr:@(lroundf(message.snrDb)) date:message.timestamp ?: [NSDate date]];
+    }
+}
+
+- (void)reloadMapLogbookLayer {
+    TX500WorldMapView *map = self.mapWindowController.mapView;
+    if (!map) return;
+    NSDateFormatter *dates = [NSDateFormatter new];
+    dates.locale = [[NSLocale alloc] initWithLocaleIdentifier:@"en_US_POSIX"];
+    dates.timeZone = [NSTimeZone timeZoneForSecondsFromGMT:0];
+    dates.dateFormat = @"yyyyMMdd";
+    // One dot per station: its most recent contact that has a grid.
+    NSMutableDictionary<NSString *, TX500MapSpot *> *byCall = [NSMutableDictionary dictionary];
+    for (TX500LogRecord *record in [[TX500LogbookManager sharedManager] allContacts]) {
+        double latitude = 0, longitude = 0;
+        NSString *call = record.callsign.uppercaseString;
+        if (!call.length || !record.grid.length ||
+            ![TX500WorldMapGeometry coordinatesForGrid:record.grid latitude:&latitude longitude:&longitude]) continue;
+        NSDate *date = [dates dateFromString:record.qsoDate ?: @""] ?: [NSDate distantPast];
+        TX500MapSpot *known = byCall[call];
+        if (known && [known.date compare:date] != NSOrderedAscending) continue;
+        TX500MapSpot *spot = [TX500MapSpot new];
+        spot.callsign = call; spot.grid = record.grid.uppercaseString;
+        spot.latitude = latitude; spot.longitude = longitude;
+        spot.kind = TX500MapSpotLogged; spot.date = date;
+        NSString *band = record.band ?: @"", *mode = record.mode ?: @"";
+        spot.note = [[NSString stringWithFormat:@"%@ %@", band, mode] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        byCall[call] = spot;
+    }
+    [map setLoggedSpots:byCall.allValues];
+}
+
+// Where the operator is: the saved station grid, or failing that what this page has in memory.
+- (void)refreshMapHomeGrid {
+    TX500WorldMapView *map = self.mapWindowController.mapView;
+    if (!map) return;
+    // What the Grid field shows is what the Tx messages on this page show, so the map follows it
+    // as soon as it reads as a locator, even before Return saves it. Otherwise: the saved grid.
+    NSString *typed = [self.myGridField.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:@"TX500_OperatorGrid"];
+    NSString *grid = [TX500WorldMapGeometry coordinatesForGrid:typed latitude:NULL longitude:NULL] ? typed :
+        (saved.length ? saved : (self.audioEngine.myGrid ?: @""));
+    map.homeGrid = [grid stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+}
+- (void)mapHomeGridSettingChanged:(NSNotification *)notification {
+    (void)notification;
+    dispatch_async(dispatch_get_main_queue(), ^{ [self refreshMapHomeGrid]; });
+}
+
+- (void)showMapClicked:(id)sender {
+    (void)sender;
+    if (!self.mapWindowController) {
+        self.mapWindowController = [TX500WorldMapWindowController new];
+        // The operator's grid can be edited on several screens; all of them save it to the same
+        // setting, so watch that instead of each screen.
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(mapHomeGridSettingChanged:)
+                                                     name:NSUserDefaultsDidChangeNotification object:nil];
+        [self reloadMapLogbookLayer];
+        // Show what is already in the decode list, oldest first so the newest message wins.
+        [self plotOnMap:[[self.allDecodes reverseObjectEnumerator] allObjects]];
+    }
+    [self refreshMapHomeGrid];
+    [self.mapWindowController showMap];
 }
 
 - (void)clearDecodesClicked:(id)sender {

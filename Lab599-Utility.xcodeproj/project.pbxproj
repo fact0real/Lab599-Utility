@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
         10000603 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 20000603; };
 		10000604 /* DXCCEntities-2026-01.json in Resources */ = {isa = PBXBuildFile; fileRef = 20000604 /* DXCCEntities-2026-01.json */; };
+		10000A03 /* WorldLand-50m.json in Resources */ = {isa = PBXBuildFile; fileRef = 20000A03 /* WorldLand-50m.json */; };
         10000600 /* Lab599AppUpdater.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000600; };
         10000601 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20000601; };
         10000602 /* Sparkle.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 20000601; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -55,6 +56,7 @@
 		10000059 /* TX500FT8AudioEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000059 /* TX500FT8AudioEngine.m */; };
 		1000005A /* TX500FT8AutoEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 2000005A /* TX500FT8AutoEngine.m */; };
 		1000005B /* TX500FT8WaterfallView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2000005B /* TX500FT8WaterfallView.m */; };
+		10000A01 /* TX500WorldMapView.m in Sources */ = {isa = PBXBuildFile; fileRef = 20000A01 /* TX500WorldMapView.m */; };
 		1000005C /* TX500FT8StationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2000005C /* TX500FT8StationController.m */; };
 		1000005D /* constants.c in Sources */ = {isa = PBXBuildFile; fileRef = 2000005D /* constants.c */; };
 		1000005E /* crc.c in Sources */ = {isa = PBXBuildFile; fileRef = 2000005E /* crc.c */; };
@@ -112,6 +114,7 @@
 /* Begin PBXFileReference section */
         20000603 /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
 		20000604 /* DXCCEntities-2026-01.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "DXCCEntities-2026-01.json"; sourceTree = "<group>"; };
+		20000A03 /* WorldLand-50m.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "WorldLand-50m.json"; sourceTree = "<group>"; };
         20000600 /* Lab599AppUpdater.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Lab599AppUpdater.m; sourceTree = "<group>"; };
         20000601 /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Vendor/Sparkle/Sparkle.framework; sourceTree = SOURCE_ROOT; };
 		00000001 /* Lab599 Utility.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lab599 Utility.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -180,6 +183,7 @@
 		20000059 /* TX500FT8AudioEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TX500FT8AudioEngine.m"; sourceTree = "<group>"; };
 		2000005A /* TX500FT8AutoEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TX500FT8AutoEngine.m"; sourceTree = "<group>"; };
 		2000005B /* TX500FT8WaterfallView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TX500FT8WaterfallView.m"; sourceTree = "<group>"; };
+		20000A01 /* TX500WorldMapView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TX500WorldMapView.m"; sourceTree = "<group>"; };
 		2000005C /* TX500FT8StationController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TX500FT8StationController.m"; sourceTree = "<group>"; };
 		2000005D /* constants.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "cft8/ft8/constants.c"; sourceTree = "<group>"; };
 		2000005E /* crc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "cft8/ft8/crc.c"; sourceTree = "<group>"; };
@@ -205,6 +209,7 @@
 		20000089 /* TX500FT8AudioEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TX500FT8AudioEngine.h"; sourceTree = "<group>"; };
 		2000008A /* TX500FT8AutoEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TX500FT8AutoEngine.h"; sourceTree = "<group>"; };
 		2000008B /* TX500FT8WaterfallView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TX500FT8WaterfallView.h"; sourceTree = "<group>"; };
+		20000A02 /* TX500WorldMapView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TX500WorldMapView.h"; sourceTree = "<group>"; };
 		2000008C /* TX500FT8StationController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TX500FT8StationController.h"; sourceTree = "<group>"; };
 		2000008D /* tx500_ft8_shim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "cft8/tx500_ft8_shim.h"; sourceTree = "<group>"; };
 		20000010 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
@@ -380,6 +385,7 @@
 				20000059 /* TX500FT8AudioEngine.m */,
 				2000005A /* TX500FT8AutoEngine.m */,
 				2000005B /* TX500FT8WaterfallView.m */,
+				20000A01 /* TX500WorldMapView.m */,
 				2000005C /* TX500FT8StationController.m */,
 				2000005D /* constants.c */,
 				2000005E /* crc.c */,
@@ -460,6 +466,7 @@
 				20000089 /* TX500FT8AudioEngine.h */,
 				2000008A /* TX500FT8AutoEngine.h */,
 				2000008B /* TX500FT8WaterfallView.h */,
+				20000A02 /* TX500WorldMapView.h */,
 				2000008C /* TX500FT8StationController.h */,
 				2000008D /* tx500_ft8_shim.h */,
 				2000008E /* TX500LogbookManager.h */,
@@ -477,6 +484,7 @@
 			isa = PBXGroup;
 			children = (
 				20000604 /* DXCCEntities-2026-01.json */,
+				20000A03 /* WorldLand-50m.json */,
 				20000004 /* AppIcon.icns */,
 				20000008 /* tx500_radio.png */,
 				2000000A /* tx500_mp.png */,
@@ -573,6 +581,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				10000604 /* DXCCEntities-2026-01.json in Resources */,
+				10000A03 /* WorldLand-50m.json in Resources */,
 				10000603 /* Sparkle-LICENSE.txt in Resources */,
                 10000004 /* AppIcon.icns in Resources */,
 				10000008 /* tx500_radio.png in Resources */,
@@ -651,6 +660,7 @@
 				10000059 /* TX500FT8AudioEngine.m in Sources */,
 				1000005A /* TX500FT8AutoEngine.m in Sources */,
 				1000005B /* TX500FT8WaterfallView.m in Sources */,
+				10000A01 /* TX500WorldMapView.m in Sources */,
 				1000005C /* TX500FT8StationController.m in Sources */,
 				1000005D /* constants.c in Sources */,
 				1000005E /* crc.c in Sources */,

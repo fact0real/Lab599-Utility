@@ -9,6 +9,39 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>Reviewed macOS application releases. No firmware updates are delivered through this feed.</description>
         <language>en</language>
         <item>
+            <title>2.304</title>
+            <pubDate>Tue, 15 Dec 2026 17:05:47 +0330</pubDate>
+            <sparkle:version>310</sparkle:version>
+            <sparkle:shortVersionString>2.304</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.304 (Build 310)
+
+This pre-release replaces the free-form firmware update layout with a clear, gated 8-step firmware update guide. It is ad-hoc signed, not Apple notarized.
+
+## Highlights
+
+- **Guided 8-step firmware update workflow:** The Firmware Update view now presents eight sequential steps with live status indicators (`✓ Done`, `● Current`, `○ Next`), enforcing each prerequisite in order before enabling the next action:
+  1. Connect stable 9–15 V DC power and turn on the radio normally.
+  2. Connect the supplied CAT cable to the Mac and select its `/dev/cu.*` port.
+  3. Obtain a reviewed firmware file (`Download from Lab599` or `Choose .fw`).
+  4. Compare the pictured target with the physical radio and confirm the printed model.
+  5. Check radio voltage while the transceiver is on (9–15 V DC).
+  6. Verify the radio over CAT (`LAB599` protocol at 9600 baud).
+  7. Power off, enter firmware loader mode (showing model-specific key-sequence guidance when applicable), and confirm `"The loader is waiting..."` on the radio display.
+  8. Run `Update Firmware` within 10 minutes of CAT verification, keep power and CAT connected through 100% completion and the final `OK`, then restart and verify the version.
+- **Documentation:** Added the CAT Rev. 4 model capability matrix and implementation rules (`docs/CAT-REV4-MODEL-MATRIX-AND-RULES.md`) and updated `docs/PROTOCOL-SCOPE.md`.
+
+## Validation
+
+The universal `arm64`/`x86_64` application built successfully as version `2.304`, build `310`, and passed `codesign --verify --deep --strict`. `tests/run-firmware-catalog-security-tests.sh` and `tests/run-app-updater-tests.sh` passed. No physical radio or RF transmission was used. The app is locally signed, not Apple notarized.
+
+## Download
+
+`Lab599-Utility-2.304.zip` contains the macOS 12+ application for Apple Silicon and Intel. Compare its SHA-256 with `Lab599-Utility-2.304.zip.sha256`. Manufacturer firmware is not included.
+]]></description>
+            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.304.zip" length="9296640" type="application/octet-stream" sparkle:edSignature="pz4WBjCoZ2YkNm0e+ZeaM9ixp6oCaHRnHqiavPT6tSvifuB2JzXO9/lcjz0a9g9U8mVIlufRsNlZGYMfOhm4DA=="/>
+        </item>
+        <item>
             <title>2.303</title>
             <pubDate>Fri, 04 Dec 2026 09:37:56 +0330</pubDate>
             <sparkle:version>309</sparkle:version>
@@ -64,30 +97,9 @@ The universal arm64/x86_64 app built successfully. The bundled catalog contains 
 ]]></description>
             <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.302.zip" length="9287135" type="application/octet-stream" sparkle:edSignature="CFfgzIldLd2UV6203OpQv0m1jxsZsMG7xDWbNHM3YCidqFPi3tmRd3Yy/HmQkxIrlgmkQXRnpTOsGP5NXOIxBA=="/>
         </item>
-        <item>
-            <title>2.301</title>
-            <pubDate>Thu, 03 Dec 2026 10:43:32 +0330</pubDate>
-            <sparkle:version>307</sparkle:version>
-            <sparkle:shortVersionString>2.301</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# Lab599 Utility 2.301 (Build 307)
-
-This pre-release updates Lab599 Utility with expanded radio-family support, refined digital and telemetry workflows, and signed in-app updates. It is ad-hoc signed, not Apple notarized.
-
-## Highlights
-
-- **Lab599 Radio Family**: Added model-aware support for TX-500, TX-500MP, TX-500 PRO, and TX-500 PRO ALTAI across firmware catalog verification, CAT connection guidance, and documentation.
-- **FT8 / FT4 & Audio**: Improved digital audio engine stability, receive recovery, and station layout controls.
-- **Telemetry & CAT**: Refined real-time telemetry parsing, rolling averages, and CAT diagnostics.
-- **Application Updates**: Signed Ed25519 updates remain available in **Settings → Station → Application Updates** (`https://lab599-utility.asis.sh/updates/appcast.xml`).
-
-Validation uses simulated serial devices, isolated data stores, and disposable local app copies. No RF transmission is part of release testing. Physical radio, firmware, audio-interface, and cloud-provider behavior retain their documented limits.
-]]></description>
-            <enclosure url="https://lab599-utility.asis.sh/releases/Lab599-Utility-2.301.zip" length="9278068" type="application/octet-stream" sparkle:edSignature="d2ju+qvZrLmvWhQb6FEGLt0V675odJ/Ae3kox7MNsa6wkYw7j6wdNgyvlartXBTli0bE6KXoWYJ8ETM8XnyHBw=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: LeFsKfUlQMlUvfb28khF/yNICmxfLEFDkCYBW3WG+ujDUVgKakTWhvGXShuqkHih2aTr+RJqm3H6iwh0AsO4Cw==
-length: 6656
+edSignature: dfCyI45Q29TPQUc5SkZa8kHguUcv1IQLD/lNpk28BnVRg2wU/mW2uJOE3NPOLWASko9bwp/k/yKm6lYHxoqvAw==
+length: 7565
 -->

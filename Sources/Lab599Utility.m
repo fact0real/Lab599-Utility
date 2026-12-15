@@ -381,6 +381,14 @@ static void dumpViewTree(NSView *v, int depth, NSMutableString *outStr) {
 @property(nonatomic, strong) NSTextField *powerSafetyDescLabel;
 @property(nonatomic, strong) NSButton *powerCheckButton;
 @property(nonatomic, assign) double lastDetectedVoltage;
+@property(nonatomic, assign) BOOL firmwareVoltageChecked;
+@property(nonatomic, strong) NSBox *firmwareGuideBox;
+@property(nonatomic, strong) NSArray<NSTextField *> *firmwareStepLabels;
+@property(nonatomic, strong) NSButton *powerCableConfirmed;
+@property(nonatomic, strong) NSButton *catCableConfirmed;
+@property(nonatomic, strong) NSButton *loaderConfirmed;
+@property(nonatomic, strong) NSTextField *firmwareLoaderInstruction;
+@property(nonatomic, assign) BOOL firmwareTransferSucceeded;
 
 - (void)ensureWindowFitsVisibleScreen;
 - (void)resetWindowBoundsToScreen:(id)sender;
@@ -1137,7 +1145,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.sectionTitleLabel.font = [NSFont systemFontOfSize:17 weight:NSFontWeightBold];
 
     NSTextField *instructions = [self wrappingLabel:
-        @"Select a reviewed firmware file. With the radio on normally and CAT set to LAB599 at 9600 baud, click Verify Radio (CAT). Then power off, enter the loader using your model's manual, and click Update Firmware. Keep stable power and the cable connected."];
+        @"Follow the eight steps below in order. Complete every check before starting the firmware transfer."];
     instructions.textColor = NSColor.secondaryLabelColor;
     instructions.font = [NSFont systemFontOfSize:11.5];
     instructions.preferredMaxLayoutWidth = 720.0;
@@ -1210,16 +1218,17 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.updateButton = [NSButton buttonWithTitle:@"Update Firmware" target:self action:@selector(startUpdate:)];
     self.updateButton.bezelStyle = NSBezelStyleRounded;
     self.updateButton.keyEquivalent = @"\r";
-    self.verifyRadioButton = [NSButton buttonWithTitle:@"1. Verify Radio (CAT)" target:self action:@selector(verifyRadioForFirmware:)];
+    self.verifyRadioButton = [NSButton buttonWithTitle:@"Verify Radio (CAT)" target:self action:@selector(verifyRadioForFirmware:)];
     self.syncButton = [NSButton buttonWithTitle:@"Synchronize Clock" target:self action:@selector(startTimeSync:)];
     self.syncButton.bezelStyle = NSBezelStyleRounded;
     self.syncButton.hidden = YES;
 
-    self.actionRow = [NSStackView stackViewWithViews:@[self.verifyRadioButton, self.updateButton, self.syncButton]];
+    self.actionRow = [NSStackView stackViewWithViews:@[self.syncButton]];
     self.actionRow.detachesHiddenViews = YES;
     self.actionRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     self.actionRow.spacing = 12;
     self.actionRow.translatesAutoresizingMaskIntoConstraints = NO;
+    self.firmwareGuideBox = [self buildFirmwareGuideBox];
 
     __weak AppDelegate *weakSelf = self;
     self.stationCore=[TX500StationCore new];
@@ -1554,7 +1563,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     [self.cardSpacer setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationVertical];
 
     NSStackView *featureStack = [NSStackView stackViewWithViews:@[
-        fileRow, self.radioPreviewBox, self.powerSafetyBox, timeRow,
+        self.firmwareGuideBox, timeRow,
         self.audioMonitorController.view, self.cwStationController.view, self.ft8StationController.view, self.sstvController.view, self.voiceKeyerController.view, self.stationController.view, self.clusterController.view, self.logbookController.view, self.telemetryController.view, self.screenController.view,
         self.tools.view, self.modController.view,
         self.driverController.view, self.docsController.view, self.helpController.view, self.feedbackController.view,
@@ -1577,8 +1586,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     ]];
 
     NSArray<NSView *> *featureChildViews = @[
-        self.radioPreviewBox,
-        self.powerSafetyBox,
+        self.firmwareGuideBox,
         self.audioMonitorController.view,
         self.cwStationController.view,
         self.ft8StationController.view,
@@ -2030,11 +2038,11 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.portMenu.enabled = self.hasPorts;
     if (![previous isEqualToString:self.portMenu.selectedItem.title]) {
         [self clearFirmwareCATVerification];
+        self.firmwareVoltageChecked = NO;
         self.radioPictureConfirmation.state = NSControlStateValueOff;
         self.radioPictureConfirmedHash = nil;
     }
-    self.verifyRadioButton.enabled = self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed];
-    self.updateButton.enabled = self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed] && [self firmwareCATVerificationIsCurrentForPort:self.portMenu.selectedItem.title hash:self.firmwareLoadedSHA256];
+    [self refreshFirmwareActionAvailability];
     self.syncButton.enabled = self.hasPorts;
     [self.tools portsAvailable:self.hasPorts];
     [self.modController setPortsAvailable:self.hasPorts];
@@ -2572,6 +2580,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     if (isFeedback) [self.feedbackController refreshDiagnostics];
 
     self.firmwareRow.hidden = !isFW;
+    self.firmwareGuideBox.hidden = !isFW;
     self.radioPreviewBox.hidden = !isFW;
     self.powerSafetyBox.hidden = !isFW;
     self.timeRow.hidden = !isSync;
@@ -2579,7 +2588,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.updateButton.hidden = !isFW;
     self.verifyRadioButton.hidden = !isFW;
     self.syncButton.hidden = !isSync;
-    self.actionRow.hidden = (!isFW && !isSync);
+    self.actionRow.hidden = !isSync;
     self.updateButton.keyEquivalent = isFW ? @"\r" : @"";
     self.syncButton.keyEquivalent = isSync ? @"\r" : @"";
     self.progressBar.doubleValue = 0;
@@ -2593,8 +2602,9 @@ static NSInteger CWReceiveMode(NSString *command) {
         self.instructions.stringValue = @"Follow each step to review transmit coverage, save a backup, and apply changes only after you confirm them. Radio calibration and power settings are protected.";
         self.statusLabel.stringValue = @"Step 1 of 5 · Connect the radio, then read its current settings and create a backup.";
     } else if (isFW) {
-        self.instructions.stringValue = @"Select reviewed firmware and confirm the pictured target matches your radio's printed model. With the radio on normally and CAT set to LAB599 at 9600 baud, click Verify Radio (CAT). Then enter the loader using your model's manual and click Update Firmware. Keep stable power and the cable connected.";
+        self.instructions.stringValue = @"Follow the eight steps below in order. Complete every check before starting the firmware transfer.";
         self.statusLabel.stringValue = @"Select the transceiver's serial port and choose or download the firmware file.";
+        [self refreshFirmwareGuide];
     } else if (isSync) {
         self.instructions.stringValue = @"Turn the radio on normally with POWER. Lab599 Utility disciplines an internal continuous UTC clock using multi-source network time, calibrated holdover, and robust FT8 timing consensus when offline. Choose local time or UTC for the radio display; the host system clock is never stepped.";
         self.statusLabel.stringValue = @"Ready to synchronize the radio clock in normal operating mode.";
@@ -2665,13 +2675,12 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.operationPicker.enabled = self.timeZoneMenu.enabled = self.refreshButton.enabled = !busy;
     self.chooseButton.enabled = self.onlineButton.enabled = !busy;
     self.portMenu.enabled = !busy && self.hasPorts;
-    self.verifyRadioButton.enabled = !busy && self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed];
-    self.updateButton.enabled = !busy && self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed] && [self firmwareCATVerificationIsCurrentForPort:self.portMenu.selectedItem.title hash:self.firmwareLoadedSHA256];
     self.syncButton.enabled = !busy && self.hasPorts;
     self.outdoorModeButton.enabled = !busy;
     for (TX500SidebarButton *btn in self.sidebarItems) {
         btn.enabled = !busy;
     }
+    [self refreshFirmwareActionAvailability];
     if (busy) {
         self.activity = [NSProcessInfo.processInfo beginActivityWithOptions:(NSActivityUserInitiated | NSActivityIdleSystemSleepDisabled) reason:@"Lab599 Utility radio operation"];
     } else {
@@ -2828,6 +2837,165 @@ static NSInteger CWReceiveMode(NSString *command) {
     return box;
 }
 
+- (NSBox *)buildFirmwareGuideBox {
+    NSBox *box = [NSBox new];
+    box.boxType = NSBoxCustom;
+    box.titlePosition = NSNoTitle;
+    box.cornerRadius = 9;
+    box.borderWidth = 1;
+    box.borderColor = NSColor.separatorColor;
+    box.fillColor = NSColor.controlBackgroundColor;
+    box.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSTextField *heading = [self label:@"Firmware update · 8 steps"];
+    heading.font = [NSFont systemFontOfSize:15 weight:NSFontWeightBold];
+    NSTextField *note = [self wrappingLabel:@"Complete the steps in order. The radio stays on normally through the voltage and CAT checks. Keep DC power and CAT connected throughout transfer."];
+    note.textColor = NSColor.secondaryLabelColor;
+    note.font = [NSFont systemFontOfSize:11.5];
+    NSArray<NSString *> *titles = @[
+        @"1  Connect stable DC power and turn on the radio",
+        @"2  Connect the supplied CAT cable to the Mac",
+        @"3  Obtain the correct firmware",
+        @"4  Confirm the pictured radio and printed model",
+        @"5  Check radio voltage while it is on",
+        @"6  Verify the radio over CAT",
+        @"7  Enter firmware loader mode",
+        @"8  Update firmware, then restart the radio"
+    ];
+    NSArray<NSString *> *details = @[
+        @"On TX-500 Discovery, connect the supplied two-hole power lead to the upper-left DC 9–15V socket and a stable 9–15 V DC supply. Turn the radio on normally. For other models, follow the printed DC input label.",
+        @"Connect the supplied CAT lead to the radio's CAT socket and its USB end to the Mac. The supplied USB plug may be blue; select its /dev/cu.* port above.",
+        @"Use Download from Lab599 with internet access, or Choose .fw to select a reviewed file already on your Mac.",
+        @"Compare the firmware target picture with the physical radio and the model printed on it, then tick its confirmation.",
+        @"With the radio still on, click Check Radio Voltage. Confirm the external DC supply remains connected; voltage alone cannot identify the power source.",
+        @"Set the radio CAT protocol to LAB599 at 9600 baud, then click Verify Radio (CAT). A visible USB port alone is insufficient.",
+        @"After CAT verification, turn the radio off. Follow the loader key sequence for your exact model and wait for “The loader is waiting...” on its display.",
+        @"Click Update Firmware within 10 minutes of CAT verification. Keep power and CAT connected until the final OK and 100% completion, then restart and check the version."
+    ];
+    self.powerCableConfirmed = [NSButton checkboxWithTitle:@"DC supply connected; radio is on" target:self action:@selector(firmwareGuideChanged:)];
+    self.catCableConfirmed = [NSButton checkboxWithTitle:@"CAT cable connected to radio and Mac" target:self action:@selector(firmwareGuideChanged:)];
+    self.loaderConfirmed = [NSButton checkboxWithTitle:@"The radio displays “The loader is waiting...”" target:self action:@selector(firmwareGuideChanged:)];
+    NSMutableArray<NSTextField *> *stateLabels = [NSMutableArray array];
+    NSMutableArray<NSView *> *rows = [NSMutableArray array];
+    for (NSInteger i = 0; i < 8; i++) {
+        NSBox *row = [NSBox new];
+        row.boxType = NSBoxCustom;
+        row.titlePosition = NSNoTitle;
+        row.cornerRadius = 7;
+        row.borderWidth = 1;
+        row.borderColor = NSColor.separatorColor;
+        row.fillColor = NSColor.windowBackgroundColor;
+        row.translatesAutoresizingMaskIntoConstraints = NO;
+        NSTextField *title = [self label:titles[i]];
+        title.font = [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold];
+        NSTextField *state = [self label:@"Waiting"];
+        state.font = [NSFont systemFontOfSize:10 weight:NSFontWeightSemibold];
+        state.textColor = NSColor.secondaryLabelColor;
+        [stateLabels addObject:state];
+        NSView *spacer = [NSView new];
+        [spacer setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        NSStackView *top = [NSStackView stackViewWithViews:@[title, spacer, state]];
+        top.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+        top.alignment = NSLayoutAttributeCenterY;
+        top.spacing = 8;
+        NSTextField *detail = [self wrappingLabel:details[i]];
+        detail.font = [NSFont systemFontOfSize:11];
+        detail.textColor = NSColor.secondaryLabelColor;
+        if (i == 6) self.firmwareLoaderInstruction = detail;
+        NSMutableArray<NSView *> *parts = [NSMutableArray arrayWithObjects:top, detail, nil];
+        if (i == 0) [parts addObject:self.powerCableConfirmed];
+        if (i == 1) [parts addObject:self.catCableConfirmed];
+        if (i == 2) [parts addObject:self.firmwareRow];
+        if (i == 3) [parts addObject:self.radioPreviewBox];
+        if (i == 4) [parts addObject:self.powerSafetyBox];
+        if (i == 5) [parts addObject:self.verifyRadioButton];
+        if (i == 6) [parts addObject:self.loaderConfirmed];
+        if (i == 7) [parts addObject:self.updateButton];
+        NSStackView *body = [NSStackView stackViewWithViews:parts];
+        body.orientation = NSUserInterfaceLayoutOrientationVertical;
+        body.alignment = NSLayoutAttributeLeading;
+        body.spacing = 4;
+        body.translatesAutoresizingMaskIntoConstraints = NO;
+        [row.contentView addSubview:body];
+        NSMutableArray<NSLayoutConstraint *> *rowConstraints = [NSMutableArray arrayWithArray:@[
+            [body.topAnchor constraintEqualToAnchor:row.contentView.topAnchor constant:8],
+            [body.bottomAnchor constraintEqualToAnchor:row.contentView.bottomAnchor constant:-8],
+            [body.leadingAnchor constraintEqualToAnchor:row.contentView.leadingAnchor constant:10],
+            [body.trailingAnchor constraintEqualToAnchor:row.contentView.trailingAnchor constant:-10],
+            [top.widthAnchor constraintEqualToAnchor:body.widthAnchor],
+            [detail.widthAnchor constraintEqualToAnchor:body.widthAnchor]
+        ]];
+        if (i == 2) [rowConstraints addObject:[self.firmwareRow.widthAnchor constraintEqualToAnchor:body.widthAnchor]];
+        if (i == 3) [rowConstraints addObject:[self.radioPreviewBox.widthAnchor constraintEqualToAnchor:body.widthAnchor]];
+        if (i == 4) [rowConstraints addObject:[self.powerSafetyBox.widthAnchor constraintEqualToAnchor:body.widthAnchor]];
+        [NSLayoutConstraint activateConstraints:rowConstraints];
+        [rows addObject:row];
+    }
+    self.firmwareStepLabels = stateLabels;
+    NSStackView *stack = [NSStackView stackViewWithViews:[@[(NSView *)heading, note] arrayByAddingObjectsFromArray:rows]];
+    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
+    stack.alignment = NSLayoutAttributeLeading;
+    stack.spacing = 7;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [box.contentView addSubview:stack];
+    NSMutableArray<NSLayoutConstraint *> *constraints = [NSMutableArray arrayWithArray:@[
+        [stack.topAnchor constraintEqualToAnchor:box.contentView.topAnchor constant:12],
+        [stack.bottomAnchor constraintEqualToAnchor:box.contentView.bottomAnchor constant:-12],
+        [stack.leadingAnchor constraintEqualToAnchor:box.contentView.leadingAnchor constant:12],
+        [stack.trailingAnchor constraintEqualToAnchor:box.contentView.trailingAnchor constant:-12],
+        [note.widthAnchor constraintEqualToAnchor:stack.widthAnchor]
+    ]];
+    for (NSView *row in rows) [constraints addObject:[row.widthAnchor constraintEqualToAnchor:stack.widthAnchor]];
+    [NSLayoutConstraint activateConstraints:constraints];
+    [self refreshFirmwareGuide];
+    return box;
+}
+
+- (void)firmwareGuideChanged:(id)sender {
+    (void)sender;
+    if (self.powerCableConfirmed.state != NSControlStateValueOn) self.catCableConfirmed.state = NSControlStateValueOff;
+    self.loaderConfirmed.enabled = self.verifiedCATReply.length > 0;
+    if (self.powerCableConfirmed.state != NSControlStateValueOn || self.catCableConfirmed.state != NSControlStateValueOn) {
+        self.firmwareTransferSucceeded = NO;
+        self.firmwareVoltageChecked = NO;
+        self.loaderConfirmed.state = NSControlStateValueOff;
+        [self clearFirmwareCATVerification];
+    }
+    [self refreshFirmwareActionAvailability];
+}
+
+- (void)refreshFirmwareGuide {
+    if (self.firmwareStepLabels.count != 8) return;
+    BOOL power = self.powerCableConfirmed.state == NSControlStateValueOn;
+    BOOL cable = self.catCableConfirmed.state == NSControlStateValueOn;
+    BOOL file = self.firmwareURL != nil && self.firmwareLoadedSHA256.length > 0;
+    BOOL picture = [self radioPictureIsConfirmed];
+    BOOL voltage = self.firmwareVoltageChecked && self.lastDetectedVoltage >= 9.0 && self.lastDetectedVoltage <= 15.0;
+    BOOL cat = self.firmwareTransferSucceeded ||
+        [self firmwareCATVerificationIsCurrentForPort:self.portMenu.selectedItem.title hash:self.firmwareLoadedSHA256];
+    self.powerCableConfirmed.enabled = !self.busy;
+    self.catCableConfirmed.enabled = power && !self.busy;
+    self.chooseButton.enabled = power && cable && !self.busy;
+    self.onlineButton.enabled = power && cable && !self.busy;
+    self.powerCheckButton.enabled = power && cable && file && picture && !self.busy;
+    self.loaderConfirmed.enabled = power && cable && file && picture && voltage && cat && !self.busy;
+    BOOL loader = self.firmwareTransferSucceeded || (self.loaderConfirmed.state == NSControlStateValueOn && cat);
+    NSArray<NSNumber *> *done = @[@(power), @(cable), @(file), @(picture), @(voltage), @(cat), @(loader), @(self.firmwareTransferSucceeded)];
+    NSInteger current = NSNotFound;
+    for (NSInteger i = 0; i < 8; i++) if (![done[i] boolValue]) { current = i; break; }
+    for (NSInteger i = 0; i < 8; i++) {
+        NSTextField *label = self.firmwareStepLabels[i];
+        BOOL completed = [done[i] boolValue];
+        label.stringValue = completed ? @"✓ Done" : (i == current ? @"● Current" : @"○ Next");
+        label.textColor = completed ? NSColor.systemGreenColor : (i == current ? NSColor.systemBlueColor : NSColor.secondaryLabelColor);
+    }
+    NSData *selectedFirmware = self.firmwareURL ? [NSData dataWithContentsOfURL:self.firmwareURL] : nil;
+    NSString *model = selectedFirmware ? [Lab599FirmwareCatalog reviewedModelForFirmwareData:selectedFirmware] : nil;
+    self.firmwareLoaderInstruction.stringValue = [model isEqualToString:@"TX-500 Discovery"] ?
+        @"After CAT verification, turn the radio off. Hold the upper-row third button from the left, press and release POWER once, then release that button. Confirm “The loader is waiting...” appears on the radio." :
+        @"After CAT verification, turn the radio off. Use the loader key sequence in the manual for the exact model printed on your radio. Confirm “The loader is waiting...” appears on the radio.";
+}
+
 - (NSBox *)buildPowerSafetyBox {
     NSBox *box = [NSBox new];
     box.titlePosition = NSNoTitle;
@@ -2838,11 +3006,11 @@ static NSInteger CWReceiveMode(NSString *command) {
     box.fillColor = [NSColor controlBackgroundColor];
     box.translatesAutoresizingMaskIntoConstraints = NO;
 
-    self.powerSafetyTitleLabel = [NSTextField labelWithString:@"⚡ Power Requirement: 9–15V DC (Stable External Power Recommended)"];
+    self.powerSafetyTitleLabel = [NSTextField labelWithString:@"⚡ Power Requirement: Stable External 9–15 V DC"];
     self.powerSafetyTitleLabel.font = [NSFont systemFontOfSize:12 weight:NSFontWeightBold];
     self.powerSafetyTitleLabel.textColor = [NSColor labelColor];
 
-    self.powerSafetyDescLabel = [self wrappingLabel:@"Note for BP-500/550 Battery Pack: In bootloader mode (\"The loader is waiting...\"), the transceiver does not detect the Battery Pack and powers off automatically after 10 seconds. Connect external power (13.8V DC) or keep the Battery Pack PWR button held continuously throughout the update."];
+    self.powerSafetyDescLabel = [self wrappingLabel:@"Use a stable external 9–15 V DC supply. Check the voltage while the radio is on normally, then keep the supply and CAT cable connected throughout the update."];
     self.powerSafetyDescLabel.font = [NSFont systemFontOfSize:11];
     self.powerSafetyDescLabel.textColor = [NSColor secondaryLabelColor];
 
@@ -2881,33 +3049,39 @@ static NSInteger CWReceiveMode(NSString *command) {
 }
 
 - (void)updatePowerSafetyUI {
-    if (self.lastDetectedVoltage > 7.0 && self.lastDetectedVoltage <= 12.8) {
+    if (self.lastDetectedVoltage > 0.0 && (self.lastDetectedVoltage < 9.0 || self.lastDetectedVoltage > 15.0)) {
         self.powerSafetyBox.borderColor = [NSColor systemOrangeColor];
         self.powerSafetyBox.fillColor = [NSColor colorWithSRGBRed:1.0 green:0.5 blue:0.0 alpha:0.08];
-        self.powerSafetyTitleLabel.stringValue = [NSString stringWithFormat:@"⚠️ CAUTION: BP-500/550 Battery Pack Power Detected (%.1f V)", self.lastDetectedVoltage];
+        self.powerSafetyTitleLabel.stringValue = [NSString stringWithFormat:@"⚠️ Voltage outside 9–15 V (%.1f V)", self.lastDetectedVoltage];
         self.powerSafetyTitleLabel.textColor = [NSColor systemOrangeColor];
-        self.powerSafetyDescLabel.stringValue = @"Transceiver is running on Battery Pack! In bootloader mode (\"The loader is waiting...\"), the radio does NOT detect the Battery Pack and switches off automatically after 10 seconds. Connect an external power supply (13.8V DC) or keep the Battery Pack PWR button firmly held down for the entire update.";
+        self.powerSafetyDescLabel.stringValue = @"Use a stable external 9–15 V DC supply and check voltage again with the radio on. Update is blocked outside this range.";
         self.powerSafetyDescLabel.textColor = [NSColor labelColor];
-    } else if (self.lastDetectedVoltage > 13.0) {
+    } else if (self.lastDetectedVoltage >= 9.0 && self.lastDetectedVoltage <= 15.0) {
         self.powerSafetyBox.borderColor = [NSColor colorWithSRGBRed:0.2 green:0.7 blue:0.3 alpha:0.8];
         self.powerSafetyBox.fillColor = [NSColor colorWithSRGBRed:0.1 green:0.7 blue:0.2 alpha:0.08];
-        self.powerSafetyTitleLabel.stringValue = [NSString stringWithFormat:@"✓ Stable External DC Power Verified (%.1f V)", self.lastDetectedVoltage];
+        self.powerSafetyTitleLabel.stringValue = [NSString stringWithFormat:@"✓ Radio voltage in range (%.1f V)", self.lastDetectedVoltage];
         self.powerSafetyTitleLabel.textColor = [NSColor colorWithSRGBRed:0.1 green:0.65 blue:0.25 alpha:1.0];
-        self.powerSafetyDescLabel.stringValue = @"External DC power supply detected. Voltage is within optimal operating range (9–15V) for firmware updating.";
+        self.powerSafetyDescLabel.stringValue = @"CAT reports 9–15 V at the radio. Confirm the stable external DC supply is connected; voltage alone does not identify the power source.";
         self.powerSafetyDescLabel.textColor = [NSColor secondaryLabelColor];
     } else {
         self.powerSafetyBox.borderColor = [NSColor separatorColor];
         self.powerSafetyBox.fillColor = [NSColor controlBackgroundColor];
         self.powerSafetyTitleLabel.stringValue = @"⚡ Radio Voltage Not Verified";
         self.powerSafetyTitleLabel.textColor = [NSColor labelColor];
-        self.powerSafetyDescLabel.stringValue = @"Turn the radio on in normal mode, set its CAT Protocol menu to LAB599 at 9600 baud, and click Check Radio Voltage. For firmware updates, use stable 9–15V DC power; when using BP-500/550, hold its PWR button throughout the update.";
+        self.powerSafetyDescLabel.stringValue = @"Turn the radio on normally, set CAT Protocol to LAB599 at 9600 baud, and click Check Radio Voltage. Use a stable external 9–15 V DC supply.";
         self.powerSafetyDescLabel.textColor = [NSColor secondaryLabelColor];
     }
+    [self refreshFirmwareActionAvailability];
 }
 
 - (void)checkPowerStatus:(id)sender {
     (void)sender;
     if (self.busy) return;
+    if (self.powerCableConfirmed.state != NSControlStateValueOn ||
+        self.catCableConfirmed.state != NSControlStateValueOn || ![self radioPictureIsConfirmed]) {
+        [self showAlert:@"Complete steps 1–4" message:@"Connect power and CAT, select reviewed firmware, and confirm the pictured model before checking voltage." warning:YES];
+        return;
+    }
     NSString *port = self.portMenu.selectedItem.title;
     if (!self.hasPorts || ![port hasPrefix:@"/dev/cu."]) {
         [self showAlert:@"Serial Port Required" message:@"Please select a valid radio serial port first." warning:YES];
@@ -2916,6 +3090,7 @@ static NSInteger CWReceiveMode(NSString *command) {
 
     [self appendLog:[NSString stringWithFormat:@"Probing radio power status via CAT on %@...", port]];
     self.lastDetectedVoltage = 0.0;
+    self.firmwareVoltageChecked = NO;
     [self updatePowerSafetyUI];
     self.powerCheckButton.enabled = NO;
     self.powerCheckButton.title = @"Checking…";
@@ -2945,9 +3120,9 @@ static NSInteger CWReceiveMode(NSString *command) {
             self.powerCheckButton.title = @"Check Radio Voltage";
             if (probedVolts > 7.0) {
                 self.lastDetectedVoltage = probedVolts;
+                self.firmwareVoltageChecked = probedVolts >= 9.0 && probedVolts <= 15.0;
                 [self updatePowerSafetyUI];
-                [self appendLog:[NSString stringWithFormat:@"CAT power check successful: Voltage = %.1f V (%@)",
-                    probedVolts, (probedVolts <= 12.8 ? @"BP-500/550 Battery Pack" : @"External DC Power Supply")]];
+                [self appendLog:[NSString stringWithFormat:@"CAT power check successful: Voltage = %.1f V (power source confirmed by operator)", probedVolts]];
             } else {
                 self.lastDetectedVoltage = 0.0;
                 [self updatePowerSafetyUI];
@@ -3029,10 +3204,13 @@ static NSInteger CWReceiveMode(NSString *command) {
 }
 
 - (void)refreshFirmwareActionAvailability {
-    BOOL ready = self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed];
+    BOOL ready = !self.busy && self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed] &&
+        self.powerCableConfirmed.state == NSControlStateValueOn && self.catCableConfirmed.state == NSControlStateValueOn &&
+        self.firmwareVoltageChecked && self.lastDetectedVoltage >= 9.0 && self.lastDetectedVoltage <= 15.0;
     self.verifyRadioButton.enabled = ready;
-    self.updateButton.enabled = ready &&
+    self.updateButton.enabled = ready && self.loaderConfirmed.state == NSControlStateValueOn &&
         [self firmwareCATVerificationIsCurrentForPort:self.portMenu.selectedItem.title hash:self.firmwareLoadedSHA256];
+    [self refreshFirmwareGuide];
 }
 
 - (void)radioPictureConfirmationChanged:(NSButton *)sender {
@@ -3074,6 +3252,8 @@ static NSInteger CWReceiveMode(NSString *command) {
 
 - (void)clearLoadedFirmwareSelection {
     [self clearFirmwareCATVerification];
+    self.firmwareTransferSucceeded = NO;
+    self.firmwareVoltageChecked = NO;
     self.firmwareURL = nil;
     self.firmwareExpectedSHA256 = nil;
     self.firmwareLoadedSHA256 = nil;
@@ -3086,6 +3266,8 @@ static NSInteger CWReceiveMode(NSString *command) {
 
 - (void)setLoadedFirmwareURL:(NSURL *)url firmwareData:(NSData *)data isOnlineDownload:(BOOL)isOnline {
     [self clearFirmwareCATVerification];
+    self.firmwareTransferSucceeded = NO;
+    self.firmwareVoltageChecked = NO;
     NSString *model = [Lab599FirmwareCatalog reviewedModelForFirmwareData:data];
     if (!model) {
         [self clearLoadedFirmwareSelection];
@@ -3108,7 +3290,7 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.statusLabel.stringValue = [NSString stringWithFormat:@"Firmware ready: %@. Turn the radio on normally, then click Verify Radio (CAT).", url.lastPathComponent];
     self.updateButton.enabled = NO;
     [self updateRadioPreviewForFirmwareData:data url:url];
-    self.verifyRadioButton.enabled = self.hasPorts && [self stationCanEdit] && [self radioPictureIsConfirmed];
+    [self refreshFirmwareActionAvailability];
 }
 
 #pragma mark - Online Firmware Catalog Sheet
@@ -4259,6 +4441,8 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.verifiedCATFirmwareSHA256 = nil;
     self.verifiedCATAt = 0;
     self.updateButton.enabled = NO;
+    self.loaderConfirmed.state = NSControlStateValueOff;
+    [self refreshFirmwareGuide];
 }
 
 - (BOOL)firmwareCATVerificationIsCurrentForPort:(NSString *)port hash:(NSString *)hash {
@@ -4273,6 +4457,12 @@ static NSInteger CWReceiveMode(NSString *command) {
     if (self.busy || self.operationPicker.selectedSegment != 0 || ![self stationCanEdit]) return;
     if (![self radioPictureIsConfirmed]) {
         [self showAlert:@"Confirm the radio picture" message:@"Compare the pictured target with your connected radio and confirm its printed model before CAT verification." warning:YES];
+        return;
+    }
+    if (self.powerCableConfirmed.state != NSControlStateValueOn ||
+        self.catCableConfirmed.state != NSControlStateValueOn ||
+        !self.firmwareVoltageChecked || self.lastDetectedVoltage < 9.0 || self.lastDetectedVoltage > 15.0) {
+        [self showAlert:@"Complete the preparation checks" message:@"Confirm power and CAT cables, then check 9–15 V radio voltage while the radio is on." warning:YES];
         return;
     }
     NSString *portPath = self.portMenu.selectedItem.title;
@@ -4313,6 +4503,7 @@ static NSInteger CWReceiveMode(NSString *command) {
                 [self showAlert:@"Radio identity not verified" message:[NSString stringWithFormat:@"%@\n\nTurn the radio on normally, set CAT protocol to LAB599 at 9600 baud, and retry. No firmware was sent.", problem] warning:YES];
             }
             [self setToolsBusy:NO];
+            [self refreshFirmwareActionAvailability];
         });
     });
 }
@@ -4328,6 +4519,13 @@ static NSInteger CWReceiveMode(NSString *command) {
     if (!self.hasPorts || ![port hasPrefix:@"/dev/cu."] || !self.firmwareURL) return;
     if (![self radioPictureIsConfirmed]) {
         [self showAlert:@"Confirm the radio picture" message:@"The connected radio must match the pictured firmware target and printed model. No firmware was sent." warning:YES];
+        return;
+    }
+    if (self.powerCableConfirmed.state != NSControlStateValueOn ||
+        self.catCableConfirmed.state != NSControlStateValueOn ||
+        !self.firmwareVoltageChecked || self.lastDetectedVoltage < 9.0 || self.lastDetectedVoltage > 15.0 ||
+        self.loaderConfirmed.state != NSControlStateValueOn) {
+        [self showAlert:@"Complete all eight steps" message:@"Confirm the cables, check radio voltage while on, and confirm the loader message before starting transfer." warning:YES];
         return;
     }
 
@@ -4362,40 +4560,10 @@ static NSInteger CWReceiveMode(NSString *command) {
         return;
     }
 
-    if (self.lastDetectedVoltage > 7.0 && self.lastDetectedVoltage <= 12.8) {
-        NSAlert *batteryAlert = [NSAlert new];
-        batteryAlert.alertStyle = NSAlertStyleCritical;
-        batteryAlert.messageText = @"⚠️ Critical Warning: BP-500/550 Battery Pack Detected!";
-        batteryAlert.informativeText = [NSString stringWithFormat:
-            @"The transceiver is running on battery power (detected: %.1f V).\n\n"
-            @"CRITICAL SAFETY NOTICE (Lab599 User Manual):\n"
-            @"\"Note for transceivers equipped with a BP-500/550 Battery Pack: in bootloader mode, the transceiver does not detect the Battery Pack. Since no data communication occurs for 10 seconds, the battery pack switches off automatically.\"\n\n"
-            @"An unexpected power shutdown during firmware writing will corrupt the firmware and may brick your radio!\n\n"
-            @"REQUIRED ACTION:\n"
-            @"1. Connect the transceiver to an external DC power supply (9–15 V, recommended 13.8 V).\n"
-            @"— OR —\n"
-            @"2. If flashing on battery pack, you MUST hold down the PWR button on the Battery Pack continuously during the ENTIRE update process.\n\n"
-            @"Are you holding the Battery Pack PWR button, or ready to connect external power?",
-            self.lastDetectedVoltage];
-        [batteryAlert addButtonWithTitle:@"I am holding Battery PWR button — Proceed"];
-        [batteryAlert addButtonWithTitle:@"Cancel Update (Connect External Power)"];
-        if ([batteryAlert runModal] != NSAlertFirstButtonReturn) {
-            [self appendLog:@"Update cancelled by user to connect external power supply."];
-            return;
-        }
-    }
-
     NSAlert *confirmation = [NSAlert new];
     confirmation.alertStyle = NSAlertStyleWarning;
     confirmation.messageText = @"Start the firmware update?";
-    NSString *powerInfo = nil;
-    if (self.lastDetectedVoltage > 13.0) {
-        powerInfo = [NSString stringWithFormat:@"Earlier CAT voltage reading: %.1f V. Confirm stable external power before flashing.", self.lastDetectedVoltage];
-    } else if (self.lastDetectedVoltage > 7.0) {
-        powerInfo = [NSString stringWithFormat:@"Earlier CAT voltage reading: %.1f V. If using BP-500/550, hold its PWR button throughout the update.", self.lastDetectedVoltage];
-    } else {
-        powerInfo = @"Power Source: 9–15V DC external power required (Hold Battery Pack PWR if on BP-500/550).";
-    }
+    NSString *powerInfo = [NSString stringWithFormat:@"Earlier CAT voltage reading: %.1f V. Keep the confirmed external DC supply connected.", self.lastDetectedVoltage];
 
     confirmation.informativeText = [NSString stringWithFormat:
         @"Firmware: %@\nReviewed target: %@\nNormal-mode CAT reply: %@ on %@\n%@\n\nThe CAT check distinguishes TX-500 family from TX-500MP; it does not independently distinguish Discovery, PRO, or ALTAI. Select the exact model printed on the radio below. Confirm it now displays \"The loader is waiting...\" and keep power and cable connected.",
@@ -4476,17 +4644,20 @@ static NSInteger CWReceiveMode(NSString *command) {
             [self refreshPorts:nil];
 
             if (result.success) {
+                self.firmwareTransferSucceeded = YES;
                 self.progressBar.doubleValue = 1;
                 self.statusLabel.stringValue = @"Update acknowledged by the transceiver. Restart the radio and check firmware version.";
                 [self showAlert:@"Firmware transfer complete"
                         message:@"The radio returned its final OK confirmation. Check its display, then power-cycle the transceiver and verify the firmware version."
                         warning:NO];
             } else {
+                self.firmwareTransferSucceeded = NO;
                 self.statusLabel.stringValue = [NSString stringWithFormat:@"Stopped during %@. Check diagnostic log.", result.phase];
                 [self showAlert:@"Firmware update was not confirmed"
                         message:[NSString stringWithFormat:@"%@\n\nIf the radio reports \"The firmware is not sent\", power-cycle into Loader mode again before retrying. Save the diagnostic log for troubleshooting.", result.failure]
                         warning:YES];
             }
+            [self refreshFirmwareActionAvailability];
         });
     });
 }

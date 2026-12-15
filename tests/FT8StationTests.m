@@ -461,6 +461,9 @@ int main(int argc, const char * argv[]) {
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"R9FE"] isEqualToString:@"Asiatic Russia"], @"R9FE is Asiatic Russia");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"R9FE"] isEqualToString:@"🇷🇺"], @"R9FE flag is Russia");
 
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"UI9FE"] isEqualToString:@"Asiatic Russia"], @"UI9FE is Asiatic Russia");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"UI9FE"] isEqualToString:@"🇷🇺"], @"UI9FE flag is Russia");
+
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"UC6W"] isEqualToString:@"European Russia"], @"UC6W is European Russia");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"UC6W"] isEqualToString:@"🇷🇺"], @"UC6W flag is Russia");
         // The R series and the remaining call areas, which the 2.303 catalog left unresolved.

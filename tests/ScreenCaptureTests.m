@@ -359,6 +359,7 @@ int main(void) {
         [honest handleChassisControlPress:TX500ControlLock atChassisPoint:NSZeroPoint];
         BOOL lockedSent=SpinUntil(^BOOL{ @synchronized(fakeRadioCommands) { return [fakeRadioCommands containsObject:@"LK10;"]; } },3);
         Check(lockedSent, @"Lock button sends the documented lock command from a known unlocked state");
+        SpinUntil(^BOOL{ return ![[honest valueForKey:@"isPolling"] boolValue]; },10);
         fakeReplies[@"FA;"] = @"FA00014074000;";
         RefreshFromFakeRadio(honest);
         [honest renderAndUpdateDisplay];

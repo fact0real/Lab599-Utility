@@ -16,7 +16,7 @@ static void Parser(void) {
     Check([s.band isEqual:@"20m"],@"Existing band mapping reused");
     s=[TX500DXSpot parseLine:Line(@"EP2AES/P",@"strong signal",@"0001") receivedAt:now]; Check([s.modeHint isEqual:@"Unknown"],@"No mode inferred from frequency");
     Check([s.callsign isEqual:@"EP2AES/P"],@"Portable calls preserved");
-    for(NSArray *entry in @[@[@"EP2AES/P",@"Iran",@"🇮🇷"],@[@"SA6FAX",@"Sweden",@"🇸🇪"],@[@"9K2KO",@"Kuwait",@"🇰🇼"],@[@"R8PG/P",@"Asiatic Russia",@"🇷🇺"],@[@"SP100PKP",@"Poland",@"🇵🇱"],@[@"S79VU",@"Seychelles",@"🇸🇨"],@[@"E73M",@"Bosnia-Herzegovina",@"🇧🇦"],@[@"UA2FAA",@"Kaliningrad",@"🇷🇺"],@[@"MM0ABC",@"Scotland",@"🏴󠁧󠁢󠁳󠁣󠁴󠁿"],@[@"ZZ9ZZZ",@"Brazil",@"🇧🇷"],@[@"QQ9ZZZ",@"Unknown",@"🌐"]]) {
+    for(NSArray *entry in @[@[@"EP2AES/P",@"Iran",@"🇮🇷"],@[@"SA6FAX",@"Sweden",@"🇸🇪"],@[@"9K2KO",@"Kuwait",@"🇰🇼"],@[@"R8PG/P",@"Asiatic Russia",@"🇷🇺"],@[@"UI8PG/P",@"Asiatic Russia",@"🇷🇺"],@[@"SP100PKP",@"Poland",@"🇵🇱"],@[@"S79VU",@"Seychelles",@"🇸🇨"],@[@"E73M",@"Bosnia-Herzegovina",@"🇧🇦"],@[@"UA2FAA",@"Kaliningrad",@"🇷🇺"],@[@"MM0ABC",@"Scotland",@"🏴󠁧󠁢󠁳󠁣󠁴󠁿"],@[@"ZZ9ZZZ",@"Brazil",@"🇧🇷"],@[@"QQ9ZZZ",@"Unknown",@"🌐"]]) {
         TX500DXSpot *country=[TX500DXSpot parseLine:Line(entry[0],@"CW",@"0001") receivedAt:now];
         Check([country.country isEqual:entry[1]] && [country.countryFlag isEqual:entry[2]],@"Country and flag agree, including portable and unknown callsigns");
     }

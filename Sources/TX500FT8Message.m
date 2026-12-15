@@ -791,6 +791,15 @@ static NSString *TX500FlagTableNameForDXCCEntity(NSString *name) {
                 URLByAppendingPathComponent:@"../Resources/DXCCEntities-2026-01.json"].URLByStandardizingPath;
             if (sourceCopy && [NSFileManager.defaultManager fileExistsAtPath:sourceCopy.path]) url = sourceCopy;
         }
+        // Upstream's fallbacks for a bare executable: beside the binary, then the working directory.
+        if (!url && ![NSBundle.mainBundle.bundlePath hasSuffix:@".app"]) {
+            NSURL *sibling = [NSBundle.mainBundle.executableURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"DXCCEntities-2026-01.json"];
+            if ([NSFileManager.defaultManager isReadableFileAtPath:sibling.path]) url = sibling;
+            else {
+                NSURL *repoResource = [NSURL fileURLWithPath:@"Resources/DXCCEntities-2026-01.json"];
+                if ([NSFileManager.defaultManager isReadableFileAtPath:repoResource.path]) url = repoResource;
+            }
+        }
         NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
         NSDictionary *catalog = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         NSArray *loaded = [catalog[@"entities"] isKindOfClass:NSArray.class] ? catalog[@"entities"] : nil;

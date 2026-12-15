@@ -27,6 +27,15 @@
 #import "TX500LogbookController.h"
 #import "TX500LogbookManager.h"
 #import "TX500CloudSettingsController.h"
+
+static NSString * const kLastCATPortKey = @"TX500_LastCATPort";
+
+// CAT adapters appear as cu.usbserial-*, cu.usbmodem*, cu.SLAB_USBtoUART or
+// cu.wchusbserial*. Other cu.* entries (headphones, phones) are serial ports
+// in name only and can never be the radio.
+static BOOL TX500PortLooksLikeUSBSerial(NSString *path) {
+    return [path.lastPathComponent.lowercaseString containsString:@"usb"];
+}
 #import "Lab599FamilyFleet.h"
 #import "TX500ModController.h"
 #import "TX500CATTest.h"
@@ -262,6 +271,7 @@ static void dumpViewTree(NSView *v, int depth, NSMutableString *outStr) {
 @property(nonatomic, strong) NSTextField *instructions;
 @property(nonatomic, strong) NSTextField *clockPreview;
 @property(nonatomic, strong) NSTextField *timeDisciplineLabel;
+@property(nonatomic, strong) NSButton *networkTimeCheckbox;
 @property(nonatomic, strong) NSPopUpButton *timeZoneMenu;
 @property(nonatomic, strong) NSButton *syncButton;
 @property(nonatomic, strong) NSTimer *clockTimer;
@@ -431,9 +441,12 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.radioPictureConfirmedHash = nil;
     self.verifyRadioButton.enabled = NO;
     self.stationPort=[self currentStationPort];
+    // Remember the operator's own choice so the next launch starts on it.
+    if(self.stationPort.length) [NSUserDefaults.standardUserDefaults setObject:self.stationPort forKey:kLastCATPortKey];
     [self.tools portsAvailable:self.hasPorts];
     if(self.stationCore.owner.length) [self.stationCore selectOwner:self.stationCore.owner port:self.stationPort error:nil];
     if (self.operationPicker.selectedSegment == 12) [self.ft8StationController refreshRadioFrequency];
+    [self updateConnectionStatusBar]; // the pill now depends on which port is selected
 }
 - (NSString *)currentStationPort { return self.hasPorts ? self.portMenu.selectedItem.title : @""; }
 - (BOOL)applicationUpdateIsSafe {
@@ -1198,7 +1211,20 @@ static NSInteger CWReceiveMode(NSString *command) {
     self.timeDisciplineLabel = [self wrappingLabel:@"Time discipline is starting…"];
     self.timeDisciplineLabel.font = [NSFont monospacedDigitSystemFontOfSize:11 weight:NSFontWeightRegular];
     self.timeDisciplineLabel.textColor = NSColor.secondaryLabelColor;
-    NSStackView *timeRow = [NSStackView stackViewWithViews:@[timeControls, self.timeDisciplineLabel]];
+    // Same opt-in as Cloud Settings > Privacy, shown where its effect is visible.
+    self.networkTimeCheckbox = [NSButton checkboxWithTitle:@"Allow internet time synchronization (NTP)"
+                                                    target:self action:@selector(networkTimeCheckboxChanged:)];
+    self.networkTimeCheckbox.toolTip = @"Off by default. When on, the FT8 clock is checked against time.cloudflare.com, time.apple.com and time.nist.gov. Also in Cloud Settings > Privacy.";
+    self.networkTimeCheckbox.state = [NSUserDefaults.standardUserDefaults boolForKey:@"TX500_NetworkTimeEnabled"] ? NSControlStateValueOn : NSControlStateValueOff;
+    NSTextField *timeHelp = [self wrappingLabel:
+        @"Recommended: tick the box above. The app then checks its FT8 clock against three internet time servers every 15 minutes; "
+        @"within a few seconds the source should read \u201cNetwork consensus\u201d with an offset near 0 s. "
+        @"Without internet, leave the box off and start FT8 receive: once 8 or more stations have decoded over three slots the source reads "
+        @"\u201cFT8 radio discipline\u201d, provided the Mac's own clock is within a couple of seconds. "
+        @"Synchronize Clock only sets the clock shown on the radio; FT8 timing always comes from the source above."];
+    timeHelp.font = [NSFont systemFontOfSize:11];
+    timeHelp.textColor = NSColor.secondaryLabelColor;
+    NSStackView *timeRow = [NSStackView stackViewWithViews:@[timeControls, self.timeDisciplineLabel, self.networkTimeCheckbox, timeHelp]];
     timeRow.orientation = NSUserInterfaceLayoutOrientationVertical;
     timeRow.alignment = NSLayoutAttributeLeading;
     timeRow.spacing = 5;
@@ -1438,7 +1464,19 @@ static NSInteger CWReceiveMode(NSString *command) {
         return [weakSelf setSharedPTT:pttActive];
     };
     self.ft8StationController.catQueryHandler = ^NSString *(NSString *catCommand, NSTimeInterval timeout) {
-        return [weakSelf querySharedCATCommand:catCommand timeout:timeout];
+        NSError *catError = nil;
+        if(!isfinite(timeout)) timeout = 0.8;
+        NSString *reply = [weakSelf.stationCore query:catCommand timeout:timeout error:&catError];
+        // The dial, mode and transmit-state reads decide whether FT8 may start.
+        // When one fails, log the reason; "could not be read" alone hid whether
+        // the port was closed, busy, or the radio simply did not answer.
+        if (!reply && ([catCommand isEqualToString:@"FA;"] || [catCommand isEqualToString:@"MD;"] || [catCommand isEqualToString:@"PT;"])) {
+            NSString *reason = catError.localizedDescription ?: weakSelf.stationCore.status ?: @"no reason given";
+            NSString *owner = weakSelf.stationCore.owner;
+            [weakSelf appendLog:[NSString stringWithFormat:@"FT8 CAT %@ got no reply: %@ (radio control: %@).",
+                catCommand, reason, owner.length ? owner : @"nobody"]];
+        }
+        return reply;
     };
     self.ft8StationController.stationStateChangedHandler = ^(BOOL isMonitoring) {
         [weakSelf updateConnectionStatusBar];
@@ -2032,8 +2070,18 @@ static NSInteger CWReceiveMode(NSString *command) {
     for (NSString *name in ports) {
         [self.portMenu addItemWithTitle:[@"/dev/" stringByAppendingString:name]];
     }
+    // Keep the current selection; otherwise the port chosen last time;
+    // otherwise a USB serial adapter. The menu is alphabetical, so without
+    // this a paired headset's port could be picked ahead of the radio's.
+    NSString *remembered = [NSUserDefaults.standardUserDefaults stringForKey:kLastCATPortKey];
     if (previous && [self.portMenu itemWithTitle:previous]) {
         [self.portMenu selectItemWithTitle:previous];
+    } else if (remembered.length && [self.portMenu itemWithTitle:remembered]) {
+        [self.portMenu selectItemWithTitle:remembered];
+    } else {
+        for (NSMenuItem *item in self.portMenu.itemArray) {
+            if (TX500PortLooksLikeUSBSerial(item.title)) { [self.portMenu selectItem:item]; break; }
+        }
     }
     self.portMenu.enabled = self.hasPorts;
     if (![previous isEqualToString:self.portMenu.selectedItem.title]) {
@@ -2069,10 +2117,28 @@ static NSInteger CWReceiveMode(NSString *command) {
     NSData *command = TXTimeSetCommand(snapshot.date, zone);
     NSString *time = [[[NSString alloc] initWithData:command encoding:NSASCIIStringEncoding] substringWithRange:NSMakeRange(2, 8)];
     self.clockPreview.stringValue = [NSString stringWithFormat:@"%@  (%@)", time, zone.name];
-    self.timeDisciplineLabel.stringValue = [NSString stringWithFormat:@"Source: %@  •  offset %+.3f s  •  drift %+.2f ppm  •  uncertainty ±%.3f s  •  FT8 stations %ld  •  TX %@",
+    // Holdover and untrusted both mean nothing is currently checking this
+    // clock. With internet time off that will not fix itself, so say so.
+    BOOL networkTimeEnabled = [NSUserDefaults.standardUserDefaults boolForKey:@"TX500_NetworkTimeEnabled"];
+    BOOL noTimeSource = !networkTimeEnabled &&
+        (snapshot.trustState == TX500TimeTrustStateHoldover || snapshot.trustState == TX500TimeTrustStateUntrusted);
+    self.timeDisciplineLabel.stringValue = [NSString stringWithFormat:@"Source: %@  •  offset %+.3f s  •  drift %+.2f ppm  •  uncertainty ±%.3f s  •  FT8 stations %ld  •  TX %@%@",
         snapshot.sourceDescription, snapshot.offsetFromSystemSeconds, snapshot.frequencyErrorPPM,
-        snapshot.uncertaintySeconds, (long)snapshot.radioStationCount, snapshot.transmitAllowed ? @"ready" : @"receive-only"];
-    self.timeDisciplineLabel.textColor = snapshot.transmitAllowed ? NSColor.secondaryLabelColor : NSColor.systemOrangeColor;
+        snapshot.uncertaintySeconds, (long)snapshot.radioStationCount, snapshot.transmitAllowed ? @"ready" : @"receive-only",
+        noTimeSource ? @"\nNo time source: tick the box below." : @""];
+    self.timeDisciplineLabel.textColor = (snapshot.transmitAllowed && !noTimeSource) ? NSColor.secondaryLabelColor : NSColor.systemOrangeColor;
+    // Follow changes made in Cloud Settings > Privacy.
+    self.networkTimeCheckbox.state = networkTimeEnabled ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
+- (void)networkTimeCheckboxChanged:(NSButton *)sender {
+    BOOL enabled = sender.state == NSControlStateValueOn;
+    [NSUserDefaults.standardUserDefaults setBool:enabled forKey:@"TX500_NetworkTimeEnabled"];
+    TX500DisciplinedClock *clock = [TX500DisciplinedClock sharedClock];
+    // The user is on the Time Sync screen and has just opted in, so query now;
+    // the first timer event fires immediately and the status line shows the result.
+    if (enabled) [clock startAutomaticNetworkSynchronization];
+    else [clock stopAutomaticNetworkSynchronization];
 }
 
 - (void)selectFeedbackTab:(id)sender {
@@ -2314,6 +2380,13 @@ static NSInteger CWReceiveMode(NSString *command) {
         self.connectionStatusLabel.textColor = [NSColor colorWithSRGBRed:0.12 green:0.65 blue:0.25 alpha:1.0];
         self.statusPillBox.fillColor   = [NSColor colorWithSRGBRed:0.20 green:0.75 blue:0.35 alpha:0.12];
         self.statusPillBox.borderColor = [NSColor colorWithSRGBRed:0.20 green:0.75 blue:0.35 alpha:0.35];
+    } else if (self.hasPorts && !TX500PortLooksLikeUSBSerial(self.portMenu.selectedItem.title ?: @"")) {
+        // A port is selected, but it is not a USB serial adapter.
+        self.statusLEDView.layer.backgroundColor = [NSColor systemOrangeColor].CGColor;
+        self.connectionStatusLabel.stringValue = @"Check CAT port";
+        self.connectionStatusLabel.textColor = [NSColor systemOrangeColor];
+        self.statusPillBox.fillColor   = [[NSColor systemOrangeColor] colorWithAlphaComponent:0.12];
+        self.statusPillBox.borderColor = [[NSColor systemOrangeColor] colorWithAlphaComponent:0.35];
     } else if (self.hasPorts) {
         // CAT port detected but nothing actively streaming
         self.statusLEDView.layer.backgroundColor = [NSColor colorWithSRGBRed:0.20 green:0.75 blue:0.35 alpha:1.0].CGColor;

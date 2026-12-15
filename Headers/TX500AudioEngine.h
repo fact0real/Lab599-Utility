@@ -114,6 +114,9 @@ typedef NS_ENUM(NSInteger, TX500AudioFilterPreset) {
 @property (nonatomic, copy, nullable) void (^onDeviceListChanged)(void);
 @property (nonatomic, copy, nullable) void (^onRecordingStatusChanged)(BOOL isRecording, NSTimeInterval duration, NSString * _Nullable path);
 @property (nonatomic, copy, nullable) void (^onErrorOccurred)(NSString *errorMessage);
+// Monitoring was on but the audio stopped flowing. `restarted` says whether the
+// engine reconnected by itself; when NO, monitoring has been switched off.
+@property (nonatomic, copy, nullable) void (^onMonitoringInterrupted)(NSString *message, BOOL restarted);
 
 // Control Methods
 - (void)refreshDevices;

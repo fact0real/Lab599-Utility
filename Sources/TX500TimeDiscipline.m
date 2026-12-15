@@ -13,6 +13,11 @@
 static NSString * const kClockPersistenceKey = @"TX500_DisciplinedClock_v2";
 static NSString * const kStationPersistenceKey = @"TX500_FT8TimeBaselines_v2";
 static const double kNTPToUnix = 2208988800.0;
+static const double kMaxFrequencyError = 100e-6;
+// A drift estimate this close to the clamp means the filter diverged; no Mac
+// oscillator is 100 ppm off. Such an estimate is never trusted or restored.
+static const double kSaturatedFrequencyError = 99.5e-6;
+static const double kNetworkInnovationGate = 5.0;
 
 static double Clamp(double value, double low, double high) {
     return fmax(low, fmin(high, value));
@@ -102,13 +107,24 @@ NSString *TX500TimeTrustStateName(TX500TimeTrustState state) {
     if ([saved[@"savedWall"] isKindOfClass:NSNumber.class]) {
         double age = fmax(0.0, NSDate.date.timeIntervalSince1970 - [saved[@"savedWall"] doubleValue]);
         double savedOffset = [saved[@"offset"] doubleValue];
-        double savedPPM = Clamp([saved[@"ppm"] doubleValue], -100.0, 100.0);
+        double savedPPM = [saved[@"ppm"] doubleValue];
         double savedSigma = Clamp([saved[@"sigma"] doubleValue], 0.005, 30.0);
-        _anchorUTC += savedOffset + savedPPM * 1e-6 * age;
-        _frequencyError = savedPPM * 1e-6;
-        double sigma = savedSigma + age * 8e-6;
-        _p00 = sigma * sigma;
-        _p11 = pow(8e-6, 2.0);
+        BOOL plausible = isfinite(savedOffset) && isfinite(savedPPM) &&
+            fabs(savedPPM) * 1e-6 < kSaturatedFrequencyError;
+        if (plausible) {
+            // The anchor above was just re-seeded from the system wall clock.
+            // The learned ppm describes mach_continuous_time while this process
+            // runs; it says nothing about how the wall clock moved while the
+            // app was closed, so it must not be extrapolated over that age.
+            _anchorUTC += savedOffset;
+            _frequencyError = savedPPM * 1e-6;
+            double sigma = savedSigma + age * 8e-6;
+            _p00 = sigma * sigma;
+            _p11 = pow(8e-6, 2.0);
+        } else {
+            // Saved by a diverged filter: start from the system clock instead.
+            [[NSUserDefaults standardUserDefaults] removeObjectForKey:kClockPersistenceKey];
+        }
     }
     NSDictionary *stations = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kStationPersistenceKey];
     _stationBaselines = stations ? [stations mutableCopy] : [NSMutableDictionary dictionary];
@@ -220,8 +236,18 @@ NSString *TX500TimeTrustStateName(TX500TimeTrustState state) {
         !isfinite(uncertainty) || uncertainty <= 0.0 || uncertainty > 10.0) return NO;
     os_unfair_lock_lock(&_lock);
     [self advanceLockedTo:sampleMonotonicTime];
-    double innovation = referenceUTC - _anchorUTC;
-    double gate = source == TX500TimeTrustStateNetwork ? 5.0 : 2.5;
+    // The filter's phase estimate is the published clock plus the correction
+    // already queued for slewing. Measuring against _anchorUTC alone would
+    // re-apply the queued correction on every update until the slew finished.
+    // The anchor may already be past the sample: other threads read the clock
+    // (and so advance it) while a network round is still querying its remaining
+    // servers. The reference describes UTC at the sample instant, so carry it
+    // forward to the anchor before comparing. Comparing it unshifted pulled the
+    // clock back by that elapsed time on every network update.
+    double referenceAtAnchor = referenceUTC +
+        fmax(0.0, _anchorMonotonic - sampleMonotonicTime) * (1.0 + _frequencyError);
+    double innovation = referenceAtAnchor - (_anchorUTC + _slewRemaining);
+    double gate = source == TX500TimeTrustStateNetwork ? kNetworkInnovationGate : 2.5;
     if (fabs(innovation) > gate) {
         os_unfair_lock_unlock(&_lock);
         return NO;
@@ -231,13 +257,23 @@ NSString *TX500TimeTrustStateName(TX500TimeTrustState state) {
     double k0 = _p00 / s;
     double k1 = _p01 / s;
     double phase = k0 * innovation;
-    _frequencyError = Clamp(_frequencyError + k1 * innovation, -100e-6, 100e-6);
+    double updatedFrequency = Clamp(_frequencyError + k1 * innovation, -kMaxFrequencyError, kMaxFrequencyError);
+    BOOL frequencySaturated = fabs(updatedFrequency) >= kSaturatedFrequencyError;
     double p00 = (1.0 - k0) * _p00;
     double p01 = (1.0 - k0) * _p01;
     double p11 = _p11 - k1 * _p01;
     _p00 = fmax(p00, 1e-8);
     _p01 = p01;
     _p11 = fmax(p11, pow(0.02e-6, 2.0));
+    if (frequencySaturated) {
+        // The estimate ran into the clamp, so it is not a measurement. Drop
+        // it and relearn rather than free-run (and persist) at 100 ppm.
+        _frequencyError = 0.0;
+        _p01 = 0.0;
+        _p11 = pow(25e-6, 2.0);
+    } else {
+        _frequencyError = updatedFrequency;
+    }
 
     // A safe idle clock may rebase immediately. During monitoring/TX all phase
     // changes are rate-limited, keeping UTC strictly monotonic across a slot.
@@ -250,6 +286,46 @@ NSString *TX500TimeTrustStateName(TX500TimeTrustState state) {
     }
     [self persistLockedAt:sampleMonotonicTime];
     os_unfair_lock_unlock(&_lock);
+    return YES;
+}
+
+// Phase correction that has been accepted but not yet slewed into the clock.
+- (double)pendingSlewAtMonotonicTime:(double)monotonic {
+    os_unfair_lock_lock(&_lock);
+    [self advanceLockedTo:monotonic];
+    double value = _slewRemaining;
+    os_unfair_lock_unlock(&_lock);
+    return value;
+}
+
+// A consensus of independent network sources that disagrees with this clock by
+// more than the innovation gate means this clock is the outlier. Without this
+// the gate rejects every later network update and the error is permanent.
+- (BOOL)rebaseToNetworkConsensus:(NSTimeInterval)referenceUTC
+                 atMonotonicTime:(double)sampleMonotonicTime
+              uncertaintySeconds:(double)uncertainty {
+    if (!isfinite(referenceUTC) || !isfinite(sampleMonotonicTime) ||
+        !isfinite(uncertainty) || uncertainty <= 0.0 || uncertainty > 1.0) return NO;
+    os_unfair_lock_lock(&_lock);
+    [self advanceLockedTo:sampleMonotonicTime];
+    double referenceAtAnchor = referenceUTC + (_anchorMonotonic - sampleMonotonicTime);
+    if (fabs(referenceAtAnchor - (_anchorUTC + _slewRemaining)) <= kNetworkInnovationGate) {
+        os_unfair_lock_unlock(&_lock);
+        return NO;
+    }
+    _anchorUTC = referenceAtAnchor;
+    _slewRemaining = 0.0;
+    _frequencyError = 0.0;
+    _p00 = fmax(uncertainty * uncertainty, 1e-8);
+    _p01 = 0.0;
+    _p11 = pow(25e-6, 2.0);
+    _lastNetworkMonotonic = sampleMonotonicTime;
+    _lastPersistMonotonic = -DBL_MAX;
+    [self persistLockedAt:sampleMonotonicTime];
+    os_unfair_lock_unlock(&_lock);
+    @synchronized (_stationBaselines) {
+        [_radioObservations removeAllObjects];
+    }
     return YES;
 }
 
@@ -272,6 +348,10 @@ static double WeightedMedian(NSArray<NSDictionary *> *values, NSString *valueKey
     double slotEpoch = slotStart.timeIntervalSince1970;
     double nowMono = [self monotonicTime];
     TX500TimeSnapshot *snap = [self snapshot];
+    // DT is measured against the published clock, which does not yet include
+    // queued slew. Adding it back makes every observation an error of the
+    // filter's phase estimate, so observations stay comparable while slewing.
+    double pendingSlew = [self pendingSlewAtMonotonicTime:nowMono];
     BOOL calibrationTrusted = snap.trustState == TX500TimeTrustStateNetwork && snap.uncertaintySeconds < 0.100;
     NSMutableDictionary<NSString *, TX500FT8Message *> *onePerStation = [NSMutableDictionary dictionary];
     for (TX500FT8Message *message in messages) {
@@ -311,7 +391,7 @@ static double WeightedMedian(NSArray<NSDictionary *> *values, NSString *valueKey
             double timingWeight = 1.0 / Clamp(timingSigma * timingSigma, 0.0004, 0.04);
             [_radioObservations addObject:@{
                 @"call": call, @"slot": @(slotEpoch),
-                @"value": @(WrapPeriod(message.timeSec - baselineMean, [message.mode isEqualToString:@"FT4"] ? 7.5 : 15.0)),
+                @"value": @(WrapPeriod(message.timeSec - baselineMean, [message.mode isEqualToString:@"FT4"] ? 7.5 : 15.0) + pendingSlew),
                 @"weight": @(snrWeight * historyWeight * timingWeight)
             }];
         }
@@ -350,9 +430,13 @@ static double WeightedMedian(NSArray<NSDictionary *> *values, NSString *valueKey
         double centre = WeightedMedian(inliers, @"value");
         double sigma = Clamp(scale / sqrt((double)calls.count) + 0.040, 0.050, 0.35);
         NSTimeInterval currentUTC = [self utcTimeIntervalForMonotonicTime:nowMono];
-        if ([self acceptUTCReference:currentUTC - centre atMonotonicTime:nowMono
+        if ([self acceptUTCReference:currentUTC + pendingSlew - centre atMonotonicTime:nowMono
                   uncertaintySeconds:sigma source:TX500TimeTrustStateRadio stationCount:calls.count]) {
             _lastAppliedRadioSlot = slotEpoch;
+            // These observations were taken against the estimate that was just
+            // corrected. Reusing them would apply the same error again on each
+            // of the next slots, so the next consensus starts from fresh ones.
+            [_radioObservations removeAllObjects];
         }
     }
 }
@@ -454,9 +538,15 @@ static void EncodeNTP(uint8_t *p, double unixTime) {
                 double sigma = fmax([best[@"sigma"] doubleValue], 0.005);
                 accepted = [self acceptUTCReference:localAtCommon + combinedOffset atMonotonicTime:commonMono
                                     uncertaintySeconds:sigma source:TX500TimeTrustStateNetwork stationCount:0];
-                detail = [NSString stringWithFormat:@"%lu time sources agreed%@; offset %+.3f s, uncertainty %.3f s.",
+                BOOL rebased = NO;
+                if (!accepted) {
+                    rebased = [self rebaseToNetworkConsensus:localAtCommon + combinedOffset atMonotonicTime:commonMono
+                                          uncertaintySeconds:sigma];
+                    accepted = rebased;
+                }
+                detail = [NSString stringWithFormat:@"%lu time sources agreed%@; offset %+.3f s, uncertainty %.3f s%@.",
                     (unsigned long)inliers.count, @" via NTP",
-                    combinedOffset, sigma];
+                    combinedOffset, sigma, rebased ? @"; internal clock reset to the network consensus" : @""];
             } else detail = @"NTP sources responded but did not agree within 100 ms.";
         } else detail = [NSString stringWithFormat:@"Only %lu independent internet time source responded; at least two are required.", (unsigned long)samples.count];
         if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(accepted, detail); });

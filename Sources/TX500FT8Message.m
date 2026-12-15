@@ -727,11 +727,71 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
     {NULL, NULL, NULL}
 };
 
+// The catalog carries the entity names as ARRL publishes them; the flag table
+// predates it and uses shorter names. Both flag lookups go through this one
+// map. Before, each had its own shorter copy, and entities such as Germany,
+// Pakistan, Viet Nam and Bosnia-Herzegovina resolved correctly but showed the
+// globe in place of their flag.
+static NSString *TX500FlagTableNameForDXCCEntity(NSString *name) {
+    static NSDictionary<NSString *, NSString *> *aliases = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        aliases = @{
+            @"United States of America": @"United States",
+            @"Kingdom of Eswatini": @"Swaziland",
+            @"Republic of Korea": @"South Korea",
+            @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
+            @"Cote d'Ivoire": @"Ivory Coast",
+            @"Slovak Republic": @"Slovakia",
+            @"Republic of Kosovo": @"Kosovo",
+            @"Sov. Mil. Order of Malta": @"SMOM",
+            @"United Nations HQ": @"United Nations",
+            @"Germany (Fed Repub of)": @"Germany",
+            @"Pakistan (Islamic Rep of)": @"Pakistan",
+            @"Morocco (Kingdom of)": @"Morocco",
+            @"Algeria (People's Democratic Republic of)": @"Algeria",
+            @"Singapore (Republic of)": @"Singapore",
+            @"Tanzania (United Rep of)": @"Tanzania",
+            @"Botswana (Republic of)": @"Botswana",
+            @"Bahamas (Commonwealth of the)": @"Bahamas",
+            @"Bosnia-Herzegovina": @"Bosnia & Herzegovina",
+            @"Viet Nam": @"Vietnam",
+            @"Macao": @"Macau",
+            @"Vatican": @"Vatican City",
+            @"Brunei Darussalam": @"Brunei",
+            @"West Malaysia": @"Malaysia",
+            @"East Malaysia": @"Malaysia",
+            @"UK Sov. Base Areas on Cyprus": @"UK Sovereign Bases (Cyprus)",
+            @"Madeira Is.": @"Madeira",
+            @"Reunion I.": @"Reunion",
+            @"Wallis & Futuna Is.": @"Wallis & Futuna",
+            @"Balearic Is.": @"Balearic Islands",
+            @"Canary Is.": @"Canary Islands",
+            @"Solomon Is.": @"Solomon Islands",
+            @"Mariana Is.": @"Mariana Islands",
+            @"Virgin Is.": @"Virgin Islands",
+            @"Aland Is.": @"Aland Islands",
+            @"Faroe Is.": @"Faroe Islands",
+            @"Cayman Is.": @"Cayman Islands"
+        };
+    });
+    return aliases[name] ?: name;
+}
+
 + (NSArray<NSDictionary<NSString *, id> *> *)dxccSourceEntities {
     static NSArray<NSDictionary<NSString *, id> *> *entities = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSURL *url = [NSBundle.mainBundle URLForResource:@"DXCCEntities-2026-01" withExtension:@"json"];
+        if (!url) {
+            // The test programs are bare executables in build/, not app bundles,
+            // so the catalog is not in their main bundle. Read it from the
+            // source tree; otherwise every lookup in the tests returns nothing.
+            NSURL *sourceCopy = [[NSBundle.mainBundle.executableURL URLByDeletingLastPathComponent]
+                URLByAppendingPathComponent:@"../Resources/DXCCEntities-2026-01.json"].URLByStandardizingPath;
+            if (sourceCopy && [NSFileManager.defaultManager fileExistsAtPath:sourceCopy.path]) url = sourceCopy;
+        }
+        // Upstream's fallbacks for a bare executable: beside the binary, then the working directory.
         if (!url && ![NSBundle.mainBundle.bundlePath hasSuffix:@".app"]) {
             NSURL *sibling = [NSBundle.mainBundle.executableURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"DXCCEntities-2026-01.json"];
             if ([NSFileManager.defaultManager isReadableFileAtPath:sibling.path]) url = sibling;
@@ -788,20 +848,7 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
 + (NSString *)countryFlagForCallsign:(NSString *)call {
     NSDictionary *entity = [self dxccEntityForCallsign:call];
     if (!entity) return @"🌐";
-    NSString *name = entity[@"country"];
-    NSDictionary<NSString *, NSString *> *aliases = @{
-        @"United States of America": @"United States",
-        @"Bosnia-Herzegovina": @"Bosnia & Herzegovina",
-        @"Kingdom of Eswatini": @"Swaziland",
-        @"Republic of Korea": @"South Korea",
-        @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
-        @"Cote d'Ivoire": @"Ivory Coast",
-        @"Slovak Republic": @"Slovakia",
-        @"Republic of Kosovo": @"Kosovo",
-        @"Sov. Mil. Order of Malta": @"SMOM",
-        @"United Nations HQ": @"United Nations"
-    };
-    NSString *lookup = aliases[name] ?: name;
+    NSString *lookup = TX500FlagTableNameForDXCCEntity(entity[@"country"]);
     for (int i = 0; s_dxccPrefixes[i].prefix != NULL; i++) {
         if ([lookup isEqualToString:[NSString stringWithUTF8String:s_dxccPrefixes[i].country]])
             return [NSString stringWithUTF8String:s_dxccPrefixes[i].flag];
@@ -828,23 +875,11 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
         if (cName.length && flag.length && !flagsByCountry[cName]) flagsByCountry[cName] = flag;
     }
 
-    NSDictionary<NSString *, NSString *> *flagNameAliases = @{
-        @"United States of America": @"United States",
-        @"Bosnia-Herzegovina": @"Bosnia & Herzegovina",
-        @"Kingdom of Eswatini": @"Swaziland",
-        @"Republic of Korea": @"South Korea",
-        @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
-        @"Cote d'Ivoire": @"Ivory Coast",
-        @"Czech Republic": @"Czech Republic",
-        @"Slovak Republic": @"Slovakia",
-        @"Republic of Kosovo": @"Kosovo",
-        @"Sov. Mil. Order of Malta": @"SMOM"
-    };
     NSMutableArray<NSDictionary<NSString *, NSString *> *> *result = [NSMutableArray arrayWithCapacity:sourceEntities.count];
     for (NSDictionary<NSString *, NSString *> *source in sourceEntities) {
         NSString *name = source[@"country"];
         if (![name isKindOfClass:NSString.class] || name.length == 0) continue;
-        NSString *flagLookupName = flagNameAliases[name] ?: name;
+        NSString *flagLookupName = TX500FlagTableNameForDXCCEntity(name);
         NSString *flag = flagsByCountry[flagLookupName] ?: @"🌐";
         [result addObject:@{
             @"country": name,

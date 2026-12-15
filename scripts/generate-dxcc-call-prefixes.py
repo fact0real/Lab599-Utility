@@ -93,6 +93,44 @@ EXPLICIT_PREFIXES_BY_CODE = {
     "013": ["CE9", "KC4"],  # Antarctica
 }
 
+def russian_prefixes(digits: str, exclude: tuple[str, ...] = ()) -> list[str]:
+    """Expand the Russian rows, where the call-area digit selects the entity.
+
+    The table gives "UA-UI1-7 RA-RZ" for European Russia and "UA-UI8,9,0 RA-RZ"
+    for Asiatic Russia. Read literally, RA-RZ belongs to both rows and UA-UI8
+    is not a range the generic expander understands, which left every R-series
+    call and most Asiatic U-series calls without an entity. The digit ranges
+    apply to both series, and calls of the form R + digit are in the same block.
+    """
+    prefixes = [f"U{chr(letter)}{digit}" for letter in range(ord("A"), ord("I") + 1) for digit in digits]
+    prefixes += [f"R{chr(letter)}{digit}" for letter in range(ord("A"), ord("Z") + 1) for digit in digits]
+    prefixes += [f"R{digit}" for digit in digits]
+    return [prefix for prefix in prefixes if prefix not in exclude]
+
+
+# Kaliningrad is listed as "UA2, RA2"; those two stay with it rather than with
+# the European Russia ranges that would otherwise also contain them.
+EXPLICIT_PREFIXES_BY_CODE.update({
+    "054": russian_prefixes("1234567", exclude=("UA2", "RA2")),  # European Russia
+    "015": russian_prefixes("890"),  # Asiatic Russia
+})
+
+# The table lists only the G series for the United Kingdom entities. UK calls
+# also use the M and 2 series, and in all three the second character names the
+# entity (D Isle of Man, I Northern Ireland, J Jersey, M Scotland, U Guernsey,
+# W Wales; club calls use T, N, H, S, P, C and X for England). Without these an
+# MM0 or MI0 call resolves to England through the bare M prefix, and 2E0 and
+# the other 2-series calls resolve to nothing.
+EXPLICIT_PREFIXES_BY_CODE.update({
+    "223": ["G", "GX", "M", "MX", "2E"],  # England
+    "114": ["GD", "GT", "MD", "MT", "2D"],  # Isle of Man
+    "265": ["GI", "GN", "MI", "MN", "2I"],  # Northern Ireland
+    "122": ["GJ", "GH", "MJ", "MH", "2J"],  # Jersey
+    "279": ["GM", "GS", "MM", "MS", "2M"],  # Scotland
+    "106": ["GU", "GP", "MU", "MP", "2U"],  # Guernsey
+    "294": ["GW", "GC", "MW", "MC", "2W"],  # Wales
+})
+
 # The document gives no prefix for Spratly Is. and repeats identical prefixes
 # for entities such as 3D2, 3Y, CE0, E5, FO/TX, HK0, JD1, KH8, VK0 and VP0.
 # Those cannot be distinguished from the callsign prefix alone and stay unset.

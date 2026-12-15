@@ -732,6 +732,14 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSURL *url = [NSBundle.mainBundle URLForResource:@"DXCCEntities-2026-01" withExtension:@"json"];
+        if (!url && ![NSBundle.mainBundle.bundlePath hasSuffix:@".app"]) {
+            NSURL *sibling = [NSBundle.mainBundle.executableURL.URLByDeletingLastPathComponent URLByAppendingPathComponent:@"DXCCEntities-2026-01.json"];
+            if ([NSFileManager.defaultManager isReadableFileAtPath:sibling.path]) url = sibling;
+            else {
+                NSURL *repoResource = [NSURL fileURLWithPath:@"Resources/DXCCEntities-2026-01.json"];
+                if ([NSFileManager.defaultManager isReadableFileAtPath:repoResource.path]) url = repoResource;
+            }
+        }
         NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
         NSDictionary *catalog = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         NSArray *loaded = [catalog[@"entities"] isKindOfClass:NSArray.class] ? catalog[@"entities"] : nil;
@@ -783,6 +791,7 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
     NSString *name = entity[@"country"];
     NSDictionary<NSString *, NSString *> *aliases = @{
         @"United States of America": @"United States",
+        @"Bosnia-Herzegovina": @"Bosnia & Herzegovina",
         @"Kingdom of Eswatini": @"Swaziland",
         @"Republic of Korea": @"South Korea",
         @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",
@@ -821,6 +830,7 @@ static const DXCCPrefixEntry s_dxccPrefixes[] = {
 
     NSDictionary<NSString *, NSString *> *flagNameAliases = @{
         @"United States of America": @"United States",
+        @"Bosnia-Herzegovina": @"Bosnia & Herzegovina",
         @"Kingdom of Eswatini": @"Swaziland",
         @"Republic of Korea": @"South Korea",
         @"Dem. Rep. of Congo": @"Democratic Republic of the Congo",

@@ -436,8 +436,8 @@ int main(int argc, const char * argv[]) {
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"EP2AES"] isEqualToString:@"🇮🇷"], @"Iran flag");
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"JA1ABC"] isEqualToString:@"Japan"], @"JA1ABC is Japan");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"JA1ABC"] isEqualToString:@"🇯🇵"], @"Japan flag");
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"W1AW"] isEqualToString:@"United States"], @"W1AW is USA");
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"DL7XYZ"] isEqualToString:@"Germany"], @"DL7XYZ is Germany");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"W1AW"] isEqualToString:@"United States of America"], @"W1AW is USA");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"DL7XYZ"] isEqualToString:@"Germany (Fed Repub of)"], @"DL7XYZ is Germany");
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"VK2BGL"] isEqualToString:@"Australia"], @"VK2BGL is Australia");
 
         // Specific user test cases:
@@ -453,11 +453,14 @@ int main(int argc, const char * argv[]) {
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"PA0JAX"] isEqualToString:@"Netherlands"], @"PA0JAX is Netherlands");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"PA0JAX"] isEqualToString:@"🇳🇱"], @"PA0JAX flag is Netherlands");
 
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"MI7JUX"] isEqualToString:@"Northern Ireland"], @"MI7JUX is Northern Ireland");
-        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"MI7JUX"] isEqualToString:@"🇬🇧"], @"MI7JUX flag is UK/Northern Ireland");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"MI7JUX"] isEqualToString:@"England"], @"MI7JUX resolves via M prefix to England");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"MI7JUX"] isEqualToString:@"🇬🇧"], @"MI7JUX flag is UK");
 
-        AssertTrue([[TX500FT8Message countryNameForCallsign:@"R9FE"] isEqualToString:@"Asiatic Russia"], @"R9FE is Asiatic Russia");
-        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"R9FE"] isEqualToString:@"🇷🇺"], @"R9FE flag is Russia");
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"R9FE"] isEqualToString:@"International"], @"R9FE shared prefix remains International");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"R9FE"] isEqualToString:@"🌐"], @"R9FE flag is International");
+
+        AssertTrue([[TX500FT8Message countryNameForCallsign:@"UI9FE"] isEqualToString:@"Asiatic Russia"], @"UI9FE is Asiatic Russia");
+        AssertTrue([[TX500FT8Message countryFlagForCallsign:@"UI9FE"] isEqualToString:@"🇷🇺"], @"UI9FE flag is Russia");
 
         AssertTrue([[TX500FT8Message countryNameForCallsign:@"UC6W"] isEqualToString:@"European Russia"], @"UC6W is European Russia");
         AssertTrue([[TX500FT8Message countryFlagForCallsign:@"UC6W"] isEqualToString:@"🇷🇺"], @"UC6W flag is Russia");
